@@ -30,6 +30,86 @@
   {
    "owner": 21,
    "province": 2277
+  },
+  {
+   "owner": 16,
+   "province": 27
+  },
+  {
+   "owner": 16,
+   "province": 36
+  },
+  {
+   "owner": 16,
+   "province": 68
+  },
+  {
+   "owner": 16,
+   "province": 88
+  },
+  {
+   "owner": 16,
+   "province": 97
+  },
+  {
+   "owner": 16,
+   "province": 127
+  },
+  {
+   "owner": 16,
+   "province": 146
+  },
+  {
+   "owner": 30,
+   "province": 35
+  },
+  {
+   "owner": 30,
+   "province": 54
+  },
+  {
+   "owner": 30,
+   "province": 55
+  },
+  {
+   "owner": 108,
+   "province": 2384
+  },
+  {
+   "owner": 108,
+   "province": 2377
+  },
+  {
+   "owner": 230,
+   "province": 2147
+  },
+  {
+   "owner": 126,
+   "province": 1286
+  },
+  {
+   "owner": 62,
+   "province": 1843
+  },
+  {
+   "owner": 62,
+   "province": 1845
+  },
+  {
+   "owner": 278,
+   "province": 2040
+  },
+  {
+   "owner": 20,
+   "province": 79
+  },
+  {
+   "owner": 20,
+   "province": 91
+  },
+  {
+   "owner": 40,
+   "province": 936
   }
  ],
  "occupations": [
@@ -57,21 +137,6 @@
    "occupier": 156,
    "province": 895,
    "war": "Yuan-Galmar"
-  },
-  {
-   "occupier": 16,
-   "province": 97,
-   "war": "Scarlet-Amior"
-  },
-  {
-   "occupier": 16,
-   "province": 68,
-   "war": "Scarlet-Amior"
-  },
-  {
-   "occupier": 16,
-   "province": 146,
-   "war": "Scarlet-Amior"
   }
  ]
 }
