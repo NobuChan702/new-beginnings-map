@@ -942,6 +942,14 @@
   {
    "province": 2975,
    "owner": 36
+  },
+  {
+   "province": 67,
+   "owner": 269
+  },
+  {
+   "province": 60,
+   "owner": 269
   }
  ],
  "alliances": []

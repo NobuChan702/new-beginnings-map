@@ -134,6 +134,14 @@
   {
    "owner": 37,
    "province": 2975
+  },
+  {
+   "owner": 30,
+   "province": 67
+  },
+  {
+   "owner": 30,
+   "province": 60
   }
  ],
  "occupations": [
@@ -161,6 +169,420 @@
    "occupier": 156,
    "province": 895,
    "war": "Yuan-Galmar"
+  },
+  {
+   "occupier": 16,
+   "province": 139,
+   "war": "Scarlet-Pranobka"
+  },
+  {
+   "occupier": 16,
+   "province": 107,
+   "war": "Scarlet-Pranobka"
+  }
+ ],
+ "events": [
+  {
+   "province": 1371,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1373,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1394,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1440,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1456,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1463,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1514,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1354,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1375,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1378,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1381,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1383,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1405,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1415,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1430,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1442,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1480,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1490,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1499,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1500,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1506,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1350,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1374,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1443,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1454,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1496,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1365,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1386,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1391,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1398,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1414,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1377,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1389,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1441,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1488,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1505,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1516,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1353,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1404,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1416,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1465,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1469,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1493,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 1515,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  },
+  {
+   "province": 538,
+   "title": "The Great Fair",
+   "text": "The Great Fair is held in Ostgalior, drawing traders from across the region. Nations of the region may sell up to 20 food or timber for gold at 1:1 this cycle."
+  }
+ ],
+ "alliances": [
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Verillian Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Ulgaltel",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Valenia",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Onvara",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Basileia Rhomania",
+   "role": "leader"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Ethitham",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Quaamryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Zaniorzan",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Torshaqua",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Morelacai",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Galiss",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Doronryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Halkas",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Ioriss",
+   "role": "vassal"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "The Sevarian League",
+   "role": "leader"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "Halvenbre",
+   "role": "vassal"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "Kasven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Scarlet Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Tertelden",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Holy Order of Eternea",
+   "role": "leader"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Rurukas",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Onpraryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Kali",
+   "role": "ally"
+  },
+  {
+   "bloc": "Great Yuan",
+   "nation": "Great Yuan",
+   "role": "leader"
+  },
+  {
+   "bloc": "Great Yuan",
+   "nation": "Nobarven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Atlantis",
+   "nation": "Atlantis",
+   "role": "leader"
+  },
+  {
+   "bloc": "Atlantis",
+   "nation": "Telbreven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Atlantis",
+   "nation": "Quador",
+   "role": "vassal"
+  },
+  {
+   "bloc": "The Iron North + Zanter",
+   "nation": "The Iron North",
+   "role": "ally"
+  },
+  {
+   "bloc": "The Iron North + Zanter",
+   "nation": "Zanter",
+   "role": "ally"
+  },
+  {
+   "bloc": "Cold Iron Alliance + Amsurior",
+   "nation": "Cold Iron Alliance",
+   "role": "ally"
+  },
+  {
+   "bloc": "Cold Iron Alliance + Amsurior",
+   "nation": "Amsurior",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quaethmor + Kasosttel",
+   "nation": "Quaethmor",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quaethmor + Kasosttel",
+   "nation": "Kasosttel",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quaethmor + Kasosttel",
+   "nation": "Issryn",
+   "role": "vassal"
   }
  ]
 }
