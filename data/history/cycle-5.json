@@ -142,6 +142,62 @@
   {
    "owner": 30,
    "province": 60
+  },
+  {
+   "owner": 217,
+   "province": 2693
+  },
+  {
+   "owner": 217,
+   "province": 2694
+  },
+  {
+   "owner": 217,
+   "province": 2355
+  },
+  {
+   "owner": 217,
+   "province": 2356
+  },
+  {
+   "owner": 269,
+   "province": 25
+  },
+  {
+   "owner": 269,
+   "province": 79
+  },
+  {
+   "owner": 269,
+   "province": 91
+  },
+  {
+   "owner": 37,
+   "province": 2948
+  },
+  {
+   "owner": 37,
+   "province": 2954
+  },
+  {
+   "owner": 37,
+   "province": 2966
+  },
+  {
+   "owner": 37,
+   "province": 2967
+  },
+  {
+   "owner": 37,
+   "province": 2971
+  },
+  {
+   "owner": 37,
+   "province": 2973
+  },
+  {
+   "owner": 37,
+   "province": 2977
   }
  ],
  "occupations": [
@@ -151,34 +207,14 @@
    "war": "Marbre-Torvonob"
   },
   {
-   "occupier": 20,
-   "province": 25,
-   "war": "Pranobka-Surtelcai"
-  },
-  {
    "occupier": 40,
    "province": 950,
    "war": "Miradorpra-Nobgamar"
   },
   {
-   "occupier": 217,
-   "province": 2693,
-   "war": "Rynith-Iorter"
-  },
-  {
    "occupier": 156,
    "province": 895,
    "war": "Yuan-Galmar"
-  },
-  {
-   "occupier": 16,
-   "province": 139,
-   "war": "Scarlet-Pranobka"
-  },
-  {
-   "occupier": 16,
-   "province": 107,
-   "war": "Scarlet-Pranobka"
   }
  ],
  "events": [
