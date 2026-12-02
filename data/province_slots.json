@@ -78,8 +78,8 @@
    ]
   },
   "8": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -432,8 +432,8 @@
    ]
   },
   "15": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -491,8 +491,8 @@
    ]
   },
   "16": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -837,8 +837,8 @@
    ]
   },
   "27": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -1329,8 +1329,8 @@
    ]
   },
   "35": {
-   "nation_id": 17,
-   "nation": "Kasven",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -1393,8 +1393,8 @@
    ]
   },
   "36": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -1568,8 +1568,8 @@
    ]
   },
   "39": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -2238,8 +2238,8 @@
    ]
   },
   "50": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -2488,8 +2488,8 @@
    ]
   },
   "54": {
-   "nation_id": 17,
-   "nation": "Kasven",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -2552,8 +2552,8 @@
    ]
   },
   "55": {
-   "nation_id": 17,
-   "nation": "Kasven",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -2681,8 +2681,8 @@
    ]
   },
   "57": {
-   "nation_id": 31,
-   "nation": "Halvenbre",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -2854,8 +2854,8 @@
    ]
   },
   "60": {
-   "nation_id": 269,
-   "nation": "Surtelcai",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -3294,8 +3294,8 @@
    ]
   },
   "67": {
-   "nation_id": 269,
-   "nation": "Surtelcai",
+   "nation_id": 30,
+   "nation": "The Sevarian League",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -3358,8 +3358,8 @@
    ]
   },
   "68": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -4574,8 +4574,8 @@
    ]
   },
   "88": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -5121,8 +5121,8 @@
    ]
   },
   "97": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -6967,8 +6967,8 @@
    ]
   },
   "127": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -8135,8 +8135,8 @@
    ]
   },
   "146": {
-   "nation_id": 274,
-   "nation": "Amior",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -8201,8 +8201,8 @@
    ]
   },
   "147": {
-   "nation_id": 18,
-   "nation": "Teriorsur",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -12729,8 +12729,8 @@
    ]
   },
   "353": {
-   "nation_id": 19,
-   "nation": "Iorlunmira",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -12794,8 +12794,8 @@
    ]
   },
   "370": {
-   "nation_id": 19,
-   "nation": "Iorlunmira",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -19391,8 +19391,8 @@
    ]
   },
   "476": {
-   "nation_id": 19,
-   "nation": "Iorlunmira",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -19459,8 +19459,8 @@
    ]
   },
   "477": {
-   "nation_id": 19,
-   "nation": "Iorlunmira",
+   "nation_id": 16,
+   "nation": "The Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -19784,8 +19784,8 @@
    ]
   },
   "483": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -19902,8 +19902,8 @@
    ]
   },
   "485": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -20920,8 +20920,8 @@
    ]
   },
   "501": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -21043,8 +21043,8 @@
    ]
   },
   "503": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -21296,8 +21296,8 @@
    ]
   },
   "507": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -22034,8 +22034,8 @@
    ]
   },
   "519": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -22473,8 +22473,8 @@
    ]
   },
   "526": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -23627,8 +23627,8 @@
    ]
   },
   "545": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -23935,8 +23935,8 @@
    ]
   },
   "550": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -28385,8 +28385,8 @@
    ]
   },
   "883": {
-   "nation_id": 352,
-   "nation": "Brezanmar",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -29215,8 +29215,8 @@
    ]
   },
   "897": {
-   "nation_id": 352,
-   "nation": "Brezanmar",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -31620,8 +31620,8 @@
    ]
   },
   "936": {
-   "nation_id": 38,
-   "nation": "Nobgamar",
+   "nation_id": 40,
+   "nation": "Miradorpra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -36093,8 +36093,8 @@
    ]
   },
   "1019": {
-   "nation_id": 112,
-   "nation": "Ostlitel",
+   "nation_id": 25,
+   "nation": "Basileia Rhomania",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -46191,8 +46191,8 @@
    ]
   },
   "1286": {
-   "nation_id": 325,
-   "nation": "Miraostphe",
+   "nation_id": 126,
+   "nation": "Praith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -47884,8 +47884,8 @@
    ]
   },
   "1314": {
-   "nation_id": 302,
-   "nation": "Kahal",
+   "nation_id": 75,
+   "nation": "Holy Order of Eternea",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -48715,8 +48715,8 @@
    ]
   },
   "1327": {
-   "nation_id": 302,
-   "nation": "Kahal",
+   "nation_id": 75,
+   "nation": "Holy Order of Eternea",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -49585,8 +49585,8 @@
    ]
   },
   "1341": {
-   "nation_id": 302,
-   "nation": "Kahal",
+   "nation_id": 75,
+   "nation": "Holy Order of Eternea",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -50431,7 +50431,7 @@
   },
   "1355": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -50857,7 +50857,7 @@
   },
   "1362": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -51101,7 +51101,7 @@
   },
   "1366": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -51160,7 +51160,7 @@
   },
   "1367": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -52196,7 +52196,7 @@
   },
   "1384": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -52264,7 +52264,7 @@
   },
   "1385": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -52398,7 +52398,7 @@
   },
   "1387": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -52891,7 +52891,7 @@
   },
   "1395": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -52950,7 +52950,7 @@
   },
   "1396": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -53899,7 +53899,7 @@
   },
   "1411": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -54539,7 +54539,7 @@
   },
   "1421": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -54719,7 +54719,7 @@
   },
   "1424": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -55169,7 +55169,7 @@
   },
   "1431": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -55363,7 +55363,7 @@
   },
   "1434": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -55422,7 +55422,7 @@
   },
   "1435": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -56038,7 +56038,7 @@
   },
   "1445": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -56097,7 +56097,7 @@
   },
   "1446": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -56840,7 +56840,7 @@
   },
   "1458": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -57023,7 +57023,7 @@
   },
   "1461": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -57586,7 +57586,7 @@
   },
   "1470": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -57650,7 +57650,7 @@
   },
   "1471": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -57773,7 +57773,7 @@
   },
   "1473": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -58525,7 +58525,7 @@
   },
   "1485": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -58584,7 +58584,7 @@
   },
   "1486": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -59098,7 +59098,7 @@
   },
   "1494": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -59349,7 +59349,7 @@
   },
   "1498": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -59543,7 +59543,7 @@
   },
   "1501": {
    "nation_id": 113,
-   "nation": "Ithgal",
+   "nation": "Empire of Tolvarra",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -59602,7 +59602,7 @@
   },
   "1502": {
    "nation_id": 13,
-   "nation": "Ethar",
+   "nation": "Terra Dominuram Equus",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62009,8 +62009,8 @@
    ]
   },
   "1543": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62184,8 +62184,8 @@
    ]
   },
   "1546": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62248,8 +62248,8 @@
    ]
   },
   "1547": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62312,8 +62312,8 @@
    ]
   },
   "1548": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62376,8 +62376,8 @@
    ]
   },
   "1549": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -63561,8 +63561,8 @@
    ]
   },
   "1581": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -64552,8 +64552,8 @@
    ]
   },
   "1610": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -64752,8 +64752,8 @@
    ]
   },
   "1613": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -64886,8 +64886,8 @@
    ]
   },
   "1615": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -64950,8 +64950,8 @@
    ]
   },
   "1616": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65014,8 +65014,8 @@
    ]
   },
   "1617": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -65152,8 +65152,8 @@
    ]
   },
   "1619": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65283,8 +65283,8 @@
    ]
   },
   "1621": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65347,8 +65347,8 @@
    ]
   },
   "1622": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65411,8 +65411,8 @@
    ]
   },
   "1623": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65478,8 +65478,8 @@
    ]
   },
   "1624": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65542,8 +65542,8 @@
    ]
   },
   "1625": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65606,8 +65606,8 @@
    ]
   },
   "1626": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65742,8 +65742,8 @@
    ]
   },
   "1628": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65809,8 +65809,8 @@
    ]
   },
   "1629": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65940,8 +65940,8 @@
    ]
   },
   "1631": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -66339,8 +66339,8 @@
    ]
   },
   "1637": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -66598,8 +66598,8 @@
    ]
   },
   "1641": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -66662,8 +66662,8 @@
    ]
   },
   "1642": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -66793,8 +66793,8 @@
    ]
   },
   "1644": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -66924,8 +66924,8 @@
    ]
   },
   "1646": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -66991,8 +66991,8 @@
    ]
   },
   "1647": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67119,8 +67119,8 @@
    ]
   },
   "1649": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67183,8 +67183,8 @@
    ]
   },
   "1650": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67317,8 +67317,8 @@
    ]
   },
   "1652": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67381,8 +67381,8 @@
    ]
   },
   "1653": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67445,8 +67445,8 @@
    ]
   },
   "1654": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67509,8 +67509,8 @@
    ]
   },
   "1655": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67640,8 +67640,8 @@
    ]
   },
   "1657": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -67710,8 +67710,8 @@
    ]
   },
   "1658": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67902,8 +67902,8 @@
    ]
   },
   "1661": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68080,8 +68080,8 @@
    ]
   },
   "1664": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68144,8 +68144,8 @@
    ]
   },
   "1665": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68272,8 +68272,8 @@
    ]
   },
   "1667": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68336,8 +68336,8 @@
    ]
   },
   "1668": {
-   "nation_id": 83,
-   "nation": "Telmorela",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -68534,8 +68534,8 @@
    ]
   },
   "1671": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68598,8 +68598,8 @@
    ]
   },
   "1672": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -68993,8 +68993,8 @@
    ]
   },
   "1678": {
-   "nation_id": 277,
-   "nation": "Morsur",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69057,8 +69057,8 @@
    ]
   },
   "1679": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69249,8 +69249,8 @@
    ]
   },
   "1682": {
-   "nation_id": 86,
-   "nation": "Rynnob",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69377,8 +69377,8 @@
    ]
   },
   "1684": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69498,8 +69498,8 @@
    ]
   },
   "1686": {
-   "nation_id": 307,
-   "nation": "Mirapheior",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -70641,8 +70641,8 @@
    ]
   },
   "1720": {
-   "nation_id": 161,
-   "nation": "Toriortel",
+   "nation_id": 128,
+   "nation": "Kingdom of Foxglade",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -72046,8 +72046,8 @@
    ]
   },
   "1843": {
-   "nation_id": 298,
-   "nation": "Ambre",
+   "nation_id": 62,
+   "nation": "Amkastor",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -72174,8 +72174,8 @@
    ]
   },
   "1845": {
-   "nation_id": 298,
-   "nation": "Ambre",
+   "nation_id": 62,
+   "nation": "Amkastor",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -82807,8 +82807,8 @@
    ]
   },
   "2030": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -82877,8 +82877,8 @@
    ]
   },
   "2031": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -82929,8 +82929,8 @@
    ]
   },
   "2032": {
-   "nation_id": 366,
-   "nation": "Telphe",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -82999,8 +82999,8 @@
    ]
   },
   "2033": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83058,8 +83058,8 @@
    ]
   },
   "2034": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83122,8 +83122,8 @@
    ]
   },
   "2035": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83174,8 +83174,8 @@
    ]
   },
   "2036": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83238,8 +83238,8 @@
    ]
   },
   "2037": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83297,8 +83297,8 @@
    ]
   },
   "2038": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83356,8 +83356,8 @@
    ]
   },
   "2039": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83415,8 +83415,8 @@
    ]
   },
   "2040": {
-   "nation_id": 24,
-   "nation": "Mormoreth",
+   "nation_id": 278,
+   "nation": "Gaka",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -83543,8 +83543,8 @@
    ]
   },
   "2043": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -85246,8 +85246,8 @@
    ]
   },
   "2075": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -85542,8 +85542,8 @@
    ]
   },
   "2080": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -85967,8 +85967,8 @@
    ]
   },
   "2087": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -86091,8 +86091,8 @@
    ]
   },
   "2089": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86150,8 +86150,8 @@
    ]
   },
   "2090": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86209,8 +86209,8 @@
    ]
   },
   "2091": {
-   "nation_id": 120,
-   "nation": "Rupra",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86327,8 +86327,8 @@
    ]
   },
   "2093": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86391,8 +86391,8 @@
    ]
   },
   "2094": {
-   "nation_id": 84,
-   "nation": "Arul",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86585,8 +86585,8 @@
    ]
   },
   "2098": {
-   "nation_id": 228,
-   "nation": "Ostgalon",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -87845,8 +87845,8 @@
    ]
   },
   "2122": {
-   "nation_id": 367,
-   "nation": "Teltelmira",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -88337,8 +88337,8 @@
    ]
   },
   "2130": {
-   "nation_id": 367,
-   "nation": "Teltelmira",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -89220,8 +89220,8 @@
    ]
   },
   "2147": {
-   "nation_id": 369,
-   "nation": "Phekas",
+   "nation_id": 230,
+   "nation": "Onmorela",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92153,8 +92153,8 @@
    ]
   },
   "2196": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92390,8 +92390,8 @@
    ]
   },
   "2202": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92458,8 +92458,8 @@
    ]
   },
   "2203": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92723,8 +92723,8 @@
    ]
   },
   "2207": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92851,8 +92851,8 @@
    ]
   },
   "2209": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -92919,8 +92919,8 @@
    ]
   },
   "2210": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93044,8 +93044,8 @@
    ]
   },
   "2212": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93108,8 +93108,8 @@
    ]
   },
   "2213": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93165,8 +93165,8 @@
    ]
   },
   "2214": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93222,8 +93222,8 @@
    ]
   },
   "2215": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93355,8 +93355,8 @@
    ]
   },
   "2217": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -93487,8 +93487,8 @@
    ]
   },
   "2219": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93551,8 +93551,8 @@
    ]
   },
   "2220": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -93615,8 +93615,8 @@
    ]
   },
   "2221": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -93676,8 +93676,8 @@
    ]
   },
   "2222": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -93741,8 +93741,8 @@
    ]
   },
   "2223": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -93809,8 +93809,8 @@
    ]
   },
   "2224": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -94011,8 +94011,8 @@
    ]
   },
   "2227": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94075,8 +94075,8 @@
    ]
   },
   "2228": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -94143,8 +94143,8 @@
    ]
   },
   "2229": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94252,8 +94252,8 @@
    ]
   },
   "2231": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94316,8 +94316,8 @@
    ]
   },
   "2232": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94576,8 +94576,8 @@
    ]
   },
   "2236": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94640,8 +94640,8 @@
    ]
   },
   "2237": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94818,8 +94818,8 @@
    ]
   },
   "2240": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -94946,8 +94946,8 @@
    ]
   },
   "2242": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95010,8 +95010,8 @@
    ]
   },
   "2243": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95074,8 +95074,8 @@
    ]
   },
   "2244": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95287,8 +95287,8 @@
    ]
   },
   "2247": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95351,8 +95351,8 @@
    ]
   },
   "2248": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95479,8 +95479,8 @@
    ]
   },
   "2250": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95543,8 +95543,8 @@
    ]
   },
   "2251": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95806,8 +95806,8 @@
    ]
   },
   "2255": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95870,8 +95870,8 @@
    ]
   },
   "2256": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -95922,8 +95922,8 @@
    ]
   },
   "2257": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96114,8 +96114,8 @@
    ]
   },
   "2260": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96368,8 +96368,8 @@
    ]
   },
   "2264": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96563,8 +96563,8 @@
    ]
   },
   "2267": {
-   "nation_id": 275,
-   "nation": "Vosur",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96691,8 +96691,8 @@
    ]
   },
   "2269": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96755,8 +96755,8 @@
    ]
   },
   "2270": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96819,8 +96819,8 @@
    ]
   },
   "2271": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96878,8 +96878,8 @@
    ]
   },
   "2272": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -96942,8 +96942,8 @@
    ]
   },
   "2273": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -97006,8 +97006,8 @@
    ]
   },
   "2274": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -97202,8 +97202,8 @@
    ]
   },
   "2277": {
-   "nation_id": 150,
-   "nation": "Halzan",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -97266,8 +97266,8 @@
    ]
   },
   "2278": {
-   "nation_id": 344,
-   "nation": "Ioriorul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -97387,8 +97387,8 @@
    ]
   },
   "2280": {
-   "nation_id": 209,
-   "nation": "Telvobre",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -97649,8 +97649,8 @@
    ]
   },
   "2284": {
-   "nation_id": 346,
-   "nation": "Ithdor",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -99295,8 +99295,8 @@
    ]
   },
   "2312": {
-   "nation_id": 164,
-   "nation": "Ithven",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -99354,8 +99354,8 @@
    ]
   },
   "2313": {
-   "nation_id": 164,
-   "nation": "Ithven",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -99413,8 +99413,8 @@
    ]
   },
   "2314": {
-   "nation_id": 164,
-   "nation": "Ithven",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -101851,8 +101851,8 @@
    ]
   },
   "2355": {
-   "nation_id": 145,
-   "nation": "Iorter",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -101910,8 +101910,8 @@
    ]
   },
   "2356": {
-   "nation_id": 145,
-   "nation": "Iorter",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -103199,8 +103199,8 @@
    ]
   },
   "2377": {
-   "nation_id": 314,
-   "nation": "Brezaniss",
+   "nation_id": 108,
+   "nation": "Velden",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -103632,8 +103632,8 @@
    ]
   },
   "2384": {
-   "nation_id": 314,
-   "nation": "Brezaniss",
+   "nation_id": 108,
+   "nation": "Velden",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -109060,8 +109060,8 @@
    ]
   },
   "2475": {
-   "nation_id": 367,
-   "nation": "Teltelmira",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111215,8 +111215,8 @@
    ]
   },
   "2693": {
-   "nation_id": 145,
-   "nation": "Iorter",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111279,8 +111279,8 @@
    ]
   },
   "2694": {
-   "nation_id": 145,
-   "nation": "Iorter",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -111402,8 +111402,8 @@
    ]
   },
   "2713": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111454,8 +111454,8 @@
    ]
   },
   "2714": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111587,8 +111587,8 @@
    ]
   },
   "2716": {
-   "nation_id": 339,
-   "nation": "Morethvo",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -111655,8 +111655,8 @@
    ]
   },
   "2717": {
-   "nation_id": 339,
-   "nation": "Morethvo",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111931,8 +111931,8 @@
    ]
   },
   "2721": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -111990,8 +111990,8 @@
    ]
   },
   "2722": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112118,8 +112118,8 @@
    ]
   },
   "2724": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112170,8 +112170,8 @@
    ]
   },
   "2725": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112425,8 +112425,8 @@
    ]
   },
   "2729": {
-   "nation_id": 218,
-   "nation": "Marrusur",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -112481,8 +112481,8 @@
    ]
   },
   "2730": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -112533,8 +112533,8 @@
    ]
   },
   "2731": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112592,8 +112592,8 @@
    ]
   },
   "2732": {
-   "nation_id": 218,
-   "nation": "Marrusur",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112655,8 +112655,8 @@
    ]
   },
   "2733": {
-   "nation_id": 339,
-   "nation": "Morethvo",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112714,8 +112714,8 @@
    ]
   },
   "2734": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112773,8 +112773,8 @@
    ]
   },
   "2735": {
-   "nation_id": 218,
-   "nation": "Marrusur",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112836,8 +112836,8 @@
    ]
   },
   "2736": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -112895,8 +112895,8 @@
    ]
   },
   "2737": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -113086,8 +113086,8 @@
    ]
   },
   "2740": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -113150,8 +113150,8 @@
    ]
   },
   "2741": {
-   "nation_id": 144,
-   "nation": "Morselsha",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -116303,8 +116303,8 @@
    ]
   },
   "2798": {
-   "nation_id": 116,
-   "nation": "Zankazan",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -116368,8 +116368,8 @@
    ]
   },
   "2799": {
-   "nation_id": 116,
-   "nation": "Zankazan",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -116496,8 +116496,8 @@
    ]
   },
   "2802": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -116560,8 +116560,8 @@
    ]
   },
   "2803": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 229,
+   "nation": "Ulgaltel",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -117859,8 +117859,8 @@
    ]
   },
   "2881": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -117923,8 +117923,8 @@
    ]
   },
   "2882": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -118648,8 +118648,8 @@
    ]
   },
   "2899": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120432,8 +120432,8 @@
    ]
   },
   "2946": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120491,8 +120491,8 @@
    ]
   },
   "2947": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120550,8 +120550,8 @@
    ]
   },
   "2948": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120609,8 +120609,8 @@
    ]
   },
   "2949": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120673,8 +120673,8 @@
    ]
   },
   "2950": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120732,8 +120732,8 @@
    ]
   },
   "2951": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120784,8 +120784,8 @@
    ]
   },
   "2952": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -120843,8 +120843,8 @@
    ]
   },
   "2953": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -120902,8 +120902,8 @@
    ]
   },
   "2954": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -121093,8 +121093,8 @@
    ]
   },
   "2957": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121152,8 +121152,8 @@
    ]
   },
   "2958": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -121283,8 +121283,8 @@
    ]
   },
   "2960": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121401,8 +121401,8 @@
    ]
   },
   "2962": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121512,8 +121512,8 @@
    ]
   },
   "2964": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121571,8 +121571,8 @@
    ]
   },
   "2965": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121635,8 +121635,8 @@
    ]
   },
   "2966": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121694,8 +121694,8 @@
    ]
   },
   "2967": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121753,8 +121753,8 @@
    ]
   },
   "2968": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121923,8 +121923,8 @@
    ]
   },
   "2971": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -121982,8 +121982,8 @@
    ]
   },
   "2972": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -122047,8 +122047,8 @@
    ]
   },
   "2973": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122106,8 +122106,8 @@
    ]
   },
   "2974": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122165,8 +122165,8 @@
    ]
   },
   "2975": {
-   "nation_id": 36,
-   "nation": "Kaiorven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122283,8 +122283,8 @@
    ]
   },
   "2977": {
-   "nation_id": 81,
-   "nation": "Haldorter",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122342,8 +122342,8 @@
    ]
   },
   "2978": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122453,8 +122453,8 @@
    ]
   },
   "2980": {
-   "nation_id": 286,
-   "nation": "Terethcai",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122564,8 +122564,8 @@
    ]
   },
   "2982": {
-   "nation_id": 82,
-   "nation": "Luntelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122623,8 +122623,8 @@
    ]
   },
   "3009": {
-   "nation_id": 22,
-   "nation": "Kastorsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124246,8 +124246,8 @@
    ]
   },
   "3039": {
-   "nation_id": 107,
-   "nation": "Ruvelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124552,8 +124552,8 @@
    ]
   },
   "3044": {
-   "nation_id": 107,
-   "nation": "Ruvelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -124682,8 +124682,8 @@
    ]
   },
   "3047": {
-   "nation_id": 107,
-   "nation": "Ruvelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124925,8 +124925,8 @@
    ]
   },
   "3051": {
-   "nation_id": 107,
-   "nation": "Ruvelven",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
