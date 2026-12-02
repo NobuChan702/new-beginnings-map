@@ -13539,8 +13539,8 @@
    ]
   },
   "382": {
-   "nation_id": 340,
-   "nation": "Caiith",
+   "nation_id": 148,
+   "nation": "Ruquaost",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -114134,7 +114134,7 @@
      "max": 2
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -114146,14 +114146,18 @@
     "Lumber Camp",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "2759-A",
      "name": "Ryncaicai",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "2759-B",
