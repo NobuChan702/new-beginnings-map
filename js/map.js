@@ -1482,7 +1482,55 @@
     const row = allianceOf(nation);
     if (!row) return "";
     const role = row.role === "leader" ? "Leader" : row.role === "vassal" ? "Vassal" : "Ally";
-    return '<p class="meta">' + esc(row.bloc) + " · " + role + "</p>";
+    let ledBy = "";
+    if (row.role !== "leader") {
+      for (let i = 0; i < currentAlliances().length; i++) {
+        const other = currentAlliances()[i];
+        if (other.bloc === row.bloc && other.role === "leader" && other.nation !== row.nation) {
+          ledBy = other.nation;
+          break;
+        }
+      }
+    }
+    return (
+      '<p class="meta">' +
+      esc(row.bloc) +
+      " · " +
+      role +
+      (ledBy ? " · Led by " + esc(ledBy) : "") +
+      "</p>"
+    );
+  }
+
+  function allianceLegendItems() {
+    const byBloc = {};
+    const order = [];
+    (currentAlliances() || []).forEach(function (row) {
+      if (!row || !row.bloc) return;
+      if (!byBloc[row.bloc]) {
+        byBloc[row.bloc] = { leader: null };
+        order.push(row.bloc);
+      }
+      if (row.role === "leader") byBloc[row.bloc].leader = row.nation;
+    });
+    return order
+      .map(function (bloc) {
+        const leader = byBloc[bloc].leader;
+        return (
+          '<li><i class="swatch" style="background:' +
+          allianceColor(bloc) +
+          '"></i>' +
+          esc(bloc) +
+          (leader ? " — led by " + esc(leader) : "") +
+          "</li>"
+        );
+      })
+      .join("");
+  }
+
+  function syncAllianceLegend() {
+    const list = document.getElementById("legend-alliances");
+    if (list) list.innerHTML = allianceLegendItems();
   }
 
   function nationByName(name) {
@@ -5995,6 +6043,7 @@ const claim = claimOf(nation);
   function renderAlliances() {
     const map = state.map;
     if (!map) return;
+    syncAllianceLegend();
     if (!state.overlays.alliances) {
       dropLayer(state.allianceLayer);
       state.allianceLayer = null;
@@ -7016,6 +7065,7 @@ const claim = claimOf(nation);
       '<div id="legend-body" class="legend-body" hidden>' +
       "<p>Terrain</p><ul>" + terrain + "</ul>" +
       "<p>Resources</p><ul class=\"legend-icons\">" + resources + "</ul>" +
+      "<p>Alliances</p><ul id=\"legend-alliances\">" + allianceLegendItems() + "</ul>" +
       "<p>Winds and currents</p><ul><li>Wind bands are arrows. Currents are lines with arrowheads, and they stop over land.</li></ul>" +
       "<p>Hazards</p><ul><li>Tinted areas are hazards. An X marks a chokepoint.</li></ul>" +
       "<p>Fog</p><ul>" +
