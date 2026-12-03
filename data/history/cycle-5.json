@@ -560,11 +560,6 @@
    "role": "vassal"
   },
   {
-   "bloc": "Holy Order of Eternea",
-   "nation": "Kali",
-   "role": "ally"
-  },
-  {
    "bloc": "Great Yuan",
    "nation": "Great Yuan",
    "role": "leader"
@@ -623,6 +618,81 @@
    "bloc": "Quaethmor + Kasosttel",
    "nation": "Issryn",
    "role": "vassal"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Veleth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Velior",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Artor",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Denam",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Mirabresha",
+   "role": "ally"
+  },
+  {
+   "bloc": "Gaul Compact",
+   "nation": "Gaul",
+   "role": "leader"
+  },
+  {
+   "bloc": "Gaul Compact",
+   "nation": "Lunith",
+   "role": "ally"
+  },
+  {
+   "bloc": "Gaul Compact",
+   "nation": "Venshaden",
+   "role": "ally"
+  },
+  {
+   "bloc": "Gaul Compact",
+   "nation": "Elaru",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Quagalsel",
+   "role": "leader"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Kali",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Elagaleth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Ethkaphe",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Mormoreth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Rynter",
+   "role": "ally"
   }
  ]
 }
