@@ -693,6 +693,56 @@
    "bloc": "Quagalsel Compact",
    "nation": "Rynter",
    "role": "ally"
+  },
+  {
+   "bloc": "Kasventel + Surtelcai",
+   "nation": "Kasventel",
+   "role": "leader"
+  },
+  {
+   "bloc": "Kasventel + Surtelcai",
+   "nation": "Surtelcai",
+   "role": "ally"
+  },
+  {
+   "bloc": "Itheth + Surar",
+   "nation": "Itheth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Itheth + Surar",
+   "nation": "Surar",
+   "role": "ally"
+  },
+  {
+   "bloc": "Ethon + Onmorlun",
+   "nation": "Ethon",
+   "role": "leader"
+  },
+  {
+   "bloc": "Ethon + Onmorlun",
+   "nation": "Onmorlun",
+   "role": "ally"
+  },
+  {
+   "bloc": "Mariorlun + Issselkas",
+   "nation": "Mariorlun",
+   "role": "leader"
+  },
+  {
+   "bloc": "Mariorlun + Issselkas",
+   "nation": "Issselkas",
+   "role": "ally"
+  },
+  {
+   "bloc": "Galrynul + Ithlun",
+   "nation": "Galrynul",
+   "role": "leader"
+  },
+  {
+   "bloc": "Galrynul + Ithlun",
+   "nation": "Ithlun",
+   "role": "ally"
   }
  ]
 }
