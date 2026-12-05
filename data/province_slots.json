@@ -122816,8 +122816,8 @@
    ]
   },
   "3012": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122875,8 +122875,8 @@
    ]
   },
   "3013": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123173,8 +123173,8 @@
    ]
   },
   "3018": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123702,8 +123702,8 @@
    ]
   },
   "3027": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123761,8 +123761,8 @@
    ]
   },
   "3028": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123820,9 +123820,9 @@
    ]
   },
   "3029": {
-   "nation_id": 333,
-   "nation": "Shanob",
-   "capital": true,
+   "nation_id": 21,
+   "nation": "Verillian Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -123945,8 +123945,8 @@
    ]
   },
   "3031": {
-   "nation_id": 333,
-   "nation": "Shanob",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
