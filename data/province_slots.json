@@ -4313,9 +4313,9 @@
    ]
   },
   "84": {
-   "nation_id": 172,
-   "nation": "Zantorgal",
-   "capital": true,
+   "nation_id": 30,
+   "nation": "The Sevarian League",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
