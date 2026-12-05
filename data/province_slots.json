@@ -2240,7 +2240,7 @@
   "50": {
    "nation_id": 16,
    "nation": "The Scarlet Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -2490,7 +2490,7 @@
   "54": {
    "nation_id": 30,
    "nation": "The Sevarian League",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -2683,7 +2683,7 @@
   "57": {
    "nation_id": 30,
    "nation": "The Sevarian League",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -8137,7 +8137,7 @@
   "146": {
    "nation_id": 16,
    "nation": "The Scarlet Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -12731,7 +12731,7 @@
   "353": {
    "nation_id": 16,
    "nation": "The Scarlet Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -13541,7 +13541,7 @@
   "382": {
    "nation_id": 148,
    "nation": "Ruquaost",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -22036,7 +22036,7 @@
   "519": {
    "nation_id": 25,
    "nation": "Basileia Rhomania",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -29217,7 +29217,7 @@
   "897": {
    "nation_id": 156,
    "nation": "Great Yuan",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -47886,7 +47886,7 @@
   "1314": {
    "nation_id": 75,
    "nation": "Holy Order of Eternea",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -65016,7 +65016,7 @@
   "1617": {
    "nation_id": 23,
    "nation": "Holy Empire of Sanbreque",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -65942,7 +65942,7 @@
   "1631": {
    "nation_id": 23,
    "nation": "Holy Empire of Sanbreque",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -67642,7 +67642,7 @@
   "1657": {
    "nation_id": 23,
    "nation": "Holy Empire of Sanbreque",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -68338,7 +68338,7 @@
   "1668": {
    "nation_id": 23,
    "nation": "Holy Empire of Sanbreque",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -68600,7 +68600,7 @@
   "1672": {
    "nation_id": 23,
    "nation": "Holy Empire of Sanbreque",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -82809,7 +82809,7 @@
   "2030": {
    "nation_id": 229,
    "nation": "Ulgaltel",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -82931,7 +82931,7 @@
   "2032": {
    "nation_id": 229,
    "nation": "Ulgaltel",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -85969,7 +85969,7 @@
   "2087": {
    "nation_id": 207,
    "nation": "Onvara",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -88274,7 +88274,7 @@
   "2129": {
    "nation_id": 229,
    "nation": "Ulgaltel (NPC)",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -88339,7 +88339,7 @@
   "2130": {
    "nation_id": 229,
    "nation": "Ulgaltel",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -92661,7 +92661,7 @@
   "2206": {
    "nation_id": 21,
    "nation": "Verillian Empire (major)",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -93357,7 +93357,7 @@
   "2217": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -93617,7 +93617,7 @@
   "2221": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -93678,7 +93678,7 @@
   "2222": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -93743,7 +93743,7 @@
   "2223": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -93811,7 +93811,7 @@
   "2224": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -94077,7 +94077,7 @@
   "2228": {
    "nation_id": 21,
    "nation": "Verillian Empire",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -95737,7 +95737,7 @@
   "2254": {
    "nation_id": 21,
    "nation": "Verillian Empire (major)",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -99415,7 +99415,7 @@
   "2314": {
    "nation_id": 207,
    "nation": "Onvara",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -111281,7 +111281,7 @@
   "2694": {
    "nation_id": 217,
    "nation": "Rynith",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -111589,7 +111589,7 @@
   "2716": {
    "nation_id": 217,
    "nation": "Rynith",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -112427,7 +112427,7 @@
   "2729": {
    "nation_id": 217,
    "nation": "Rynith",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -112483,7 +112483,7 @@
   "2730": {
    "nation_id": 217,
    "nation": "Rynith",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -116309,7 +116309,7 @@
   "2798": {
    "nation_id": 217,
    "nation": "Rynith",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -120790,7 +120790,7 @@
   "2952": {
    "nation_id": 37,
    "nation": "Valenia",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -120908,7 +120908,7 @@
   "2954": {
    "nation_id": 37,
    "nation": "Valenia",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -121158,7 +121158,7 @@
   "2958": {
    "nation_id": 37,
    "nation": "Valenia",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -121988,7 +121988,7 @@
   "2972": {
    "nation_id": 37,
    "nation": "Valenia",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -124558,7 +124558,7 @@
   "3044": {
    "nation_id": 37,
    "nation": "Valenia",
-   "capital": true,
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
