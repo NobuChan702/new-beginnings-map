@@ -1002,6 +1002,34 @@
   {
    "province": 382,
    "owner": 340
+  },
+  {
+   "province": 3012,
+   "owner": 333
+  },
+  {
+   "province": 3013,
+   "owner": 333
+  },
+  {
+   "province": 3018,
+   "owner": 333
+  },
+  {
+   "province": 3027,
+   "owner": 333
+  },
+  {
+   "province": 3028,
+   "owner": 333
+  },
+  {
+   "province": 3029,
+   "owner": 333
+  },
+  {
+   "province": 3031,
+   "owner": 333
   }
  ],
  "alliances": []
