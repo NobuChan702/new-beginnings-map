@@ -1,0 +1,19 @@
+name: Changelog
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  changelog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: The map change log is append-only
+        run: python3 scripts/check_changelog.py --base "${{ github.event.pull_request.base.sha }}"

@@ -1758,6 +1758,62 @@ def cmd_religion_set(args: argparse.Namespace) -> None:
     safe_write(path, write_csv_rows(path, header, body), args.dry_run)
 
 
+def cmd_season(args: argparse.Namespace) -> None:
+    import season_clock
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    moment = season_clock.parse_when(getattr(args, "when", None), clock)
+    row = season_clock.describe(moment, clock)
+    if getattr(args, "as_json", False):
+        print(json.dumps(row, ensure_ascii=False, indent=2))
+        return
+    print(season_clock.format_report(row))
+
+
+def cmd_counts(args: argparse.Namespace) -> None:
+    """Compare history province counts with world.json. Does not write."""
+    import province_counts
+
+    world, _provinces, _nations = load_world()
+    snaps = province_counts.load_snapshots(DATA / "history")
+    cycle = args.cycle if args.cycle is not None else province_counts.latest_cycle(snaps)
+    owners = province_counts.owners_at_cycle(world, snaps, int(cycle))
+    counts = province_counts.history_counts(owners)
+    print(province_counts.format_world_differences(province_counts.world_differences(world, counts), int(cycle)))
+    sheet = getattr(args, "sheet", None)
+    if sheet:
+        path = Path(sheet)
+        if not path.is_file():
+            raise ValueError(f"counts: sheet export not found: {sheet}")
+        sheet_counts = province_counts.load_sheet_counts(path, world)
+        print(province_counts.format_sheet_differences(province_counts.sheet_differences(world, counts, sheet_counts)))
+
+
+def cmd_changes(args: argparse.Namespace) -> None:
+    import map_log
+
+    path = map_log.log_path(DATA)
+    entries = map_log.read_entries(path)
+    since = getattr(args, "since", None)
+    dates = None
+    if since and not (len(since) == 10 and since[4] == "-" and since[7] == "-"):
+        dates = _commit_dates(since)
+    shown = map_log.filter_entries(entries, since, dates)
+    print(map_log.format_entries(shown))
+
+
+def _commit_dates(token: str) -> dict[str, str]:
+    proc = subprocess.run(
+        ["git", "-C", str(ROOT), "log", "-1", "--format=%H%x09%cd", "--date=short", token],
+        capture_output=True,
+        text=True,
+    )
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return {}
+    sha, _, day = proc.stdout.strip().partition("\t")
+    return {token.lower(): day, sha.lower(): day}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nb.py", description="Edit published map data safely.")
     parser.add_argument("--dry-run", action="store_true", help="Show diff only; do not write.")
@@ -1916,6 +1972,31 @@ def build_parser() -> argparse.ArgumentParser:
         help="Print a JSON summary and do not write. Also accepted before the subcommand.",
     )
     batch.set_defaults(func=cmd_apply_batch)
+
+    season = sub.add_parser(
+        "season",
+        help="Print the cycle, in-game year, and season for a Pacific time.",
+    )
+    season.add_argument(
+        "when",
+        nargs="?",
+        default=None,
+        help="YYYY-MM-DD or an ISO datetime. A date alone is local midnight. Default: now in America/Los_Angeles.",
+    )
+    season.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
+    season.set_defaults(func=cmd_season)
+
+    counts = sub.add_parser(
+        "counts",
+        help="Compare history province counts with world.json. Prints differences only.",
+    )
+    counts.add_argument("--cycle", type=int, default=None, help="History cycle. Default: the latest snapshot.")
+    counts.add_argument("--sheet", default=None, help="CSV of nation id or name, and a count, to compare as well.")
+    counts.set_defaults(func=cmd_counts)
+
+    changes = sub.add_parser("changes", help="Read the append-only map changelog.")
+    changes.add_argument("--since", default=None, help="YYYY-MM-DD, or a commit recorded in the log.")
+    changes.set_defaults(func=cmd_changes)
 
     return parser
 

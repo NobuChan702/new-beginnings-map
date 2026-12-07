@@ -537,6 +537,37 @@ An active standing deal in `data/trade_routes.json` pays +2 gold to each endpoin
 
 The GM's sheet, which this repo does not edit, gains two columns on the province tab, `deposit` (the code) and `deposit_status`, and two columns on the nation Resources tab, `powder` and `horses`.
 
+## Season clock
+
+`python3 tools/nb.py season` prints the live cycle, the in-game year, the season, and that season's window. With no date it uses the current time in America/Los_Angeles. A `YYYY-MM-DD` is midnight on that date in that zone. An ISO datetime with no offset is also Pacific time. `--json` prints one object.
+
+The schedule is `data/season_clock.json`. Cycle 1 starts `2026-10-28T12:00:00` Pacific, which is year 1100. Each later cycle is seven calendar days and one year, and it ends the next Wednesday at 12:00 PM Pacific. Wednesday 11:59 AM is still Winter of the cycle that is ending. Wednesday 12:00 PM starts the next cycle. Spring is Thursday and Friday, Summer is Saturday and Sunday, and Autumn is Monday and Tuesday. The hours from Wednesday noon until Thursday are Opening, the start of the new cycle before Spring resolves. Moving `cycle_1_start` is the one-line reschedule. The history labels agree with the year rule: Cycle 1 is 1100, Cycle 2 is 1101, and so on through Cycle 5 (1104). Those files do not record a real-world date.
+
+```bash
+python3 tools/nb.py season
+python3 tools/nb.py season 2026-12-07 --json
+python3 tools/nb.py season 2026-11-04T11:59:00-08:00
+```
+
+## Province counts
+
+`python3 tools/nb.py counts` prints nations whose province count after history, up to a cycle, differs from the `provinces` list in `data/world.json`. The default cycle is the latest snapshot. `--sheet FILE` also compares a CSV of nation id or name, and a count. It only prints. It does not change the files or the way the site draws counts.
+
+```bash
+python3 tools/nb.py counts
+python3 tools/nb.py counts --cycle 4
+python3 tools/nb.py counts --sheet export.csv
+```
+
+## Map changelog
+
+`data/map_changelog.jsonl` is an append-only log, one JSON object per line: `date`, `pr`, `commit`, `files`, and `summary`. `python3 tools/nb.py changes` prints it. `--since YYYY-MM-DD` keeps that date and later. `--since` also accepts a commit recorded in the log. A pull request that changes `data/`, `js/`, `assets/`, or a history file has to append a line. Editing or deleting an existing line fails the check.
+
+```bash
+python3 tools/nb.py changes
+python3 tools/nb.py changes --since 2026-12-01
+```
+
 ## Batch sheet writes
 
 `tools/sheets_writer.py` writes absolute cell values to a Google Sheet for jobs such as a batch of XP updates. It uses the Sheets API (`google-api-python-client`). Pass a service-account JSON file with `--credentials`, or set `SHEETS_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS` to that path. Do not commit the file.
