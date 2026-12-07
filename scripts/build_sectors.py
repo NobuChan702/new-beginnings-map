@@ -7,8 +7,11 @@ clipped to the province. Provinces under SMALL_KM2 get city and town only.
 Provinces under TINY_KM2 stay one piece. Sector ids are <province>-A/B/C and
 do not change unless the seeds or the province shape change.
 
-Writes data/sectors.geojson and data/sector_control.csv. Every sector starts
-controlled by the province's published owner. Nothing here changes ownership.
+Writes data/sectors.geojson and, only when data/sector_control.csv is
+missing, data/sector_control.csv. Every new sector starts controlled by the
+province's published owner. If the control sheet already has rows, this
+script stops and leaves both files alone. Rebuilding shapes must not reset a
+front back to cycle 0.
 """
 
 from __future__ import annotations
@@ -143,6 +146,9 @@ def split_province(poly, seeds: list[Point]):
 
 
 def main():
+    import sector_safety
+
+    sector_safety.refuse_control_reset(ROOT / "data" / "sector_control.csv")
     world = json.loads((ROOT / "data" / "world.json").read_text())
     infra = json.loads((ROOT / "data" / "infrastructure.json").read_text())
     flat = json.loads((ROOT / "data" / "flat.geojson").read_text())

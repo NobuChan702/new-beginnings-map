@@ -84,6 +84,7 @@ def copy_min_repo(dest: Path) -> None:
     (dest / "scripts").mkdir(parents=True)
     shutil.copy2(SOURCE / "scripts" / "check_history.py", dest / "scripts" / "check_history.py")
     shutil.copy2(SOURCE / "scripts" / "reveal.py", dest / "scripts" / "reveal.py")
+    shutil.copy2(SOURCE / "scripts" / "sector_safety.py", dest / "scripts" / "sector_safety.py")
     flag_dir = dest / "assets" / "flags"
     flag_dir.mkdir(parents=True)
     for png in (SOURCE / "assets" / "flags").glob("*.png"):
@@ -961,6 +962,146 @@ class OwnerNameTests(unittest.TestCase):
         finally:
             nb.ROOT, nb.DATA, nb.BACKUP_DIR, nb.CHECK_HISTORY = saved
             shutil.rmtree(tmp)
+
+
+class SectorCommandTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        data = self.tmp / "data"
+        data.mkdir()
+        self.data = data
+        world = {
+            "nations": [
+                {
+                    "id": 11,
+                    "name": "Owner (minor)",
+                    "short_name": "Owner",
+                    "capital_province": 10,
+                    "capital_xy": [4100, 40],
+                    "bbox": [4000, 0, 4300, 80],
+                    "provinces": [10],
+                },
+                {
+                    "id": 26,
+                    "name": "Holder (minor)",
+                    "short_name": "Holder",
+                    "capital_province": 20,
+                    "capital_xy": [4500, 40],
+                    "bbox": [4400, 0, 4700, 80],
+                    "provinces": [20],
+                },
+            ],
+            "provinces": {
+                "10": {"nation_id": 11, "bbox": [4000, 0, 4300, 80], "xy": [4100, 40], "state": "explored"},
+                "20": {"nation_id": 26, "bbox": [4400, 0, 4700, 80], "xy": [4500, 40], "state": "explored"},
+                "30": {"nation_id": 11, "bbox": [100, 0, 200, 80], "xy": [150, 40], "state": "explored"},
+                "40": {"nation_id": 11, "bbox": [4000, 0, 4200, 40], "xy": [4100, 20], "state": "sighted"},
+            },
+        }
+        (data / "world.json").write_text(json.dumps(world), encoding="utf-8")
+        (data / "sectors.geojson").write_text(
+            json.dumps(
+                {
+                    "type": "FeatureCollection",
+                    "features": [
+                        {"type": "Feature", "properties": {"id": "10-A", "province": 10}, "geometry": None},
+                        {"type": "Feature", "properties": {"id": "10-B", "province": 10}, "geometry": None},
+                        {"type": "Feature", "properties": {"id": "30-A", "province": 30}, "geometry": None},
+                        {"type": "Feature", "properties": {"id": "40-A", "province": 40}, "geometry": None},
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        (data / "sector_control.csv").write_text(
+            "sector_id,controller,cycle\n10-A,11,0\n10-B,11,0\n30-A,11,0\n40-A,11,0\n",
+            encoding="utf-8",
+        )
+        history = data / "history"
+        history.mkdir()
+        (history / "index.json").write_text('["cycle-0.json"]\n', encoding="utf-8")
+        (history / "cycle-0.json").write_text('{"cycle": 0, "transfers": []}\n', encoding="utf-8")
+        self.saved = (nb.ROOT, nb.DATA, nb.BACKUP_DIR, nb.CHECK_HISTORY)
+        nb.set_root(self.tmp)
+
+    def tearDown(self) -> None:
+        nb.ROOT, nb.DATA, nb.BACKUP_DIR, nb.CHECK_HISTORY = self.saved
+        shutil.rmtree(self.tmp)
+
+    def test_set_appends_and_updates_the_same_cycle(self) -> None:
+        with mock.patch.object(nb, "run_secrecy_check"):
+            nb.main(["sector", "set", "10-B", "26", "4"])
+        text = (self.data / "sector_control.csv").read_text(encoding="utf-8")
+        self.assertIn("10-A,11,0", text)
+        self.assertIn("10-B,11,0", text)
+        self.assertIn("10-B,26,4", text)
+        with mock.patch.object(nb, "run_secrecy_check"):
+            nb.main(["sector", "set", "10-B", "26", "4"])
+        again = (self.data / "sector_control.csv").read_text(encoding="utf-8")
+        self.assertEqual(again.count("10-B,26,4"), 1)
+
+    def test_dry_run_writes_nothing(self) -> None:
+        before = (self.data / "sector_control.csv").read_bytes()
+        nb.main(["--dry-run", "sector", "set", "10-A", "26", "2"])
+        self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
+
+    def test_bad_id_west_and_sighted_are_refused(self) -> None:
+        for args in (
+            ["sector", "set", "10-Z", "26", "1"],
+            ["sector", "set", "999-A", "26", "1"],
+            ["sector", "set", "30-A", "26", "1"],
+            ["sector", "set", "40-A", "26", "1"],
+            ["sector", "set", "10-A", "26", "soon"],
+        ):
+            with self.assertRaises(SystemExit):
+                nb.main(args)
+        self.assertIn("10-A,11,0", (self.data / "sector_control.csv").read_text(encoding="utf-8"))
+
+    def test_concealed_front_is_refused(self) -> None:
+        (self.data / "history" / "cycle-0.json").write_text(
+            '{"cycle": 0, "fog": {"provinces": [10]}}\n',
+            encoding="utf-8",
+        )
+        with self.assertRaises(SystemExit):
+            nb.main(["sector", "set", "10-A", "26", "3"])
+
+    def test_transfer_warns_and_keeps_a_timeline(self) -> None:
+        (self.data / "sector_control.csv").write_text(
+            "sector_id,controller,cycle\n10-A,11,0\n10-A,26,2\n10-B,11,0\n",
+            encoding="utf-8",
+        )
+        slots = {"provinces": {"10": {"nation_id": 11, "nation": "Owner"}}}
+        (self.data / "province_slots.json").write_text(json.dumps(slots), encoding="utf-8")
+        (self.data / "settlements.csv").write_bytes(
+            b"nation,province,name,type,port,sector_id\nOwner,10,Keep,city,no,10-A\n"
+        )
+        err = io.StringIO()
+        with mock.patch.object(nb, "run_secrecy_check"), redirect_stderr(err):
+            nb.main(["transfer", "--from", "11", "--to", "26", "--cycle", "5", "10"])
+        warning = err.getvalue()
+        self.assertIn("would wipe the sector timeline", warning)
+        self.assertIn("10-A", warning)
+        text = (self.data / "sector_control.csv").read_text(encoding="utf-8")
+        self.assertIn("10-A,11,0", text)
+        self.assertIn("10-A,26,2", text)
+        self.assertIn("10-A,26,5", text)
+        self.assertIn("10-B,11,0", text)
+        self.assertIn("10-B,26,5", text)
+
+    def test_warn_lists_a_fully_held_province_and_writes_nothing(self) -> None:
+        (self.data / "sector_control.csv").write_text(
+            "sector_id,controller,cycle\n10-A,26,0\n10-A,26,3\n10-B,26,3\n",
+            encoding="utf-8",
+        )
+        before = (self.data / "sector_control.csv").read_bytes()
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            nb.main(["sector", "warn"])
+        report = buf.getvalue()
+        self.assertIn("10\tsector sheet: Holder (26)\tofficial owner: Owner (11)", report)
+        self.assertIn("Ownership was not changed.", report)
+        self.assertNotIn("\n30\t", report)
+        self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
 
 
 if __name__ == "__main__":

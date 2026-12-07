@@ -11,7 +11,7 @@ python3 tools/nb.py apply-batch season.csv --dry-run
 
 The summary has `dry_run`, `file`, `count`, `changes`, and `files`. `files` lists only paths whose contents would change. A trailing newline by itself is not a change.
 
-Each op uses the same rules as the matching `nb.py` command. A transfer updates `data/world.json`, `data/province_slots.json`, and `data/sector_control.csv`. A rename updates `data/province_names.csv`. A religion updates `data/religions.csv`. A capital move uses the capital-move logic. A war updates `data/wars.csv`.
+Each op uses the same rules as the matching `nb.py` command. A transfer updates `data/world.json`, `data/province_slots.json`, and `data/sector_control.csv`. If that province's sectors already have a timeline, the transfer keeps the earlier cycles, records the new holder at the transfer cycle, and prints a warning instead of wiping the front. A rename updates `data/province_names.csv`. A religion updates `data/religions.csv`. A capital move uses the capital-move logic. A war updates `data/wars.csv`.
 
 `data/wars.csv` did not exist before this command. It is the list of active wars. The header is `nation_a,nation_b,state`. `nation_a` is the lower nation id. `state` is `active`. Ending a war deletes that row. The map does not draw wars.
 

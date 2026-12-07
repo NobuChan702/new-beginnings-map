@@ -261,7 +261,7 @@ Commit and push after editing. A rebuild is not required. A snapshot can add or 
 
 Every published province is split into sectors so a war can take part of it. The shapes are in `data/sectors.geojson`. Who holds them is in `data/sector_control.csv`. The layer is Layers → Sectors, on by default.
 
-`python3 scripts/build_sectors.py` cuts each province with a Voronoi diagram. The seeds are the province's city (the capital, on a capital province), its town, and one interior point. The cells are clipped to the province. A province under 80,000 km² keeps the city and the town, so two sectors. A province under 20,000 km² stays one piece. Ids are stable: `<province>-A` is the city, `B` the town, and `C` the interior. Running the script again rewrites both files and sets every controller back to the province owner at cycle 0, so copy `sector_control.csv` aside first if it already records conquests.
+`python3 scripts/build_sectors.py` cuts each province with a Voronoi diagram. The seeds are the province's city (the capital, on a capital province), its town, and one interior point. The cells are clipped to the province. A province under 80,000 km² keeps the city and the town, so two sectors. A province under 20,000 km² stays one piece. Ids are stable: `<province>-A` is the city, `B` the town, and `C` the interior. If `data/sector_control.csv` already has rows, the script stops and does not write. Rebuilding the shapes would reset every holder to the province owner at cycle 0.
 
 The control file is three columns:
 
@@ -273,7 +273,22 @@ sector_id,controller,cycle
 
 `controller` is a nation id. Leave it empty for unclaimed. `cycle` is the history date. There is no round column. A row applies when the slider reaches that cycle and stays in force. A later cycle for the same sector replaces it. With no row yet, the sector stays with the province owner.
 
-From zoom 6, each sector has a faint outline. A sector held by its province's owner keeps the owner's existing colour. A sector held by someone else uses the same occupation style as an occupied province: the owner's wash, the holder's diagonal stripe, and the holder's outline. Below zoom 6 those split sectors are drawn as one province in that same occupation style, using the holder who has the most sectors. Layers → Occupied territory is unchanged, and a whole-province occupation still draws exactly as it does today, on top of the sectors. Claimed-nations stripes are also unchanged. Turn Layers → Sectors off and the outlines, the sector occupation, and the villages all go away. The provinces then draw as they did before sectors.
+Record one sector for a cycle. This adds a row, or updates the row that is already on that cycle. Older rows stay, so the time slider can still show the earlier holder. The sector id has to exist, and the nation has to be on the published map.
+
+```bash
+python3 tools/nb.py --dry-run sector set 562-B 26 6
+python3 tools/nb.py sector set 562-B 26 6
+```
+
+`562-B` is the sector, `26` is the nation id, `6` is the cycle. A province that is still concealed, or only sighted or charted, is refused: naming the holder would publish a front through the fog.
+
+List provinces whose every sector is held by someone other than the official owner. This only prints. It does not change owners.
+
+```bash
+python3 tools/nb.py sector warn
+```
+
+From zoom 6, each sector has a faint outline. A sector held by its province's owner keeps the owner's existing colour. A sector held by someone else uses the same occupation style as an occupied province: the owner's wash, the holder's diagonal stripe, and the holder's outline. Clicking a sector at that zoom, while Layers → Sectors is on, lights that sector only and names its place and its holder. A town, fort, or other place icon still takes the click. Below zoom 6, or with Sectors turned off, a click is the province again. Below zoom 6 those split sectors are drawn as one province in that same occupation style, using the holder who has the most sectors. Layers → Occupied territory is unchanged, and a whole-province occupation still draws exactly as it does today, on top of the sectors. Claimed-nations stripes are also unchanged. Turn Layers → Sectors off and the outlines, the sector occupation, and the villages all go away. The provinces then draw as they did before sectors.
 
 Every sector has a settlement. Sector A keeps the province's major city, which is the capital star on a capital province. The town stays in the sector its marker already falls in. A sector with neither gets a village. `data/settlements.csv` is `nation,province,name,type,port,sector_id`. Village rows use type `village`. The names are built from the owning nation's syllables, the same way the cities and towns are. `python3 scripts/build_villages.py` fills `sector_id` and appends the villages. It does not move the cities, towns, or roads.
 

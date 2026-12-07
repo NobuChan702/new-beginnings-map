@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 import reveal
+import sector_safety
 
 ROOT = Path(__file__).resolve().parents[1]
 WEST = 3592
@@ -254,7 +255,26 @@ def check_trade_list(routes, where, nations, width, height):
             check_point(pt[0], pt[1], spot, width, height)
 
 
-def check_sectors(nations, width, height, province_id):
+def published_concealed():
+    """Provinces the public history still hides. Missing history is not a front."""
+    index_path = ROOT / "data" / "history" / "index.json"
+    if not index_path.is_file():
+        return set()
+    index = load(index_path)
+    files = index["snapshots"] if isinstance(index, dict) else index
+    if not isinstance(files, list):
+        return set()
+    snaps = []
+    for name in files:
+        if not isinstance(name, str):
+            continue
+        path = ROOT / "data" / "history" / name
+        if path.is_file():
+            snaps.append(load(path))
+    return sector_safety.concealed_ids(snaps)
+
+
+def check_sectors(nations, width, height, province_id, provinces=None, concealed=None):
     geo_path = ROOT / "data" / "sectors.geojson"
     csv_path = ROOT / "data" / "sector_control.csv"
     if not geo_path.is_file():
@@ -334,6 +354,18 @@ def check_sectors(nations, width, height, province_id):
             province_id(seen[sid], f"sector_control.csv {sid}")
         if not cycle_text.isdigit():
             fail(f"sector_control.csv:{index}: cycle must be a whole number")
+        prov = (provinces or {}).get(pid) or {}
+        owner = prov.get("nation_id")
+        owner_s = "" if owner is None else str(int(owner))
+        reason = sector_safety.hidden_front_reason(
+            sid,
+            raw,
+            prov.get("state") or "explored",
+            concealed if concealed is not None else set(),
+            owner_s,
+        )
+        if reason:
+            fail(f"sector_control.csv:{index}: {reason}")
     missing = [sid for sid in seen if sid not in covered]
     if missing:
         fail(f"sector_control.csv: missing {missing[0]}")
@@ -982,7 +1014,7 @@ def main():
     if not isinstance(trade, dict):
         fail("data/trade_routes.json must be an object")
     check_trade_list(trade.get("routes"), "trade_routes.json", nations, width, height)
-    check_sectors(nations, width, height, province_id)
+    check_sectors(nations, width, height, province_id, provinces, published_concealed())
     check_settlements(provinces, nations, catalog.get("places") or [], width, height)
     check_buildings(provinces, nations)
     check_alliances(nations)

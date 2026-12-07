@@ -660,6 +660,7 @@
       renderAlliances();
       renderReligions();
       renderRivers();
+      refreshSectorHighlight();
       if (wraps()) renderAtlas();
     });
   }
@@ -783,6 +784,10 @@
     sectorLinePane.style.zIndex = "359";
     sectorLinePane.style.pointerEvents = "none";
     state.sectorLineRenderer = L.canvas({ pane: "sectorline", padding: 0.2 });
+    map.createPane("sectorhit");
+    const sectorHitPane = map.getPane("sectorhit");
+    sectorHitPane.style.zIndex = "388";
+    sectorHitPane.style.pointerEvents = "none";
     map.createPane("fog");
     const fogPane = map.getPane("fog");
     fogPane.style.zIndex = "480";
@@ -904,6 +909,10 @@
         el.querySelectorAll("input[data-overlay]").forEach(function (input) {
           input.addEventListener("change", function () {
             state.overlays[input.dataset.overlay] = input.checked;
+            if (input.dataset.overlay === "sectors" && !input.checked) {
+              state.sectorHit = null;
+              clearSectorHighlight();
+            }
             applyMode();
             syncClaimVisibility();
             syncHistoryOverlays();
@@ -1180,6 +1189,8 @@
   }
 
   function showHighlight(ids, rgb) {
+    state.sectorHit = null;
+    clearSectorHighlight();
     ids = (ids || []).filter(function (id) {
       return !isConcealed(id);
     });
@@ -1194,6 +1205,8 @@
 
   function clearHighlight() {
     state.activeNationId = null;
+    state.sectorHit = null;
+    clearSectorHighlight();
     if (state.highlightLayer && state.map.hasLayer(state.highlightLayer)) {
       state.map.removeLayer(state.highlightLayer);
     }
@@ -2421,11 +2434,8 @@ if (entry.kind === "work") {
       return;
     }
     const sector = sectorAt(x, y);
-    if (sector && sector.occupied) {
-      clearHighlight();
-      setNationHash(null);
-      hideFlagCard();
-      openPopup(event.latlng, sectorHtml(sector));
+    if (sector) {
+      selectSector(sector, popupAt);
       return;
     }
     if (!id) {
@@ -5220,7 +5230,7 @@ const claim = claimOf(nation);
     (state.sectorFeatures || []).forEach(function (feature) {
       const pid = Number(feature.properties.province);
       const prov = state.provinces.get(pid);
-      if (!provinceIsPublic(pid, prov) || isConcealed(pid)) return;
+      if (!sectorFrontVisible(pid, prov)) return;
       const owner = legalOwnerId(pid, prov);
       const controller = activeController(feature.properties.id, owner);
       byId.set(feature.properties.id, { owner: owner, controller: controller, occupied: controller !== owner });
@@ -5281,9 +5291,11 @@ const claim = claimOf(nation);
       if (!info) continue;
       return {
         id: feature.properties.id,
+        province: feature.properties.province,
         owner: info.owner,
         controller: info.controller,
         occupied: info.occupied,
+        feature: feature,
       };
     }
     return null;
@@ -6247,30 +6259,141 @@ const claim = claimOf(nation);
     };
   }
 
+  function sectorFrontVisible(pid, prov) {
+    if (!provinceIsPublic(pid, prov) || isConcealed(pid)) return false;
+    const fog = prov && prov.state;
+    if (fog && fog !== "explored") return false;
+    return true;
+  }
+
+  function sectorPlaceName(id) {
+    const data = state.slotsData;
+    const pid = String(id || "").split("-")[0];
+    const row = data && data.provinces && data.provinces[pid];
+    const sectors = row && row.sectors;
+    if (!sectors) return "";
+    for (let i = 0; i < sectors.length; i++) {
+      const sector = sectors[i];
+      if (sector && sector.sector === id && sector.name) return String(sector.name);
+    }
+    return "";
+  }
+
   function sectorHtml(props) {
+    const place = sectorPlaceName(props.id);
     const ownerNation = props.owner != null && state.nationsById.get(props.owner);
     const ctrlNation = props.controller != null && state.nationsById.get(props.controller);
     const ownerText = ownerNation ? nationLabel(ownerNation) : "Unclaimed";
-    const ctrlText = props.controller == null ? "Unclaimed" : ctrlNation ? nationLabel(ctrlNation) : "nation " + props.controller;
+    const holder = props.controller == null ? "Unclaimed" : ctrlNation ? nationLabel(ctrlNation) : "nation " + props.controller;
     return (
       '<div class="nb-pop"><h2>' +
+      esc(place || props.id) +
+      '</h2><p class="tier">Sector ' +
       esc(props.id) +
-      '</h2><p class="tier">Sector</p><p class="meta">Controlled by ' +
-      esc(ctrlText) +
-      '</p><p class="meta">Owned by ' +
-      esc(ownerText) +
+      '</p><p class="meta">Held by ' +
+      esc(holder) +
       "</p>" +
-      (props.occupied ? '<p class="claim">Occupied</p>' : "") +
+      (props.occupied ? '<p class="meta">Owned by ' + esc(ownerText) + '</p><p class="claim">Occupied</p>' : "") +
       slotsMount(props.province || props.id) +
       "</div>"
     );
   }
 
+  function sectorLatLng() {
+    if (!wraps()) return null;
+    return function (coord) {
+      return L.latLng(coord[1], presentX(coord[0]));
+    };
+  }
+
+  function clearSectorHighlight() {
+    dropLayer(state.sectorHighlightLayer);
+    state.sectorHighlightLayer = null;
+  }
+
+  function showSectorHighlight(feature, color) {
+    const map = state.map;
+    if (!map || !feature || !feature.geometry) return;
+    clearSectorHighlight();
+    const options = {
+      pane: "sectorhit",
+      interactive: false,
+      smoothFactor: 0,
+      style: {
+        stroke: true,
+        color: color || "#f6f0e2",
+        weight: 3,
+        opacity: 1,
+        fill: true,
+        fillColor: color || "#E6E6EA",
+        fillOpacity: 0.45,
+      },
+    };
+    const latLng = sectorLatLng();
+    if (latLng) options.coordsToLatLng = latLng;
+    state.sectorHighlightLayer = L.geoJSON(feature, options);
+    state.sectorHighlightLayer.addTo(map);
+  }
+
+  function refreshSectorHighlight() {
+    const hit = state.sectorHit;
+    if (!hit || !hit.feature || !state.map) return;
+    if (!state.overlays.sectors || state.map.getZoom() < 6) {
+      state.sectorHit = null;
+      clearSectorHighlight();
+      return;
+    }
+    const known = hit.controller != null && state.nationsById.has(hit.controller);
+    showSectorHighlight(hit.feature, known ? nationColor(hit.controller) : "#E6E6EA");
+  }
+
+  function selectSector(hit, latlng) {
+    const props = {
+      id: hit.id,
+      province: hit.province,
+      owner: hit.owner,
+      controller: hit.controller,
+      occupied: hit.occupied,
+    };
+    clearHighlight();
+    state.sectorHit = {
+      id: props.id,
+      province: props.province,
+      owner: props.owner,
+      controller: props.controller,
+      occupied: props.occupied,
+      feature: hit.feature,
+    };
+    const known = props.controller != null && state.nationsById.has(props.controller);
+    showSectorHighlight(hit.feature, known ? nationColor(props.controller) : "#E6E6EA");
+    setNationHash(null);
+    const holder = known ? state.nationsById.get(props.controller) : null;
+    if (holder) showFlagCard(holder, props.province);
+    else hideFlagCard();
+    openPopup(latlng, sectorHtml(props));
+  }
+
   function onSectorClick(feature, layer) {
-    if (!feature || !feature.properties || feature.properties.scope === "province" || feature.properties.role === "edge") return;
+    if (!feature || !feature.properties || feature.properties.scope === "province" || feature.properties.role === "edge" || feature.properties.role === "halo") return;
     layer.on("click", function (event) {
       L.DomEvent.stopPropagation(event);
-      openPopup(event.latlng, sectorHtml(feature.properties));
+      const icon = event.containerPoint && placeHitAt(event.containerPoint);
+      if (icon && icon.onClick) {
+        icon.onClick(event);
+        return;
+      }
+      const props = feature.properties || {};
+      selectSector(
+        {
+          id: props.id,
+          province: props.province,
+          owner: props.owner,
+          controller: props.controller,
+          occupied: props.occupied,
+          feature: feature,
+        },
+        event.latlng
+      );
     });
   }
 
@@ -6285,10 +6408,16 @@ const claim = claimOf(nation);
       state.sectorLineLayer = null;
       state.sectorOccLayer = null;
       state.sectorPad = null;
+      state.sectorHit = null;
+      clearSectorHighlight();
       return;
     }
     const zoom = map.getZoom();
     const parts = zoom >= 6;
+    if (!parts) {
+      state.sectorHit = null;
+      clearSectorHighlight();
+    }
     const view = map.getBounds();
     const flatBand = flatAmount(zoom) > 0.85 ? "s" : "t";
     const sig =
@@ -6907,6 +7036,8 @@ const claim = claimOf(nation);
       applyClaims();
     }
     refreshProvinceLabels();
+    state.sectorHit = null;
+    clearSectorHighlight();
     if (!options.silent && state.map) state.map.closePopup();
     refreshFlagCard();
   }
