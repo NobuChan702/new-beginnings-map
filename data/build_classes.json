@@ -1,10 +1,12 @@
 {
   "adopted": "2026-11-16",
-  "rule": "Standard builds and recruits finish at the end of the next resolution season after the order. Heavy builds finish two resolution seasons out. Opening is not a resolution season.",
+  "corrected": "2026-12-07",
+  "rule": "Standard builds and recruits finish at the end of the same resolution season they are ordered in. Heavy builds finish at the end of the next resolution season. Opening is not a resolution season. An Opening order is timed as the Winter that ended when that Opening began: standard work finishes at the end of that Winter, and heavy work finishes at the end of the following Spring.",
   "resolution_seasons": ["Spring", "Summer", "Autumn", "Winter"],
   "opening_season": "Opening",
-  "standard_steps": 1,
-  "heavy_steps": 2,
+  "opening_timed_as": "preceding_winter",
+  "standard_steps": 0,
+  "heavy_steps": 1,
   "heavy": ["Port", "Fort", "Guildhall", "University", "Warships"],
   "aliases": {
     "warship": "Warships",

@@ -1,4 +1,19 @@
 # FAKE example data for tests and docs. Not a player ledger. Do not point NB_LEDGER_DIR here.
+# Finishes are not stored. The class table computes them on read:
+#   Spring standard -> same Spring; Spring heavy -> Summer
+#   Summer standard -> same Summer; Summer heavy -> Autumn
+#   Autumn standard -> same Autumn; Autumn heavy -> Winter
+#   Winter standard -> same Winter; Winter heavy -> next Spring
+#   Opening is the Winter that just ended: standard -> that Winter; heavy -> the next Spring
+# b-ex-3 carries a finish field on purpose. Readers ignore it.
 {"id":"b-ex-1","kind":"order","nation":"Redexample","item":"Farm","qty":2,"location":"Example Province","cycle":1,"season":"Autumn","note":"FAKE example, not a player order","source":"tests/fixtures"}
 {"id":"b-ex-2","kind":"order","nation":"Blueexample","item":"Warships","qty":1,"location":"Example Coast","cycle":1,"season":"Winter","note":"FAKE example","source":"tests/fixtures"}
 {"id":"b-ex-3","kind":"order","nation":"Redexample","item":"Port","qty":1,"location":"Example Harbour","cycle":1,"season":"Opening","note":"FAKE example","source":"tests/fixtures","finish":"Cycle 9 Winter"}
+{"id":"b-ex-4","kind":"order","nation":"Redexample","item":"recruits","qty":3,"location":"Example Camp","cycle":1,"season":"Spring","note":"FAKE spring standard","source":"tests/fixtures"}
+{"id":"b-ex-5","kind":"order","nation":"Blueexample","item":"Fort","qty":1,"location":"Example Ridge","cycle":1,"season":"Spring","note":"FAKE spring heavy","source":"tests/fixtures"}
+{"id":"b-ex-6","kind":"order","nation":"Redexample","item":"Road","qty":1,"location":"Example Road","cycle":1,"season":"Summer","note":"FAKE summer standard","source":"tests/fixtures"}
+{"id":"b-ex-7","kind":"order","nation":"Blueexample","item":"Guildhall","qty":1,"location":"Example Town","cycle":1,"season":"Summer","note":"FAKE summer heavy","source":"tests/fixtures"}
+{"id":"b-ex-8","kind":"order","nation":"Redexample","item":"Mine","qty":1,"location":"Example Hills","cycle":1,"season":"Winter","note":"FAKE winter standard","source":"tests/fixtures"}
+{"id":"b-ex-9","kind":"order","nation":"Blueexample","item":"University","qty":1,"location":"Example College","cycle":1,"season":"Autumn","note":"FAKE autumn heavy","source":"tests/fixtures"}
+{"id":"b-ex-10","kind":"order","nation":"Redexample","item":"Farm","qty":1,"location":"Example Opening","cycle":2,"season":"Opening","note":"FAKE opening standard","source":"tests/fixtures"}
+{"id":"b-ex-11","kind":"order","nation":"Blueexample","item":"Warship","qty":1,"location":"Example Opening Coast","cycle":2,"season":"Opening","note":"FAKE opening heavy","source":"tests/fixtures"}

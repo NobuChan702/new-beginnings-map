@@ -8,6 +8,12 @@ builds, ledger, state, and settle-check do not write map files. They read and ap
 a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and refuse a path
 inside the working tree.
 
+Build finishes are computed on every read from data/build_classes.json. Standard
+work finishes at the end of the same season it was ordered in. Heavy work finishes
+at the end of the next season. Opening follows the Winter that just ended. The
+order line does not store a finish, so builds list and builds due already show
+the table's dates for orders already in the queue.
+
 export runs those checks plus the building-limits check and zips the working tree
 diff. It does not commit or push.
 """
@@ -2228,10 +2234,14 @@ def build_parser() -> argparse.ArgumentParser:
     changes.add_argument("--since", default=None, help="YYYY-MM-DD, or a commit recorded in the log.")
     changes.set_defaults(func=cmd_changes)
 
-    builds = sub.add_parser(
-        "builds",
-        help="Build and recruit queue in the private ledger. The finish season is computed.",
+    builds_help = (
+        "Build and recruit queue in the private ledger. "
+        "Standard work finishes at the end of the same season it was ordered in. "
+        "Heavy work finishes at the end of the next season. "
+        "Opening follows the Winter that just ended. "
+        "builds list and builds due recompute finishes from the class table."
     )
+    builds = sub.add_parser("builds", help=builds_help, description=builds_help)
     builds_sub = builds.add_subparsers(dest="builds_cmd", required=True)
     builds_add = builds_sub.add_parser("add", help="Queue a build or recruit. Do not pass a finish season.")
     builds_add.add_argument("--nation", required=True, help="Nation id, short name, or the label you want stored.")
@@ -2245,11 +2255,17 @@ def build_parser() -> argparse.ArgumentParser:
     builds_add.add_argument("--season", default=None, help="Order season, with --cycle. Opening is allowed.")
     builds_add.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the order and do not write it.")
     builds_add.set_defaults(func=cmd_builds_add)
-    builds_due = builds_sub.add_parser("due", help="What finishes in a season, and what is still pending.")
+    builds_due = builds_sub.add_parser(
+        "due",
+        help="Recompute finishes from the class table: due this season, still pending, and already passed.",
+    )
     builds_due.add_argument("--date", dest="on_date", default=None, help="Report the season that contains this time. Default: now.")
     builds_due.add_argument("--season", default=None, help="A season name, or CYCLE/SEASON such as 6/Autumn. Not with --date.")
     builds_due.set_defaults(func=cmd_builds_due)
-    builds_list = builds_sub.add_parser("list", help="Every queued order, including completed and cancelled.")
+    builds_list = builds_sub.add_parser(
+        "list",
+        help="Every order, with finishes recomputed from the class table. Completed and cancelled stay listed.",
+    )
     builds_list.add_argument("--nation", default=None, help="Only this nation.")
     builds_list.set_defaults(func=cmd_builds_list)
     builds_complete = builds_sub.add_parser("complete", help="Mark an open order completed. Appends a line.")

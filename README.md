@@ -576,6 +576,8 @@ python3 tools/nb.py changes --since 2026-12-01
 
 Player stocks and build queues are not in this repository. The rules are. `docs/ledger.md` is the workflow: set `NB_LEDGER_DIR` to a directory outside the clone, seed opening balances, log each order, and regenerate state from the commands. Answer a question about a stock or a finish season only by running the command and quoting the output.
 
+Standard builds and recruits finish at the end of the season they are ordered in. Heavy builds (Port, Fort, Guildhall, University, Warships) finish at the end of the next season. An order placed in Opening is timed as the Winter that ended when that Opening began: standard work finishes at that Wednesday noon, and heavy work finishes at the end of the next Spring. `builds list` and `builds due` recompute those finishes from `data/build_classes.json`, so orders already in the queue follow the table. The full rule, including cycle 1 Opening, is in `docs/ledger.md`.
+
 ```bash
 export NB_LEDGER_DIR=/path/outside/this/clone
 python3 tools/nb.py season
