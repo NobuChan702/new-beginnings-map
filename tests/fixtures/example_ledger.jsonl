@@ -1,0 +1,5 @@
+# FAKE example data for tests and docs. Not a player ledger. Do not point NB_LEDGER_DIR here.
+{"id":"e-ex-1","kind":"opening","nation":"Redexample","resource":"gold","amount":100,"cycle":1,"season":"Spring","reason":"FAKE seed","source":"tests/fixtures"}
+{"id":"e-ex-2","kind":"spend","nation":"Redexample","resource":"gold","amount":25,"cycle":1,"season":"Summer","reason":"FAKE farm","source":"b-ex-1"}
+{"id":"e-ex-3","kind":"income","nation":"Redexample","resource":"food","amount":8,"cycle":1,"season":"Summer","reason":"FAKE harvest","source":"tests/fixtures"}
+{"id":"e-ex-4","kind":"opening","nation":"Blueexample","resource":"timber","amount":40,"cycle":1,"season":"Spring","reason":"FAKE seed","source":"tests/fixtures"}

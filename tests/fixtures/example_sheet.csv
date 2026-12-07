@@ -1,0 +1,4 @@
+# FAKE sheet export for tests and docs. Not a player stock.
+nation,gold,food,timber,Research Points
+Redexample,80,8,0,1
+Blueexample,0,0,40,0

@@ -553,6 +553,8 @@ python3 tools/nb.py season 2026-11-04T11:59:00-08:00
 
 `python3 tools/nb.py counts` prints nations whose province count after history, up to a cycle, differs from the `provinces` list in `data/world.json`. The default cycle is the latest snapshot. `--sheet FILE` also compares a CSV of nation id or name, and a count. It only prints. It does not change the files or the way the site draws counts.
 
+The page does not read `nations[].provinces` or `nations[].province_count`. The only province-count label is the nation popup line (`territoryLine` in `js/map.js`). It counts `appliedProvinceIds`: history transfers and integrated colonies up through the selected cycle, otherwise the static `provinces[].nation_id` when that province has never been transferred, and an occupation is counted for the occupier. Concealed provinces are left out. From cycle 2, Bryn and Neth are added to The Iron North. The click highlight uses that same list. Search, the flag card, claim markers, and the legend do not show a count. A province that already has a history transfer keeps that owner until a later snapshot says otherwise, so editing `nation_id` in `world.json` alone does not move it. That is why a count can lag an annexation that was written onto the province record but not into history. The label is unchanged.
+
 ```bash
 python3 tools/nb.py counts
 python3 tools/nb.py counts --cycle 4
@@ -563,9 +565,23 @@ python3 tools/nb.py counts --sheet export.csv
 
 `data/map_changelog.jsonl` is an append-only log, one JSON object per line: `date`, `pr`, `commit`, `files`, and `summary`. `python3 tools/nb.py changes` prints it. `--since YYYY-MM-DD` keeps that date and later. `--since` also accepts a commit recorded in the log. A pull request that changes `data/`, `js/`, `assets/`, or a history file has to append a line. Editing or deleting an existing line fails the check.
 
+A line can leave `commit` null and record it later. Append a new line with the same `pr`, the merge commit, `"corrects": "commit"`, and an empty `files` list. `changes` shows that commit on the earlier line and labels the new line `commit correction`. `--since` that commit starts at the earlier line.
+
 ```bash
 python3 tools/nb.py changes
 python3 tools/nb.py changes --since 2026-12-01
+```
+
+## Ledger, build queue, and state of play
+
+Player stocks and build queues are not in this repository. The rules are. `docs/ledger.md` is the workflow: set `NB_LEDGER_DIR` to a directory outside the clone, seed opening balances, log each order, and regenerate state from the commands. Answer a question about a stock or a finish season only by running the command and quoting the output.
+
+```bash
+export NB_LEDGER_DIR=/path/outside/this/clone
+python3 tools/nb.py season
+python3 tools/nb.py builds due
+python3 tools/nb.py state
+python3 tools/nb.py settle-check --sheet export.csv
 ```
 
 ## Batch sheet writes

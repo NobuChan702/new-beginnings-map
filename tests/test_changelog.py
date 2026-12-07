@@ -46,6 +46,45 @@ class AppendTests(unittest.TestCase):
         self.assertEqual(map_log.filter_entries(entries, "bbb222")[0]["summary"], "Two")
         self.assertEqual(map_log.filter_entries(entries, "bbb")[0]["pr"], 2)
 
+    def test_a_later_line_fills_a_blank_commit_without_editing_it(self) -> None:
+        entries = [
+            {"date": "2026-12-07", "pr": 133, "commit": None, "files": ["data/season_clock.json"], "summary": "Add the season clock"},
+            {
+                "date": "2026-12-07",
+                "pr": 133,
+                "commit": "c080ce2407ef0f6f59793e444c0ff166336f16bb",
+                "files": [],
+                "summary": "Correction: record the merge commit.",
+                "corrects": "commit",
+            },
+        ]
+        text = map_log.format_entries(entries)
+        lines = text.splitlines()
+        self.assertIn("c080ce2", lines[0])
+        self.assertIn("Add the season clock", lines[0])
+        self.assertIn("commit correction", lines[1])
+        self.assertIsNone(entries[0]["commit"])
+        shown = map_log.filter_entries(entries, "c080ce2")
+        self.assertEqual(shown[0]["summary"], "Add the season clock")
+        self.assertEqual(len(shown), 2)
+        base = line("2026-12-01", "First") + "\n"
+        added = json.dumps(entries[1], separators=(",", ":")) + "\n"
+        self.assertEqual(map_log.append_errors(base, base + added), [])
+
+    def test_the_real_log_shows_the_pr_133_merge_commit(self) -> None:
+        path = ROOT / "data" / "map_changelog.jsonl"
+        raw = path.read_text(encoding="utf-8")
+        self.assertIn('"commit":null', raw)
+        entries = map_log.read_entries(path)
+        text = map_log.format_entries(entries)
+        clock_lines = [row for row in text.splitlines() if "season clock" in row and row.startswith("2026-12-07\t#133\t")]
+        self.assertTrue(clock_lines, text)
+        self.assertIn("c080ce2", clock_lines[0])
+        self.assertTrue(any(row.endswith("commit correction") and "c080ce2" in row for row in text.splitlines()))
+        shown = map_log.filter_entries(entries, "c080ce2407ef0f6f59793e444c0ff166336f16bb")
+        self.assertIn("season clock", shown[0]["summary"])
+        self.assertIsNone(shown[0]["commit"])
+
 
 class CommandTests(unittest.TestCase):
     def test_cli_reads_the_log_and_writes_nothing(self) -> None:
