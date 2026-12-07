@@ -33,13 +33,35 @@ Blank lines and lines that start with `#` are skipped. One JSON object per line.
 
 ## Build timing
 
-The public table is `data/build_classes.json`, adopted 16 Nov 2026. Standard builds and recruits finish at the end of the next resolution season after the order. Heavy builds finish two resolution seasons out. Heavy items are Port, Fort, Guildhall, University, and Warships. There is one Fort class: a fortress or a castle uses Fort's timing. Anything else, including recruits, roads, farms, mines, markets, lumber camps, and print shops, is standard. The command computes the finish. Do not type one. A `finish` field on a hand-written line is ignored.
+The public table is `data/build_classes.json`. It was adopted on 16 Nov 2026 and corrected on 7 Dec 2026. Standard builds and recruits are ready at the end of the same resolution season they are ordered in. Heavy builds are ready at the end of the next resolution season. Heavy items are Port, Fort, Guildhall, University, and Warships. One warship uses that same heavy timing. There is one Fort class: a fortress or a castle uses Fort's timing. Anything else, including recruits, roads, farms, mines, markets, lumber camps, and print shops, is standard. The command computes the finish. Do not type one. A `finish`, `finish_cycle`, or `finish_season` field on a hand-written line is ignored.
 
 Resolution seasons, in order, are Spring, Summer, Autumn, Winter, then Spring of the next cycle. The clock is `data/season_clock.json`. A cycle is Wednesday noon to the next Wednesday noon, Pacific time. Spring is Thursday and Friday, Summer is Saturday and Sunday, Autumn is Monday and Tuesday, and Winter is Wednesday 00:00 until Wednesday 12:00.
 
-Opening is Wednesday noon until Thursday. It is not a resolution season. An order placed during Opening finishes on the same schedule as an order placed in the Winter that just ended: the next resolution season is Spring of the cycle Opening belongs to. A standard order finishes at the end of that Spring. A heavy order finishes at the end of that Summer. The stored season stays Opening, so the record shows when it was actually ordered.
+| Ordered in | Standard finish | Heavy finish |
+| --- | --- | --- |
+| Spring | end of that Spring | end of that Summer |
+| Summer | end of that Summer | end of that Autumn |
+| Autumn | end of that Autumn (Wednesday 00:00) | end of that Winter (Wednesday noon) |
+| Winter | end of that Winter (Wednesday noon) | end of next Spring |
+| Opening | end of the Winter that just ended | end of the next Spring |
 
-An order placed in Winter finishes in the next cycle. Standard Winter work finishes at the end of next Spring. Heavy Winter work finishes at the end of next Summer. An order placed in Autumn finishes at the end of Winter if it is standard (same cycle, and that Winter ends the same Wednesday at noon) and at the end of next Spring if it is heavy.
+Opening is Wednesday noon until Thursday. It is not a resolution season. Opening of cycle N is timed as Winter of cycle N-1, the Winter that ended at the Wednesday noon when this Opening began. That is the same Winter the previous table used for Opening. A standard Opening order finishes at the end of that Winter. A heavy Opening order finishes at the end of the next Spring, which is Spring of cycle N. The stored season stays Opening, so the record shows when it was actually ordered.
+
+On the clock, Opening of cycle 2 is 4 Nov 2026 at noon. A standard order placed then finishes at that same noon (end of Winter, cycle 1, year 1100). A heavy order placed then finishes at the end of Spring of cycle 2 (7 Nov 2026 at midnight, year 1101). During the Opening window a standard order is already past its finish season, so `builds due` lists it under "finish season already passed" until it is marked complete.
+
+Cycle 1 starts on Opening, so the clock has no Winter before it. A standard order in Opening of cycle 1 is refused. Record it as Winter of cycle 1 when it should finish with the first Winter. A heavy order in Opening of cycle 1 finishes at the end of Spring of cycle 1 (31 Oct 2026 at midnight).
+
+A farm ordered with `--date 2026-12-07` is Autumn of cycle 6 (year 1105). It is standard, so it finishes at the end of that Autumn, `2026-12-09T00:00:00-08:00`. The Port ordered in cycle 6 Autumn is heavy, so it finishes at the end of cycle 6 Winter, `2026-12-09T12:00:00-08:00`.
+
+## Orders already queued
+
+`builds list`, `builds due`, and `state` recompute every finish from the order's cycle, season, and item and from `data/build_classes.json`. The order line in `builds.jsonl` does not store a finish. Orders already in the queue follow this table the next time those commands run. Nothing is rewritten, and no correction line is appended, because there is no stored finish to correct. Do not edit old lines. A hand-written finish field stays in the file and is ignored.
+
+```bash
+python3 tools/nb.py builds list
+python3 tools/nb.py builds due
+python3 tools/nb.py state
+```
 
 `builds due` lists open orders whose computed finish is the current season, open orders still in the future (pending), and open orders whose finish season has already passed. Completed and cancelled orders stay in `builds list` and drop off `builds due`. Mark them when the sheet or the map catches up. The calendar does not mark them for you.
 
@@ -62,11 +84,11 @@ A hand-written order is the same object:
 {"id":"b-0001","kind":"order","nation":"25","item":"Farm","qty":1,"location":"Province 1201","cycle":6,"season":"Autumn","note":"order sheet","source":"message 12","date":"2026-12-07"}
 ```
 
-A later line `{"id":"b-0001","kind":"complete","note":"resolved with the season"}` marks it. `cancel` works the same way. The command marks an open order once and refuses a second mark.
+The line has no finish field. `builds list` computes Cycle 6 Autumn 1105 for that farm. A later line `{"id":"b-0001","kind":"complete","note":"resolved with the season"}` marks it. `cancel` works the same way. The command marks an open order once and refuses a second mark.
 
 No rule in this repo states a different construction time. `data/province_slots.json` limits how many of a type a province may hold, and whether a lumber camp or a port is allowed. It does not say how many seasons the work takes. The queue does not re-check those limits. Map history can split a cycle into rounds. A round is not a build season.
 
-Winter on this clock is twelve hours. A standard build ordered in Autumn therefore finishes at Wednesday noon, which is only hours after Autumn ends. That is the clock plus the next-season rule, not a second duration table.
+Winter on this clock is twelve hours, Wednesday 00:00 until Wednesday noon. A standard build ordered in Autumn finishes when Autumn ends, at Wednesday 00:00, which is when those twelve hours begin. A heavy build ordered in Autumn finishes at Wednesday noon, the end of that Winter. A standard build ordered in Winter finishes at that same noon. That is the clock plus the same-season rule.
 
 ## Resources
 

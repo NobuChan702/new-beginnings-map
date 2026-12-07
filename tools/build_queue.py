@@ -1,14 +1,18 @@
 """Build and recruit queue.
 
 Finish seasons are computed from data/build_classes.json and the season clock.
-The queue file is JSONL in the private ledger directory.
+The queue file is JSONL in the private ledger directory. An order line does
+not store a finish. ``builds list``, ``builds due``, and ``state`` recompute it.
 
-Opening is not a resolution season. An order placed during Opening finishes on
-the same schedule as an order placed in the Winter that ended when that
-Opening began: the next resolution season is Spring of Opening's cycle.
-Standard work finishes at the end of that Spring. Heavy work finishes at the
-end of that Summer. Winter itself is a resolution season, so an order placed
-in Winter finishes in the next cycle.
+Standard work finishes at the end of the resolution season it was ordered in
+(zero seasons forward). Heavy work finishes at the end of the next resolution
+season (one season forward).
+
+Opening is not a resolution season. An order placed during Opening is timed as
+an order placed in the Winter that ended when that Opening began. Standard
+Opening work finishes at the end of that Winter. Heavy Opening work finishes
+at the end of the next Spring, which is Spring of the Opening's own cycle.
+Opening of cycle 1 has no preceding Winter, so a standard order there is refused.
 """
 
 from __future__ import annotations
@@ -37,11 +41,13 @@ def load_classes(data_dir: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
         raise ValueError("build class table must be an object")
-    for key in ("resolution_seasons", "heavy", "standard_steps", "heavy_steps"):
+    for key in ("resolution_seasons", "heavy", "standard_steps", "heavy_steps", "opening_timed_as"):
         if key not in data:
             raise ValueError(f"build class table missing {key}")
-    if int(data["standard_steps"]) < 1 or int(data["heavy_steps"]) < 1:
-        raise ValueError("build steps must be at least 1")
+    if int(data["standard_steps"]) < 0 or int(data["heavy_steps"]) < 0:
+        raise ValueError("build steps must be at least 0")
+    if str(data["opening_timed_as"]) != "preceding_winter":
+        raise ValueError("opening_timed_as must be preceding_winter")
     if not data["resolution_seasons"] or not data["heavy"]:
         raise ValueError("build class table needs resolution seasons and a heavy list")
     return data
@@ -98,26 +104,41 @@ def classify(item: str, table: dict) -> dict:
 
 
 def advance(cycle: int, season: str, steps: int, table: dict, clock: dict) -> tuple[int, str]:
-    """Move ``steps`` resolution seasons forward. Opening sits just before Spring."""
-    if int(steps) < 1:
-        raise ValueError("steps must be at least 1")
+    """Move ``steps`` resolution seasons forward from the order season.
+
+    Zero steps finishes in that resolution season. Opening is not one.
+    ``opening_timed_as`` is ``preceding_winter``: Opening sits just before
+    Spring, on the Winter of the previous cycle. Zero steps from Opening of
+    cycle N is Winter of cycle N-1. One step is Spring of cycle N. Opening
+    of cycle 1 has no preceding Winter, so zero steps is before the clock.
+    """
+    count = int(steps)
+    if count < 0:
+        raise ValueError("steps must be at least 0")
     resolution = [season_clock.canonical_season(clock, name) for name in table["resolution_seasons"]]
     opening = season_clock.canonical_season(clock, table.get("opening_season", "Opening"))
     season_c = season_clock.canonical_season(clock, season)
     if season_c == opening:
+        if str(table.get("opening_timed_as") or "") != "preceding_winter":
+            raise ValueError("opening_timed_as must be preceding_winter")
         index = -1
     elif season_c in resolution:
         index = resolution.index(season_c)
     else:
         raise ValueError(f"{season} is not Opening or a resolution season")
-    index += int(steps)
+    index += count
     cycle_n = int(cycle)
     span = len(resolution)
     while index >= span:
         index -= span
         cycle_n += 1
-    if index < 0 or cycle_n < 1:
-        raise ValueError("finish season is before cycle 1")
+    while index < 0:
+        index += span
+        cycle_n -= 1
+    if cycle_n < 1:
+        raise ValueError(
+            f"Opening of cycle {int(cycle)} has no preceding Winter, so this finish is before cycle 1"
+        )
     return cycle_n, resolution[index]
 
 

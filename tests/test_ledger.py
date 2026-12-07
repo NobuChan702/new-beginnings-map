@@ -38,57 +38,114 @@ def still_in(done: dict) -> dict:
 
 
 class FinishTests(unittest.TestCase):
-    def test_the_november_rule_is_the_class_table(self) -> None:
+    def test_the_corrected_rule_is_the_class_table(self) -> None:
         heavy = {name.casefold() for name in CLASSES["heavy"]}
         self.assertEqual(heavy, {"port", "fort", "guildhall", "university", "warships"})
-        self.assertEqual(CLASSES["standard_steps"], 1)
-        self.assertEqual(CLASSES["heavy_steps"], 2)
+        self.assertEqual(CLASSES["adopted"], "2026-11-16")
+        self.assertEqual(CLASSES["corrected"], "2026-12-07")
+        self.assertEqual(CLASSES["standard_steps"], 0)
+        self.assertEqual(CLASSES["heavy_steps"], 1)
+        self.assertEqual(CLASSES["opening_timed_as"], "preceding_winter")
+        self.assertIn("same resolution season", CLASSES["rule"])
         self.assertEqual(CLASSES["resolution_seasons"], ["Spring", "Summer", "Autumn", "Winter"])
         self.assertEqual(build_queue.classify("Fortress", CLASSES)["matched"], "Fort")
         self.assertEqual(build_queue.classify("castle", CLASSES)["timing"], "heavy")
         self.assertEqual(build_queue.classify("Warship", CLASSES)["timing"], "heavy")
+        self.assertEqual(build_queue.classify("Warship", CLASSES)["steps"], 1)
         self.assertEqual(build_queue.classify("recruits", CLASSES)["timing"], "standard")
+        self.assertEqual(build_queue.classify("recruits", CLASSES)["steps"], 0)
         self.assertEqual(build_queue.classify("Road", CLASSES)["timing"], "standard")
         self.assertEqual(build_queue.classify("Print Shop", CLASSES)["timing"], "standard")
 
-    def test_standard_and_heavy_steps_including_year_rollover(self) -> None:
-        spring = finish(1, "Spring", "Farm")
-        self.assertEqual((spring["cycle"], spring["season"], spring["year"]), (1, "Summer", 1100))
-        self.assertEqual((still_in(spring)["cycle"], still_in(spring)["season"]), (1, "Summer"))
+    def test_each_season_standard_and_heavy_including_year_rollover(self) -> None:
+        cases = [
+            (1, "Spring", "Farm", "standard", 1, "Spring", 1100, "2026-10-31T00:00:00-07:00"),
+            (1, "Spring", "Port", "heavy", 1, "Summer", 1100, "2026-11-02T00:00:00-08:00"),
+            (1, "Summer", "recruits", "standard", 1, "Summer", 1100, "2026-11-02T00:00:00-08:00"),
+            (1, "Summer", "Fort", "heavy", 1, "Autumn", 1100, "2026-11-04T00:00:00-08:00"),
+            (1, "Autumn", "Road", "standard", 1, "Autumn", 1100, "2026-11-04T00:00:00-08:00"),
+            (1, "Autumn", "Guildhall", "heavy", 1, "Winter", 1100, "2026-11-04T12:00:00-08:00"),
+            (1, "Winter", "Mine", "standard", 1, "Winter", 1100, "2026-11-04T12:00:00-08:00"),
+            (1, "Winter", "University", "heavy", 2, "Spring", 1101, "2026-11-07T00:00:00-08:00"),
+            (6, "Autumn", "Farm", "standard", 6, "Autumn", 1105, "2026-12-09T00:00:00-08:00"),
+            (6, "Autumn", "Port", "heavy", 6, "Winter", 1105, "2026-12-09T12:00:00-08:00"),
+        ]
+        for cycle, season, item, timing, finish_cycle, finish_season, year, end in cases:
+            done = finish(cycle, season, item)
+            self.assertEqual(done["timing"], timing, item)
+            self.assertEqual((done["cycle"], done["season"], done["year"]), (finish_cycle, finish_season, year), item)
+            self.assertEqual(done["end"], end, item)
+            window_end = season_clock.season_window(CLOCK, finish_cycle, finish_season)[1]
+            self.assertEqual(done["end"], window_end.isoformat(), item)
+            inside = still_in(done)
+            self.assertEqual((inside["cycle"], inside["season"], inside["year"]), (finish_cycle, finish_season, year), item)
 
-        autumn_std = finish(1, "Autumn", "recruits")
-        self.assertEqual((autumn_std["cycle"], autumn_std["season"], autumn_std["year"]), (1, "Winter", 1100))
-        self.assertEqual(autumn_std["end"], "2026-11-04T12:00:00-08:00")
-
-        autumn_heavy = finish(1, "Autumn", "Guildhall")
-        self.assertEqual((autumn_heavy["cycle"], autumn_heavy["season"], autumn_heavy["year"]), (2, "Spring", 1101))
-        self.assertEqual((still_in(autumn_heavy)["cycle"], still_in(autumn_heavy)["season"], still_in(autumn_heavy)["year"]), (2, "Spring", 1101))
-
-        winter_std = finish(1, "Winter", "Mine")
-        self.assertEqual((winter_std["cycle"], winter_std["season"], winter_std["year"]), (2, "Spring", 1101))
-
-        winter_heavy = finish(1, "Winter", "University")
-        self.assertEqual((winter_heavy["cycle"], winter_heavy["season"], winter_heavy["year"]), (2, "Summer", 1101))
-        self.assertEqual((still_in(winter_heavy)["season"], still_in(winter_heavy)["year"]), ("Summer", 1101))
-
-    def test_opening_matches_the_winter_that_just_ended(self) -> None:
+    def test_opening_is_the_winter_that_just_ended(self) -> None:
         winter_std = finish(1, "Winter", "Farm")
         opening_std = finish(2, "Opening", "Farm")
-        self.assertEqual((opening_std["cycle"], opening_std["season"]), (winter_std["cycle"], winter_std["season"]))
+        self.assertEqual(opening_std["timing"], "standard")
+        self.assertEqual(
+            (opening_std["cycle"], opening_std["season"], opening_std["end"]),
+            (winter_std["cycle"], winter_std["season"], winter_std["end"]),
+        )
+        self.assertEqual((opening_std["cycle"], opening_std["season"], opening_std["year"]), (1, "Winter", 1100))
+        self.assertEqual(opening_std["end"], "2026-11-04T12:00:00-08:00")
+        self.assertEqual((still_in(opening_std)["cycle"], still_in(opening_std)["season"]), (1, "Winter"))
+
         winter_heavy = finish(1, "Winter", "Port")
-        opening_heavy = finish(2, "Opening", "Port")
-        self.assertEqual((opening_heavy["cycle"], opening_heavy["season"]), (winter_heavy["cycle"], winter_heavy["season"]))
-        self.assertEqual((opening_heavy["season"], opening_heavy["year"]), ("Summer", 1101))
+        opening_heavy = finish(2, "Opening", "Warship")
+        self.assertEqual(opening_heavy["timing"], "heavy")
+        self.assertEqual(
+            (opening_heavy["cycle"], opening_heavy["season"], opening_heavy["end"]),
+            (winter_heavy["cycle"], winter_heavy["season"], winter_heavy["end"]),
+        )
+        self.assertEqual((opening_heavy["cycle"], opening_heavy["season"], opening_heavy["year"]), (2, "Spring", 1101))
+        self.assertEqual(opening_heavy["end"], "2026-11-07T00:00:00-08:00")
+
+        cycle_1_heavy = finish(1, "Opening", "Port")
+        self.assertEqual((cycle_1_heavy["cycle"], cycle_1_heavy["season"], cycle_1_heavy["year"]), (1, "Spring", 1100))
+        self.assertEqual(cycle_1_heavy["end"], "2026-10-31T00:00:00-07:00")
+        with self.assertRaises(ValueError) as ctx:
+            finish(1, "Opening", "Farm")
+        self.assertIn("no preceding Winter", str(ctx.exception))
+        self.assertIn("cycle 1", str(ctx.exception))
 
     def test_a_stored_finish_is_ignored(self) -> None:
         rows = private_ledger.read_jsonl(FIXTURES / "example_builds.jsonl")
         orders, warnings = build_queue.fold_orders(rows, CLASSES, CLOCK, None)
         self.assertTrue(any("ignoring finish" in warning for warning in warnings))
         by_id = {order["id"]: order for order in orders}
-        self.assertEqual((by_id["b-ex-1"]["finish_cycle"], by_id["b-ex-1"]["finish_season"]), (1, "Winter"))
-        self.assertEqual((by_id["b-ex-2"]["finish_cycle"], by_id["b-ex-2"]["finish_season"], by_id["b-ex-2"]["finish_year"]), (2, "Summer", 1101))
-        self.assertEqual((by_id["b-ex-3"]["finish_cycle"], by_id["b-ex-3"]["finish_season"]), (1, "Summer"))
-        self.assertEqual(by_id["b-ex-3"]["timing"], "heavy")
+        expected = {
+            "b-ex-1": (1, "Autumn", 1100, "standard"),
+            "b-ex-2": (2, "Spring", 1101, "heavy"),
+            "b-ex-3": (1, "Spring", 1100, "heavy"),
+            "b-ex-4": (1, "Spring", 1100, "standard"),
+            "b-ex-5": (1, "Summer", 1100, "heavy"),
+            "b-ex-6": (1, "Summer", 1100, "standard"),
+            "b-ex-7": (1, "Autumn", 1100, "heavy"),
+            "b-ex-8": (1, "Winter", 1100, "standard"),
+            "b-ex-9": (1, "Winter", 1100, "heavy"),
+            "b-ex-10": (1, "Winter", 1100, "standard"),
+            "b-ex-11": (2, "Spring", 1101, "heavy"),
+        }
+        self.assertEqual(set(by_id), set(expected))
+        for ident, (cycle, season, year, timing) in expected.items():
+            order = by_id[ident]
+            self.assertEqual((order["finish_cycle"], order["finish_season"], order["finish_year"], order["timing"]), (cycle, season, year, timing), ident)
+            self.assertNotIn("Cycle 9", order["finish_season"])
+        self.assertEqual(by_id["b-ex-3"]["finish_end"], "2026-10-31T00:00:00-07:00")
+
+    def test_builds_help_states_the_same_season_rule(self) -> None:
+        out = StringIO()
+        with redirect_stdout(out):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["builds", "--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        text = out.getvalue()
+        self.assertIn("same season", text)
+        self.assertIn("next season", text)
+        self.assertIn("Winter that just ended", text)
+        self.assertIn("recompute", text)
 
 
 class LedgerMathTests(unittest.TestCase):
@@ -175,20 +232,26 @@ class CommandTests(unittest.TestCase):
     def run_nb(self, argv: list[str]) -> str:
         out = StringIO()
         err = StringIO()
-        with redirect_stdout(out), redirect_stderr(err):
-            nb.main(argv)
-        self.err = err.getvalue()
-        return out.getvalue()
+        try:
+            with redirect_stdout(out), redirect_stderr(err):
+                nb.main(argv)
+            return out.getvalue()
+        finally:
+            self.err = err.getvalue()
 
     def test_queue_due_list_and_marks(self) -> None:
         shutil.copy(FIXTURES / "example_builds.jsonl", self.tmp / "builds.jsonl")
         text = self.run_nb(["builds", "due", "--season", "1/Winter"])
         self.assertIn("ignoring finish", self.err)
         due, pending, overdue = text.split("Pending:")[0], text.split("Pending:")[1].split("Still open")[0], text.split("Still open")[1]
-        self.assertIn("b-ex-1", due)
-        self.assertIn("b-ex-2", pending)
-        self.assertIn("b-ex-3", overdue)
-        self.assertIn("Cycle 2 Summer 1101", pending)
+        for ident in ("b-ex-8", "b-ex-9", "b-ex-10"):
+            self.assertIn(f"{ident}\t", due)
+        for ident in ("b-ex-2", "b-ex-11"):
+            self.assertIn(f"{ident}\t", pending)
+        for ident in ("b-ex-1", "b-ex-3", "b-ex-4", "b-ex-5", "b-ex-6", "b-ex-7"):
+            self.assertIn(f"{ident}\t", overdue)
+        self.assertIn("Cycle 2 Spring 1101", pending)
+        self.assertNotIn("Cycle 9", text)
         added = self.run_nb(
             [
                 "builds",
@@ -211,18 +274,43 @@ class CommandTests(unittest.TestCase):
                 "test",
             ]
         )
-        self.assertIn("finishes Cycle 2 Spring 1101", added)
+        self.assertIn("finishes Cycle 1 Winter 1100", added)
+        self.assertIn("at 2026-11-04T12:00:00-08:00", added)
         self.assertIn("class standard", added)
+        stored = private_ledger.read_jsonl(self.tmp / "builds.jsonl")
+        added_row = next(row for row in stored if row["id"] == "b-0001")
+        for banned in ("finish", "finish_cycle", "finish_season", "finish_end", "finish_year"):
+            self.assertNotIn(banned, added_row)
         listed = self.run_nb(["builds", "list", "--nation", "Redexample"])
         self.assertIn("recruits", listed)
+        self.assertIn("Cycle 1 Winter 1100", listed)
         self.assertNotIn("Blueexample", listed)
         self.run_nb(["builds", "complete", "b-ex-1", "--note", "FAKE done"])
         after = self.run_nb(["builds", "due", "--season", "1/Winter"])
-        self.assertNotIn("b-ex-1", after.split("Pending:")[0])
+        self.assertNotIn("b-ex-1\t", after.split("Pending:")[0])
         listed = self.run_nb(["builds", "list"])
         self.assertIn("b-ex-1\tcompleted", listed)
         with self.assertRaises(SystemExit):
             self.run_nb(["builds", "cancel", "b-ex-1"])
+        with self.assertRaises(SystemExit) as ctx:
+            self.run_nb(
+                [
+                    "builds",
+                    "add",
+                    "--nation",
+                    "Redexample",
+                    "--item",
+                    "Farm",
+                    "--location",
+                    "Example Opening",
+                    "--cycle",
+                    "1",
+                    "--season",
+                    "Opening",
+                ]
+            )
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("no preceding Winter", self.err)
 
     def test_ledger_commands_and_state_header(self) -> None:
         self.run_nb(
