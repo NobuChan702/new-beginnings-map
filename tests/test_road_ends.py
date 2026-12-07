@@ -13,6 +13,12 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import road_ends as roads  # noqa: E402
 
 
+# These four roads leave the nation that owned the land at the road's own
+# cycle. The geometry is canon, so the gate records them and still fails if
+# a different road does the same. See docs/known-failures.md.
+KNOWN_FOREIGN_ROADS = frozenset({"road-281-3", "road-281-4", "road-281-6", "road-23-69"})
+
+
 def _endpoint_gap(land, grouped, road) -> float:
     points = roads._as_points(road)
     nation = road.get("nation") if isinstance(road.get("nation"), int) else None
@@ -32,6 +38,65 @@ class CatalogTests(unittest.TestCase):
         cls.markers = roads.load_markers(ROOT)
         cls.grouped = roads.markers_by_province(cls.markers)
         cls.infra = json.loads((ROOT / "data" / "infrastructure.json").read_text(encoding="utf-8"))
+        cls.world = json.loads((ROOT / "data" / "world.json").read_text(encoding="utf-8"))
+        index = json.loads((ROOT / "data" / "history" / "index.json").read_text(encoding="utf-8"))
+        cls.snaps = [
+            json.loads((ROOT / "data" / "history" / name).read_text(encoding="utf-8")) for name in index
+        ]
+        cls.owners_at: dict[int, dict[int, int | None]] = {}
+
+    def _owners(self, cycle: int) -> dict[int, int | None]:
+        cached = self.owners_at.get(cycle)
+        if cached is not None:
+            return cached
+        owners: dict[int, int | None] = {}
+        for snap in self.snaps:
+            if int(snap.get("cycle", 0)) > cycle:
+                break
+            for row in snap.get("transfers") or []:
+                if not isinstance(row, dict):
+                    continue
+                pid = row.get("province")
+                if isinstance(pid, bool) or not isinstance(pid, int):
+                    continue
+                owner = row.get("owner")
+                owners[pid] = None if owner in (None, "") else int(owner)
+        self.owners_at[cycle] = owners
+        return owners
+
+    def _point_in_nation(self, x: float, y: float, nation: int | None, cycle: int | None) -> bool:
+        if x < self.land.west:
+            return False
+        pid = self.land.province_at(x, y)
+        if pid <= 0:
+            return False
+        if cycle is None:
+            owner = self.land.nation_of.get(pid)
+        else:
+            owners = self._owners(cycle)
+            if pid in owners:
+                owner = owners[pid]
+            else:
+                prov = self.world["provinces"].get(str(pid)) or {}
+                raw = prov.get("nation_id")
+                owner = None if raw is None else int(raw)
+        return owner == nation
+
+    def _segment_in_nation(self, start, end, nation: int | None, cycle: int | None) -> bool:
+        dist = math.hypot(end[0] - start[0], end[1] - start[1])
+        if dist < 0.5:
+            return self._point_in_nation(start[0], start[1], nation, cycle)
+        steps = max(1, int(math.ceil(dist / 2)))
+        for i in range(steps + 1):
+            t = i / steps
+            if not self._point_in_nation(
+                start[0] + (end[0] - start[0]) * t,
+                start[1] + (end[1] - start[1]) * t,
+                nation,
+                cycle,
+            ):
+                return False
+        return True
 
     def test_every_road_ends_on_a_marker(self) -> None:
         self.assertGreater(len(self.infra["roads"]), 1000)
@@ -40,14 +105,35 @@ class CatalogTests(unittest.TestCase):
             self.assertLess(gap, 0.02, road.get("id"))
 
     def test_roads_stay_inside_their_nation(self) -> None:
+        """A road stays on the nation that owned the land at the road's cycle.
+
+        world.json is the latest owner. A cycle-0 road on land annexed later
+        still belongs to the nation that held it then. road-210-0 is one of
+        those: Kavoter held provinces 2230 and 2252 at cycle 0.
+        """
+        unexpected: list[str] = []
+        cleared: list[str] = []
+        seen: list[str] = []
         for road in self.infra["roads"]:
             points = roads._as_points(road)
             nation = road.get("nation") if isinstance(road.get("nation"), int) else None
-            for start, end in zip(points, points[1:]):
-                if math.hypot(end[0] - start[0], end[1] - start[1]) < 0.5:
-                    self.assertTrue(self.land.owns(start[0], start[1], nation), road.get("id"))
-                    continue
-                self.assertTrue(self.land.segment_ok(start, end, nation), road.get("id"))
+            cycle = road.get("cycle")
+            if isinstance(cycle, bool) or not isinstance(cycle, int):
+                cycle = None
+            ok = all(
+                self._segment_in_nation(start, end, nation, cycle) for start, end in zip(points, points[1:])
+            )
+            rid = str(road.get("id"))
+            if rid in KNOWN_FOREIGN_ROADS:
+                seen.append(rid)
+                if ok:
+                    cleared.append(rid)
+                continue
+            if not ok:
+                unexpected.append(rid)
+        self.assertEqual(unexpected, [])
+        self.assertEqual(cleared, [])
+        self.assertEqual(sorted(seen), sorted(KNOWN_FOREIGN_ROADS))
 
     def test_snap_is_idempotent(self) -> None:
         sample = json.loads(json.dumps(self.infra))

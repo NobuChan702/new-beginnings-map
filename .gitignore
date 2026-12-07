@@ -5,3 +5,5 @@ __pycache__/
 data/.nb-backups/
 sync/
 *.nb.tmp
+*.sheets-checkpoint.json
+*.sheets-checkpoint.json.tmp

@@ -15,10 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -40,6 +37,17 @@ jobs:
           python3 scripts/check_history.py
           python3 scripts/check_settlement_markers.py --min-px 0
           python3 -m unittest discover -s scripts/tests
+          python3 -m unittest tests.test_sheets_writer
+
+      - name: Gate baselines
+        run: |
+          python3 scripts/run_gate_baselines.py \
+            --expect-fail "known baseline: province 2118 flat board expects a recolor plate" \
+            --expect-fail "known baseline: province 2118 is plated on every cycle" \
+            --expect-road road-281-3 \
+            --expect-road road-281-4 \
+            --expect-road road-281-6 \
+            --expect-road road-23-69
 
       - name: Assemble site
         run: |
@@ -57,6 +65,7 @@ jobs:
           test -f _site/data/world.json
           test -f _site/data/lookup.png
           test -f _site/data/claims.json
+          test ! -f _site/claims.json
           test -f _site/data/infrastructure.geojson
           test -f _site/data/infrastructure.json
           test -f _site/data/history/index.json
@@ -76,11 +85,46 @@ jobs:
           test -f _site/assets/overview.webp
           test -d _site/tiles/political
 
+      - name: Stamp deploy manifest
+        run: python3 scripts/check_pages_live.py stamp _site "$GITHUB_SHA"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+
+      - name: Wait for the Pages artifact index
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 15
+
+      - name: Retry deploy once
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+
+      - name: Deploy did not publish
+        if: steps.deployment.outcome != 'success' && steps.deployment_retry.outcome != 'success'
+        run: |
+          echo "Pages deploy failed. The retry covers the missing github-pages artifact."
+          exit 1
+
+      - name: Confirm the live site matches this commit
+        if: steps.deployment.outcome == 'success' || steps.deployment_retry.outcome == 'success'
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+        run: python3 scripts/check_pages_live.py check "$PAGE_URL" "$GITHUB_SHA"

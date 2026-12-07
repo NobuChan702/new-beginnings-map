@@ -593,6 +593,66 @@ def apply_sector_set(
     return "added"
 
 
+def parse_sector_triples(items: list[str]) -> list[tuple[str, str, str]]:
+    """Sector, nation, and cycle, repeated. ``562-B 26 6 563-A 25 6``."""
+    if len(items) % 3 != 0:
+        raise ValueError(
+            "sector set: expected sector, nation, and cycle, repeated "
+            f"(for example 562-B 26 6). Got {len(items)} values."
+        )
+    return [(items[i], items[i + 1], items[i + 2]) for i in range(0, len(items), 3)]
+
+
+def parse_sector_package(text: str) -> list[tuple[str, str, str]]:
+    """CSV rows of sector, nation, cycle. A header and blank or # lines are optional."""
+    kept: list[str] = []
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        kept.append(line)
+    if not kept:
+        raise ValueError("sector set: package file has no rows.")
+    parsed = list(csv.reader(kept))
+    header_names = {
+        "sector": "sector",
+        "sector_id": "sector",
+        "nation": "nation",
+        "controller": "nation",
+        "holder": "nation",
+        "cycle": "cycle",
+    }
+    first = [cell.strip().lower() for cell in parsed[0]]
+    columns: dict[str, int] | None = None
+    start = 0
+    if first and first[0] in {"sector", "sector_id"}:
+        columns = {}
+        for index, cell in enumerate(first):
+            key = header_names.get(cell)
+            if key and key not in columns:
+                columns[key] = index
+        missing = [name for name in ("sector", "nation", "cycle") if name not in columns]
+        if missing:
+            raise ValueError("sector set: package header must include sector, nation, and cycle.")
+        start = 1
+    rows: list[tuple[str, str, str]] = []
+    for row in parsed[start:]:
+        if not any(cell.strip() for cell in row):
+            continue
+        if columns is None:
+            if len(row) < 3:
+                raise ValueError(f"sector set: package row needs 3 columns, got {row!r}")
+            rows.append((row[0], row[1], row[2]))
+            continue
+        try:
+            rows.append((row[columns["sector"]], row[columns["nation"]], row[columns["cycle"]]))
+        except IndexError as err:
+            raise ValueError(f"sector set: package row is short: {row!r}") from err
+    if not rows:
+        raise ValueError("sector set: package file has no rows.")
+    return rows
+
+
 def fully_held_warnings(provinces: dict[int, dict], nations: dict[int, dict], body: list[list[str]], known_ids: set[str]) -> list[str]:
     """Provinces whose every sector is held by someone other than the official owner.
 
@@ -645,41 +705,113 @@ def fully_held_warnings(provinces: dict[int, dict], nations: dict[int, dict], bo
     return lines
 
 
+def _holder_label(holder: str, nations: dict[int, dict]) -> str:
+    if holder == "":
+        return "Unclaimed (none)"
+    if not holder.isdigit():
+        return f"unknown ({holder})"
+    holder_id = int(holder)
+    nation = nations.get(holder_id)
+    name = nation.get("short_name") if nation else "unknown nation"
+    return f"{name} ({holder_id})"
+
+
+def partial_front_warnings(nations: dict[int, dict], body: list[list[str]], known_ids: set[str]) -> list[str]:
+    """Provinces whose sectors are not all held by the same nation.
+
+    Every sector of the province has to have a row. A partial front is only
+    printed. Nothing here changes ownership.
+    """
+    holders = latest_sector_holders(body)
+    by_province: dict[int, dict[str, str]] = {}
+    for sid in known_ids:
+        try:
+            pid = int(sid.split("-", 1)[0])
+        except ValueError:
+            continue
+        if sid not in holders:
+            continue
+        by_province.setdefault(pid, {})[sid] = holders[sid]
+    lines = []
+    for pid in sorted(by_province):
+        sector_holders = by_province[pid]
+        present = sorted(sid for sid in known_ids if sid.startswith(f"{pid}-"))
+        if not present or any(sid not in sector_holders for sid in present):
+            continue
+        if len({sector_holders[sid] for sid in present}) < 2:
+            continue
+        parts = [f"{sid} {_holder_label(sector_holders[sid], nations)}" for sid in present]
+        lines.append(f"{pid}\t" + "; ".join(parts))
+    return lines
+
+
 def cmd_sector_set(args: argparse.Namespace) -> None:
-    world, provinces, nations = load_world()
-    path = DATA / "sector_control.csv"
-    header, body = read_csv_rows(path)
-    action = apply_sector_set(
-        header,
-        body,
-        str(args.sector_id),
-        str(args.nation),
-        str(args.cycle),
-        _known_sector_ids(),
-        provinces,
-        nations,
-    )
-    print(f"Sector {args.sector_id.strip()}: {action} holder {str(args.nation).strip()} at cycle {str(args.cycle).strip()}")
-    safe_write(path, write_csv_rows(path, header, body), args.dry_run)
-
-
-def cmd_sector_warn(_args: argparse.Namespace) -> None:
-    """List fully held provinces. Does not write."""
+    triples: list[tuple[str, str, str]] = []
+    package = getattr(args, "package", None)
+    if package:
+        path = Path(package)
+        if not path.is_file():
+            raise ValueError(f"sector set: package file not found: {package}")
+        triples.extend(parse_sector_package(path.read_text(encoding="utf-8")))
+    triples.extend(parse_sector_triples(list(getattr(args, "rows", None) or [])))
+    if not triples:
+        raise ValueError("sector set: give sector, nation, and cycle, or --file with those rows.")
     _world, provinces, nations = load_world()
     path = DATA / "sector_control.csv"
     header, body = read_csv_rows(path)
     if header != ["sector_id", "controller", "cycle"]:
         raise ValueError("sector_control.csv: header must be sector_id,controller,cycle")
-    lines = fully_held_warnings(provinces, nations, body, _known_sector_ids())
+    known = _known_sector_ids()
+    trial = [list(row) for row in body]
+    planned: list[tuple[str, str, str, str]] = []
+    errors: list[str] = []
+    for sector_id, nation, cycle in triples:
+        try:
+            action = apply_sector_set(header, trial, sector_id, nation, cycle, known, provinces, nations)
+        except ValueError as err:
+            errors.append(str(err))
+            continue
+        planned.append((str(sector_id).strip(), str(nation).strip(), str(cycle).strip(), action))
+    if errors:
+        if len(triples) == 1 and len(errors) == 1:
+            raise ValueError(errors[0])
+        raise ValueError("sector set: nothing written.\n" + "\n".join(errors))
+    print(f"Sector rows: {len(planned)}")
+    for sector_id, nation, cycle, action in planned:
+        print(f"{sector_id}\tholder {nation}\tcycle {cycle}\t{action}")
+    safe_write(path, write_csv_rows(path, header, trial), args.dry_run)
+
+
+def cmd_sector_warn(args: argparse.Namespace) -> None:
+    """List fully held provinces, and with --partial the split ones. Does not write."""
+    _world, provinces, nations = load_world()
+    path = DATA / "sector_control.csv"
+    header, body = read_csv_rows(path)
+    if header != ["sector_id", "controller", "cycle"]:
+        raise ValueError("sector_control.csv: header must be sector_id,controller,cycle")
+    known = _known_sector_ids()
+    lines = fully_held_warnings(provinces, nations, body, known)
     print("Provinces fully held on the sector sheet, with no official transfer to that holder.")
     print("Ownership was not changed.")
     if not lines:
         print("None.")
+    else:
+        print("province\tsector-sheet holder\tofficial owner")
+        for line in lines:
+            print(line)
+        print(f"{len(lines)} provinces.")
+    if not getattr(args, "partial", False):
         return
-    print("province\tsector-sheet holder\tofficial owner")
-    for line in lines:
+    partial = partial_front_warnings(nations, body, known)
+    print("Provinces whose sectors are split between holders.")
+    print("Ownership was not changed.")
+    if not partial:
+        print("None.")
+        return
+    print("province\tholders")
+    for line in partial:
         print(line)
-    print(f"{len(lines)} provinces.")
+    print(f"{len(partial)} provinces.")
 
 
 def cmd_transfer(args: argparse.Namespace) -> None:
@@ -1660,14 +1792,29 @@ def build_parser() -> argparse.ArgumentParser:
 
     sector = sub.add_parser("sector", help="Sector holders (data/sector_control.csv).")
     sector_sub = sector.add_subparsers(dest="sector_cmd", required=True)
-    sector_set = sector_sub.add_parser("set", help="Record who holds one sector from a cycle onward.")
-    sector_set.add_argument("sector_id", help="Sector id, for example 562-B.")
-    sector_set.add_argument("nation", help="Nation id of the holder.")
-    sector_set.add_argument("cycle", help="Cycle on the time slider. Earlier rows for this sector stay.")
+    sector_set = sector_sub.add_parser(
+        "set",
+        help="Record who holds one or more sectors from a cycle onward.",
+    )
+    sector_set.add_argument(
+        "rows",
+        nargs="*",
+        help="Sector, nation, and cycle, repeated. Example: 562-B 26 6 563-A 25 6.",
+    )
+    sector_set.add_argument(
+        "--file",
+        dest="package",
+        help="CSV of sector,nation,cycle rows. A header row is optional.",
+    )
     sector_set.set_defaults(func=cmd_sector_set)
     sector_warn = sector_sub.add_parser(
         "warn",
         help="List provinces whose sectors are all held by someone other than the official owner.",
+    )
+    sector_warn.add_argument(
+        "--partial",
+        action="store_true",
+        help="Also list provinces whose sectors are split between holders. Prints only.",
     )
     sector_warn.set_defaults(func=cmd_sector_warn)
 

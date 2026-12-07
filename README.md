@@ -273,19 +273,28 @@ sector_id,controller,cycle
 
 `controller` is a nation id. Leave it empty for unclaimed. `cycle` is the history date. There is no round column. A row applies when the slider reaches that cycle and stays in force. A later cycle for the same sector replaces it. With no row yet, the sector stays with the province owner.
 
-Record one sector for a cycle. This adds a row, or updates the row that is already on that cycle. Older rows stay, so the time slider can still show the earlier holder. The sector id has to exist, and the nation has to be on the published map.
+Record one sector for a cycle, or several in one call. This adds a row, or updates the row that is already on that cycle. Older rows stay, so the time slider can still show the earlier holder. The sector id has to exist, and the nation has to be on the published map. A concealed province, or one that is only sighted or charted, is refused: naming the holder would publish a front through the fog. If any row in the call is refused, nothing is written.
 
 ```bash
 python3 tools/nb.py --dry-run sector set 562-B 26 6
 python3 tools/nb.py sector set 562-B 26 6
+python3 tools/nb.py --dry-run sector set 562-B 26 6 562-C 25 6
+python3 tools/nb.py sector set --file front.csv
 ```
 
-`562-B` is the sector, `26` is the nation id, `6` is the cycle. A province that is still concealed, or only sighted or charted, is refused: naming the holder would publish a front through the fog.
+`562-B` is the sector, `26` is the nation id, `6` is the cycle. Repeat those three values for another sector. `--dry-run` prints one line per row it would write, then the diff, and does not change the file. `--file` is a CSV of the same three columns. A header row (`sector,nation,cycle` or `sector_id,controller,cycle`) is optional. Blank lines and lines starting with `#` are skipped.
 
-List provinces whose every sector is held by someone other than the official owner. This only prints. It does not change owners.
+```csv
+sector,nation,cycle
+562-B,26,6
+562-C,25,6
+```
+
+List provinces whose every sector is held by someone other than the official owner. This only prints. It does not change owners. `--partial` adds the provinces whose sectors are split between holders, after that list.
 
 ```bash
 python3 tools/nb.py sector warn
+python3 tools/nb.py sector warn --partial
 ```
 
 From zoom 6, each sector has a faint outline. A sector held by its province's owner keeps the owner's existing colour. A sector held by someone else uses the same occupation style as an occupied province: the owner's wash, the holder's diagonal stripe, and the holder's outline. Clicking a sector at that zoom, while Layers → Sectors is on, lights that sector only and names its place and its holder. A town, fort, or other place icon still takes the click. Below zoom 6, or with Sectors turned off, a click is the province again. Below zoom 6 those split sectors are drawn as one province in that same occupation style, using the holder who has the most sectors. Layers → Occupied territory is unchanged, and a whole-province occupation still draws exactly as it does today, on top of the sectors. Claimed-nations stripes are also unchanged. Turn Layers → Sectors off and the outlines, the sector occupation, and the villages all go away. The provinces then draw as they did before sectors.
@@ -444,7 +453,7 @@ The corner overview is `assets/overview.webp`, a low-resolution copy of the fogg
 
 ## Publish
 
-`.github/workflows/pages.yml` deploys with GitHub Actions whenever `main` changes.
+`.github/workflows/pages.yml` deploys with GitHub Actions whenever `main` changes. The build job uploads the site. The deploy job publishes it, and if GitHub has not indexed the `github-pages` artifact yet it waits and tries the deploy once more. After a successful deploy it fetches `deploy.txt`, `index.html`, and `data/claims.json` from the live site and fails if they are not this commit.
 
 In the repository settings, open **Settings → Pages → Build and deployment** and set **Source** to **GitHub Actions**.
 
@@ -527,6 +536,33 @@ A slash means either building pays the package once. Silver's mine and market ar
 An active standing deal in `data/trade_routes.json` pays +2 gold to each endpoint for every distinct luxury named in `goods` (Gems, Spices, Dyes, Furs, Pearls). A disrupted route does not.
 
 The GM's sheet, which this repo does not edit, gains two columns on the province tab, `deposit` (the code) and `deposit_status`, and two columns on the nation Resources tab, `powder` and `horses`.
+
+## Batch sheet writes
+
+`tools/sheets_writer.py` writes absolute cell values to a Google Sheet for jobs such as a batch of XP updates. It uses the Sheets API (`google-api-python-client`). Pass a service-account JSON file with `--credentials`, or set `SHEETS_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS` to that path. Do not commit the file.
+
+Values go out with `valueInputOption=RAW`, in batches, so a second run of the same cells does not append and does not depend on what was there. HTTP 429 and quota responses wait and retry. A checkpoint file records the ranges that landed, and a re-run skips those ranges unless the values changed. The run then reads the ranges back and reports any cell that does not match. `--dry-run` prints the ranges and does not call the API or update the checkpoint.
+
+```bash
+python3 tools/sheets_writer.py \
+  --spreadsheet SPREADSHEET_ID \
+  --credentials /path/to/service-account.json \
+  --checkpoint /tmp/xp.sheets-checkpoint.json \
+  --input xp.json \
+  --dry-run
+```
+
+`xp.json` is a list of ranges:
+
+```json
+{
+  "ranges": [
+    {"range": "XP!A2:C2", "values": [["province-1", 10, 4]]}
+  ]
+}
+```
+
+Install the client with `pip install -r scripts/requirements.txt`. The unit tests use a fake client and do not call Google.
 
 ## Hidden west
 
