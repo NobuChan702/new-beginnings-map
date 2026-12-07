@@ -16,13 +16,16 @@ The political photo and `data/flat.geojson` stay the Cycle 0 painting. Conquests
 1. Add a `transfers` row on **that cycle's** snapshot: `{ "province": 2200, "owner": 21 }`. `owner` is the nation that holds it from this turn on.
 2. If this is the first time that province changes hands, add a Cycle 0 row for the **baked** owner (the `nation_id` already in `data/flat.geojson`), not the new owner and not the current `world.json` owner.
 3. If the snapshot includes `occupations`, copy forward every occupation that continues. Add new ones. Drop only occupations that ended.
-4. `python3 tools/nb.py transfer` updates `world.json`, province slots, and sector controllers for the **current** file. It does not write history. After it, still add the history delta and the Cycle 0 baseline. A sector with only its baseline row is rewritten to the new owner. A sector that already has a timeline keeps the earlier cycles, records the new holder at the transfer cycle, and prints a warning. Record a one-sector front with `python3 tools/nb.py sector set SECTOR NATION CYCLE` instead of transferring the whole province.
+4. `python3 tools/nb.py transfer` updates `world.json`, province slots, and sector controllers for the **current** file. It does not write history. After it, still add the history delta and the Cycle 0 baseline. A sector with only its baseline row is rewritten to the new owner. A sector that already has a timeline keeps the earlier cycles, records the new holder at the transfer cycle, and prints a warning. Record a front with `python3 tools/nb.py sector set SECTOR NATION CYCLE`. Repeat the three values, or pass `--file` with `sector,nation,cycle` rows, to record several sectors in one call. If any row is refused, nothing is written. `python3 tools/nb.py sector warn --partial` also lists provinces whose sectors are split between holders. It only prints.
 
 ```bash
 python3 scripts/check_history.py
 node --test tests/political_fill.test.js tests/building_yields.test.js
 python3 -m unittest tests/test_history_baseline.py tests/test_nb.py
+python3 scripts/run_gate_baselines.py
 ```
+
+Two province-2118 plate checks are expected failures, and four roads are recorded as leaving their nation. `scripts/run_gate_baselines.py` is what CI runs. See `docs/known-failures.md`.
 
 Reload with `js/map.js?v=13` and `js/political_fill.js?v=5` in `index.html`. Bump those query strings when the fill rules change. A tile rebuild is not required and would erase the Cycle 0 paint.
 

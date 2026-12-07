@@ -1103,6 +1103,84 @@ class SectorCommandTests(unittest.TestCase):
         self.assertNotIn("\n30\t", report)
         self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
 
+    def test_set_accepts_a_list_and_a_package_file(self) -> None:
+        package = self.tmp / "front.csv"
+        package.write_bytes(b"sector,nation,cycle\r\n10-A,26,2\r\n# keep\r\n\r\n")
+        buf = io.StringIO()
+        with mock.patch.object(nb, "run_secrecy_check"), redirect_stdout(buf):
+            nb.main(["sector", "set", "--file", str(package), "10-B", "26", "3"])
+        text = (self.data / "sector_control.csv").read_text(encoding="utf-8")
+        self.assertIn("10-A,26,2", text)
+        self.assertIn("10-A,11,0", text)
+        self.assertIn("10-B,26,3", text)
+        report = buf.getvalue()
+        self.assertIn("10-A\tholder 26\tcycle 2\tadded", report)
+        self.assertIn("10-B\tholder 26\tcycle 3\tadded", report)
+
+    def test_dry_run_lists_every_row_before_writing(self) -> None:
+        before = (self.data / "sector_control.csv").read_bytes()
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            nb.main(["--dry-run", "sector", "set", "10-A", "26", "2", "10-B", "26", "3"])
+        report = buf.getvalue()
+        self.assertLess(report.index("10-A\tholder 26\tcycle 2\t"), report.index("(dry-run: not writing)"))
+        self.assertLess(report.index("10-B\tholder 26\tcycle 3\t"), report.index("(dry-run: not writing)"))
+        self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
+
+    def test_a_refused_row_writes_nothing(self) -> None:
+        before = (self.data / "sector_control.csv").read_bytes()
+        with self.assertRaises(SystemExit):
+            nb.main(["sector", "set", "10-A", "26", "4", "40-A", "26", "4"])
+        self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
+
+    def test_set_keeps_crlf(self) -> None:
+        (self.data / "sector_control.csv").write_bytes(
+            b"sector_id,controller,cycle\r\n10-A,11,0\r\n10-B,11,0\r\n30-A,11,0\r\n40-A,11,0\r\n"
+        )
+        with mock.patch.object(nb, "run_secrecy_check"):
+            nb.main(["sector", "set", "10-B", "26", "4"])
+        raw = (self.data / "sector_control.csv").read_bytes()
+        self.assertIn(b"10-B,26,4\r\n", raw)
+        self.assertIn(b"10-A,11,0\r\n", raw)
+        self.assertNotIn(b"\n", raw.replace(b"\r\n", b""))
+
+    def test_warn_partial_lists_a_split_front_and_writes_nothing(self) -> None:
+        world = json.loads((self.data / "world.json").read_text(encoding="utf-8"))
+        world["provinces"]["50"] = {
+            "nation_id": 11,
+            "bbox": [4800, 0, 5000, 80],
+            "xy": [4900, 40],
+            "state": "explored",
+        }
+        (self.data / "world.json").write_text(json.dumps(world), encoding="utf-8")
+        sectors = json.loads((self.data / "sectors.geojson").read_text(encoding="utf-8"))
+        sectors["features"].extend(
+            [
+                {"type": "Feature", "properties": {"id": "50-A", "province": 50}, "geometry": None},
+                {"type": "Feature", "properties": {"id": "50-B", "province": 50}, "geometry": None},
+            ]
+        )
+        (self.data / "sectors.geojson").write_text(json.dumps(sectors), encoding="utf-8")
+        (self.data / "sector_control.csv").write_text(
+            "sector_id,controller,cycle\n10-A,26,3\n10-B,11,3\n50-A,26,1\n50-B,26,1\n",
+            encoding="utf-8",
+        )
+        before = (self.data / "sector_control.csv").read_bytes()
+        quiet = io.StringIO()
+        with redirect_stdout(quiet):
+            nb.main(["sector", "warn"])
+        self.assertIn("50\tsector sheet: Holder (26)\tofficial owner: Owner (11)", quiet.getvalue())
+        self.assertNotIn("10-A", quiet.getvalue())
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            nb.main(["sector", "warn", "--partial"])
+        report = buf.getvalue()
+        self.assertIn("50\tsector sheet: Holder (26)\tofficial owner: Owner (11)", report)
+        self.assertIn("10\t10-A Holder (26); 10-B Owner (11)", report)
+        self.assertIn("Provinces whose sectors are split between holders.", report)
+        self.assertIn("Ownership was not changed.", report)
+        self.assertEqual((self.data / "sector_control.csv").read_bytes(), before)
+
 
 if __name__ == "__main__":
     unittest.main()
