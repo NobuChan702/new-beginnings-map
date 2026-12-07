@@ -1,0 +1,4 @@
+# FAKE example data for tests and docs. Not a player ledger. Do not point NB_LEDGER_DIR here.
+{"id":"b-ex-1","kind":"order","nation":"Redexample","item":"Farm","qty":2,"location":"Example Province","cycle":1,"season":"Autumn","note":"FAKE example, not a player order","source":"tests/fixtures"}
+{"id":"b-ex-2","kind":"order","nation":"Blueexample","item":"Warships","qty":1,"location":"Example Coast","cycle":1,"season":"Winter","note":"FAKE example","source":"tests/fixtures"}
+{"id":"b-ex-3","kind":"order","nation":"Redexample","item":"Port","qty":1,"location":"Example Harbour","cycle":1,"season":"Opening","note":"FAKE example","source":"tests/fixtures","finish":"Cycle 9 Winter"}

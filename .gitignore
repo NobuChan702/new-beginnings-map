@@ -7,3 +7,10 @@ sync/
 *.nb.tmp
 *.sheets-checkpoint.json
 *.sheets-checkpoint.json.tmp
+
+# Private game state. The tools refuse a ledger inside this working tree.
+# These are the files nb.py writes in NB_LEDGER_DIR, which must stay outside the clone.
+/ledger/
+builds.jsonl
+ledger.jsonl
+state-of-play.md

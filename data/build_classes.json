@@ -1,0 +1,16 @@
+{
+  "adopted": "2026-11-16",
+  "rule": "Standard builds and recruits finish at the end of the next resolution season after the order. Heavy builds finish two resolution seasons out. Opening is not a resolution season.",
+  "resolution_seasons": ["Spring", "Summer", "Autumn", "Winter"],
+  "opening_season": "Opening",
+  "standard_steps": 1,
+  "heavy_steps": 2,
+  "heavy": ["Port", "Fort", "Guildhall", "University", "Warships"],
+  "aliases": {
+    "warship": "Warships",
+    "war ship": "Warships",
+    "fortress": "Fort",
+    "castle": "Fort",
+    "guild hall": "Guildhall"
+  }
+}

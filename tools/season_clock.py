@@ -155,3 +155,50 @@ def format_report(row: dict) -> str:
 
 def weekday_name(moment: datetime) -> str:
     return WEEKDAYS[moment.weekday()]
+
+
+def year_of(clock: dict, cycle: int) -> int:
+    return int(clock["cycle_1_year"]) + int(cycle) - 1
+
+
+def season_names(clock: dict) -> list[str]:
+    return [str(row["name"]) for row in clock["seasons"]]
+
+
+def canonical_season(clock: dict, name: str) -> str:
+    wanted = str(name).strip().casefold()
+    for row in clock["seasons"]:
+        if str(row["name"]).strip().casefold() == wanted:
+            return str(row["name"])
+    known = ", ".join(season_names(clock))
+    raise ValueError(f"unknown season {name!r} (expected {known})")
+
+
+def season_index(clock: dict, name: str) -> int:
+    return season_names(clock).index(canonical_season(clock, name))
+
+
+def cycle_start_at(clock: dict, cycle: int) -> datetime:
+    """Local start of a cycle. Cycle 1 is ``cycle_1_start``. Later cycles step by ``period_days``."""
+    number = int(cycle)
+    if number < 1:
+        raise ValueError(f"cycle {cycle} is before cycle 1")
+    start = cycle_1_start(clock)
+    start_date = start.date() + timedelta(days=int(clock["period_days"]) * (number - 1))
+    zone = start.tzinfo
+    return datetime.combine(start_date, start.timetz().replace(tzinfo=None), tzinfo=zone)
+
+
+def season_window(clock: dict, cycle: int, name: str) -> tuple[datetime, datetime]:
+    """Half-open local window of one named season inside a cycle."""
+    begin = cycle_start_at(clock, cycle)
+    zone = begin.tzinfo
+    canon = canonical_season(clock, name)
+    for row in clock["seasons"]:
+        if str(row["name"]) != canon:
+            continue
+        start = _wall(begin.date(), row["start_day"], row["start"], zone)
+        end = _wall(begin.date(), row["end_day"], row["end"], zone)
+        return start, end
+    known = ", ".join(season_names(clock))
+    raise ValueError(f"unknown season {name!r} (expected {known})")

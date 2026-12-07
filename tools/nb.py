@@ -4,6 +4,10 @@
 Every mutating command validates inputs, shows a diff summary, supports --dry-run,
 backs up the target file, runs scripts/check_history.py, then saves (or restores on failure).
 
+builds, ledger, state, and settle-check do not write map files. They read and append
+a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and refuse a path
+inside the working tree.
+
 export runs those checks plus the building-limits check and zips the working tree
 diff. It does not commit or push.
 """
@@ -1814,9 +1818,235 @@ def _commit_dates(token: str) -> dict[str, str]:
     return {token.lower(): day, sha.lower(): day}
 
 
+def _ledger_dir(args: argparse.Namespace):
+    import private_ledger
+
+    return private_ledger.resolve_ledger_dir(getattr(args, "ledger", None), ROOT)
+
+
+def _nation_index():
+    import private_ledger
+
+    return private_ledger.nation_index(private_ledger.load_world(DATA))
+
+
+def _print_warnings(warnings: list[str]) -> None:
+    for warning in warnings:
+        eprint(warning)
+
+
+def cmd_builds_add(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import build_queue
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    placed = build_queue.placement(clock, getattr(args, "on_date", None), args.cycle, args.season)
+    ledger = _ledger_dir(args)
+    print(
+        build_queue.add_order(
+            ledger,
+            DATA,
+            _nation_index(),
+            args.nation,
+            args.item,
+            args.location,
+            args.qty,
+            args.note or "",
+            args.source or "",
+            placed,
+            args.dry_run,
+        )
+    )
+
+
+def cmd_builds_due(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import build_queue
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    cycle, season, _moment = build_queue.query_season(clock, getattr(args, "on_date", None), args.season)
+    orders, warnings = build_queue.load_orders(_ledger_dir(args), DATA, _nation_index())
+    _print_warnings(warnings)
+    print(build_queue.format_due(orders, cycle, season, clock))
+
+
+def cmd_builds_list(args: argparse.Namespace) -> None:
+    import build_queue
+
+    orders, warnings = build_queue.load_orders(_ledger_dir(args), DATA, _nation_index())
+    _print_warnings(warnings)
+    if args.nation:
+        key, _display = build_queue.canon_pair(args.nation, _nation_index(), "builds list")
+        orders = [order for order in orders if order["nation_key"] == key]
+    print(build_queue.format_list(orders))
+
+
+def cmd_builds_mark(args: argparse.Namespace) -> None:
+    import build_queue
+
+    print(
+        build_queue.mark_order(
+            _ledger_dir(args),
+            DATA,
+            args.order_id,
+            args.mark,
+            args.note or "",
+            args.dry_run,
+            _nation_index(),
+        )
+    )
+
+
+def cmd_ledger_add(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import asset_ledger
+    import build_queue
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    placed = build_queue.placement(clock, getattr(args, "on_date", None), args.cycle, args.season)
+    amount = asset_ledger.parse_amount(args.amount, "ledger add")
+    print(
+        asset_ledger.add_event(
+            _ledger_dir(args),
+            DATA,
+            _nation_index(),
+            args.kind,
+            args.nation,
+            args.resource,
+            amount,
+            args.reason or "",
+            args.source or "",
+            placed,
+            args.dry_run,
+        )
+    )
+
+
+def cmd_ledger_balance(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import asset_ledger
+    import build_queue
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    if getattr(args, "at", None) and getattr(args, "on_date", None):
+        raise ValueError("pass --at or --date, not both")
+    if args.at:
+        cycle, season = build_queue.parse_cycle_season(args.at, clock)
+    else:
+        fields = build_queue.moment_fields(season_clock.parse_when(getattr(args, "on_date", None), clock), clock)
+        cycle, season = fields["cycle"], fields["season"]
+    events, clock, resources = asset_ledger.load_events(_ledger_dir(args), DATA, _nation_index())
+    nation_key = None
+    if args.nation:
+        nation_key, _display = build_queue.canon_pair(args.nation, _nation_index(), "ledger balance")
+    query = (cycle, season_clock.season_index(clock, season))
+    print(asset_ledger.format_balance(events, query, clock, resources, nation_key))
+
+
+def cmd_ledger_history(args: argparse.Namespace) -> None:
+    import build_queue
+
+    import asset_ledger
+
+    events, _clock, _resources = asset_ledger.load_events(_ledger_dir(args), DATA, _nation_index())
+    key, _display = build_queue.canon_pair(args.nation, _nation_index(), "ledger history")
+    print(asset_ledger.format_history(events, key))
+
+
+def cmd_ledger_import(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import asset_ledger
+    import build_queue
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    placed = build_queue.placement(clock, getattr(args, "on_date", None), args.cycle, args.season)
+    print(
+        asset_ledger.import_opening(
+            _ledger_dir(args),
+            DATA,
+            _nation_index(),
+            Path(args.file),
+            placed,
+            args.dry_run,
+        )
+    )
+
+
+def cmd_state(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import asset_ledger
+    import private_ledger
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    moment = season_clock.parse_when(getattr(args, "on_date", None), clock)
+    dest = None
+    if args.out:
+        dest = private_ledger.refuse_repo_output(Path(args.out), ROOT)
+    text = asset_ledger.render_state(_ledger_dir(args), DATA, moment, args.nation)
+    print(text)
+    if dest is not None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text + "\n", encoding="utf-8")
+        print(f"Wrote {dest}")
+
+
+def cmd_settle_check(args: argparse.Namespace) -> None:
+    import season_clock
+
+    import asset_ledger
+
+    if args.cycle is not None and getattr(args, "on_date", None):
+        raise ValueError("pass --cycle or --date, not both")
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    cycle = args.cycle if args.cycle is not None else asset_ledger.default_cycle(clock, getattr(args, "on_date", None))
+    index = _nation_index()
+    events, clock, resources = asset_ledger.load_events(_ledger_dir(args), DATA, index)
+    sheet = asset_ledger.load_sheet(Path(args.sheet), resources)
+    rows = asset_ledger.settle_rows(events, sheet, asset_ledger.winter_query(clock, cycle), index, resources)
+    print(asset_ledger.format_settle(rows, cycle, clock))
+
+
+def _extract_ledger(argv: list[str]) -> tuple[list[str], str | None]:
+    """Allow --ledger before or after the subcommand."""
+    cleaned: list[str] = []
+    found = None
+    index = 0
+    while index < len(argv):
+        arg = argv[index]
+        if arg == "--ledger":
+            if index + 1 >= len(argv) or argv[index + 1].startswith("-"):
+                raise ValueError("--ledger needs a directory outside the repo")
+            if found is not None:
+                raise ValueError("--ledger was given twice")
+            found = argv[index + 1]
+            index += 2
+            continue
+        if arg.startswith("--ledger="):
+            if found is not None:
+                raise ValueError("--ledger was given twice")
+            found = arg.split("=", 1)[1]
+            index += 1
+            continue
+        cleaned.append(arg)
+        index += 1
+    return cleaned, found
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="nb.py", description="Edit published map data safely.")
     parser.add_argument("--dry-run", action="store_true", help="Show diff only; do not write.")
+    parser.add_argument(
+        "--ledger",
+        default=None,
+        help="Private ledger directory outside this repository. Overrides NB_LEDGER_DIR. "
+        "May be placed before or after the subcommand. Player stocks never go in the repo.",
+    )
     sub = parser.add_subparsers(dest="command", required=True)
 
     claim = sub.add_parser("claim", help="Player claims on nations (data/claims.json).")
@@ -1998,13 +2228,100 @@ def build_parser() -> argparse.ArgumentParser:
     changes.add_argument("--since", default=None, help="YYYY-MM-DD, or a commit recorded in the log.")
     changes.set_defaults(func=cmd_changes)
 
+    builds = sub.add_parser(
+        "builds",
+        help="Build and recruit queue in the private ledger. The finish season is computed.",
+    )
+    builds_sub = builds.add_subparsers(dest="builds_cmd", required=True)
+    builds_add = builds_sub.add_parser("add", help="Queue a build or recruit. Do not pass a finish season.")
+    builds_add.add_argument("--nation", required=True, help="Nation id, short name, or the label you want stored.")
+    builds_add.add_argument("--item", required=True, help="What is being built or recruited.")
+    builds_add.add_argument("--location", required=True, help="Province or place.")
+    builds_add.add_argument("--qty", type=int, default=1, help="How many. Default 1.")
+    builds_add.add_argument("--note", default="", help="Order note.")
+    builds_add.add_argument("--source", default="", help="Where the order came from.")
+    builds_add.add_argument("--date", dest="on_date", default=None, help="When it was ordered. A date alone is local midnight.")
+    builds_add.add_argument("--cycle", type=int, default=None, help="Order cycle, with --season. Not with --date.")
+    builds_add.add_argument("--season", default=None, help="Order season, with --cycle. Opening is allowed.")
+    builds_add.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the order and do not write it.")
+    builds_add.set_defaults(func=cmd_builds_add)
+    builds_due = builds_sub.add_parser("due", help="What finishes in a season, and what is still pending.")
+    builds_due.add_argument("--date", dest="on_date", default=None, help="Report the season that contains this time. Default: now.")
+    builds_due.add_argument("--season", default=None, help="A season name, or CYCLE/SEASON such as 6/Autumn. Not with --date.")
+    builds_due.set_defaults(func=cmd_builds_due)
+    builds_list = builds_sub.add_parser("list", help="Every queued order, including completed and cancelled.")
+    builds_list.add_argument("--nation", default=None, help="Only this nation.")
+    builds_list.set_defaults(func=cmd_builds_list)
+    builds_complete = builds_sub.add_parser("complete", help="Mark an open order completed. Appends a line.")
+    builds_complete.add_argument("order_id", help="Order id, such as b-0001.")
+    builds_complete.add_argument("--note", default="", help="Why it was marked.")
+    builds_complete.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the mark and do not write it.")
+    builds_complete.set_defaults(func=cmd_builds_mark, mark="complete")
+    builds_cancel = builds_sub.add_parser("cancel", help="Mark an open order cancelled. Appends a line.")
+    builds_cancel.add_argument("order_id", help="Order id, such as b-0001.")
+    builds_cancel.add_argument("--note", default="", help="Why it was cancelled.")
+    builds_cancel.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the mark and do not write it.")
+    builds_cancel.set_defaults(func=cmd_builds_mark, mark="cancel")
+
+    ledger = sub.add_parser(
+        "ledger",
+        help="Append-only resource ledger in the private directory. Corrections are new lines.",
+    )
+    ledger_sub = ledger.add_subparsers(dest="ledger_cmd", required=True)
+    ledger_add = ledger_sub.add_parser("add", help="Append one income, spend, loss, capture, trade, adjustment, or opening.")
+    ledger_add.add_argument("--kind", required=True, choices=["opening", "income", "spend", "loss", "capture", "trade", "adjustment"])
+    ledger_add.add_argument("--nation", required=True)
+    ledger_add.add_argument("--resource", required=True, help="gold, food, timber, iron, research, or another name.")
+    ledger_add.add_argument("--amount", required=True, help="Whole number. Spend and loss are magnitudes. Trade and adjustment are signed.")
+    ledger_add.add_argument("--reason", default="", help="Why the line exists.")
+    ledger_add.add_argument("--source", default="", help="Sheet row, order id, or message.")
+    ledger_add.add_argument("--date", dest="on_date", default=None, help="When it happened. A date alone is local midnight.")
+    ledger_add.add_argument("--cycle", type=int, default=None)
+    ledger_add.add_argument("--season", default=None)
+    ledger_add.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the line and do not write it.")
+    ledger_add.set_defaults(func=cmd_ledger_add)
+    ledger_balance = ledger_sub.add_parser("balance", help="Opening plus later deltas through a season.")
+    ledger_balance.add_argument("--nation", default=None)
+    ledger_balance.add_argument("--at", default=None, help="CYCLE/SEASON, such as 6/Autumn. Through the end of that season.")
+    ledger_balance.add_argument("--date", dest="on_date", default=None, help="Season that contains this time. Not with --at.")
+    ledger_balance.set_defaults(func=cmd_ledger_balance)
+    ledger_history = ledger_sub.add_parser("history", help="Every ledger line for one nation, oldest first.")
+    ledger_history.add_argument("--nation", required=True)
+    ledger_history.set_defaults(func=cmd_ledger_history)
+    ledger_import = ledger_sub.add_parser("import-opening", help="Seed opening balances from a CSV export. Refuses a second opening.")
+    ledger_import.add_argument("file", help="CSV with a nation column and resource columns, or nation, resource, amount.")
+    ledger_import.add_argument("--date", dest="on_date", default=None)
+    ledger_import.add_argument("--cycle", type=int, default=None)
+    ledger_import.add_argument("--season", default=None)
+    ledger_import.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the opening lines and do not write them.")
+    ledger_import.set_defaults(func=cmd_ledger_import)
+
+    state = sub.add_parser("state", help="Generated state of play from the ledger, the queue, history, and the clock.")
+    state.add_argument("--nation", default=None)
+    state.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
+    state.add_argument("--date", dest="on_date", default=None, help="As-of time. Default: now.")
+    state.set_defaults(func=cmd_state)
+
+    settle = sub.add_parser(
+        "settle-check",
+        help="Compare ledger balances through Winter with a sheet export. Prints mismatches only.",
+    )
+    settle.add_argument("--sheet", required=True, help="CSV export of the sheet's per-nation figures.")
+    settle.add_argument("--cycle", type=int, default=None, help="Cycle whose Winter is the settlement. Default: the cycle of --date or now.")
+    settle.add_argument("--date", dest="on_date", default=None, help="Use the cycle that contains this time. Not with --cycle.")
+    settle.set_defaults(func=cmd_settle_check)
+
     return parser
 
 
 def main(argv: list[str] | None = None) -> None:
     parser = build_parser()
-    args = parser.parse_args(argv)
+    raw = list(sys.argv[1:] if argv is None else argv)
     try:
+        cleaned, ledger = _extract_ledger(raw)
+        args = parser.parse_args(cleaned)
+        if ledger is not None:
+            args.ledger = ledger
         args.func(args)
     except ValueError as err:
         eprint(err)

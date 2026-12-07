@@ -1,0 +1,8 @@
+{
+  "canonical": ["gold", "food", "timber", "iron", "research", "powder", "manpower", "horses"],
+  "aliases": {
+    "research_points": "research",
+    "research points": "research",
+    "rp": "research"
+  }
+}
