@@ -31,6 +31,11 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data"
 BACKUP_DIR = DATA / ".nb-backups"
 CHECK_HISTORY = ROOT / "scripts" / "check_history.py"
+_SCRIPTS = ROOT / "scripts"
+if str(_SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(_SCRIPTS))
+import sector_safety  # noqa: E402
+
 WEST = 3592
 WORK_MIN = 9000
 # Windows sync drop. On any other OS the default is ./sync/out (relative to the cwd).
@@ -423,12 +428,258 @@ def apply_transfer(
 
     if header != ["sector_id", "controller", "cycle"]:
         raise ValueError("sector_control.csv: header must be sector_id,controller,cycle")
+    _apply_sector_transfer(body, pids, to_id, cycle)
+
+
+def _apply_sector_transfer(body: list[list[str]], pids: list[int], to_id: int, cycle: str | int) -> None:
+    """Point sector rows at the new owner without erasing a front.
+
+    One row per sector is the baseline. It is rewritten, as before.
+    Two or more rows are a timeline. Those earlier cycles stay, the new
+    holder is recorded at ``cycle``, and a warning is printed.
+    """
     cycle_text = str(int(cycle))
-    targets = {f"{pid}-{s}" for pid in pids for s in ("A", "B", "C")}
+    targets = {f"{pid}-{letter}" for pid in pids for letter in ("A", "B", "C")}
+    grouped: dict[str, list[list[str]]] = {}
     for row in body:
         if row and row[0].strip() in targets:
-            row[1] = str(to_id)
-            row[2] = cycle_text
+            grouped.setdefault(row[0].strip(), []).append(row)
+    timeline = {sid.split("-", 1)[0] for sid, rows in grouped.items() if len(rows) > 1}
+    warned: list[str] = []
+    for sid, rows in grouped.items():
+        if sid.split("-", 1)[0] not in timeline:
+            for row in rows:
+                row[1] = str(to_id)
+                row[2] = cycle_text
+            continue
+        warned.append(sid)
+        matched = [row for row in rows if len(row) > 2 and row[2].strip() == cycle_text]
+        if matched:
+            for row in matched:
+                row[1] = str(to_id)
+        else:
+            body.append([sid, str(to_id), cycle_text])
+    if warned:
+        provinces = ", ".join(sorted({sid.split("-", 1)[0] for sid in warned}, key=int))
+        eprint(
+            f"warning: transfer of province {provinces} would wipe the sector timeline "
+            f"({', '.join(sorted(warned))}). Earlier cycles were kept. "
+            f"Holder {to_id} is recorded at cycle {cycle_text}."
+        )
+
+
+def _sector_match(sector_id: str) -> tuple[str, int]:
+    text = sector_id.strip()
+    prefix, _, letter = text.rpartition("-")
+    if not prefix.isdigit() or letter not in ("A", "B", "C"):
+        raise ValueError(f"{sector_id} is not a sector id (expected 562-B)")
+    return text, int(prefix)
+
+
+def _known_sector_ids() -> set[str]:
+    path = DATA / "sectors.geojson"
+    if not path.is_file():
+        raise ValueError("missing data/sectors.geojson")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    found = set()
+    for feature in data.get("features") or []:
+        sid = (feature.get("properties") or {}).get("id")
+        if isinstance(sid, str):
+            found.add(sid)
+    return found
+
+
+def _history_snapshots() -> list[dict]:
+    index_path = DATA / "history" / "index.json"
+    if not index_path.is_file():
+        return []
+    index = json.loads(index_path.read_text(encoding="utf-8"))
+    files = index["snapshots"] if isinstance(index, dict) else index
+    snaps = []
+    for name in files:
+        if not isinstance(name, str):
+            continue
+        path = DATA / "history" / name
+        if path.is_file():
+            snaps.append(json.loads(path.read_text(encoding="utf-8")))
+    return snaps
+
+
+def official_owners(provinces: dict[int, dict]) -> dict[int, int | None]:
+    """History transfers win. A province with no transfer keeps world.json."""
+    owners: dict[int, int | None] = {}
+    for snap in _history_snapshots():
+        for row in snap.get("transfers") or []:
+            if not isinstance(row, dict):
+                continue
+            pid = row.get("province", row.get("id"))
+            if isinstance(pid, bool) or not isinstance(pid, int):
+                continue
+            owner = row.get("owner")
+            owners[pid] = None if owner in (None, "") else int(owner)
+    resolved: dict[int, int | None] = {}
+    for pid, prov in provinces.items():
+        if pid in owners:
+            resolved[pid] = owners[pid]
+            continue
+        nation = prov.get("nation_id")
+        resolved[pid] = None if nation is None else int(nation)
+    return resolved
+
+
+def latest_sector_holders(body: list[list[str]]) -> dict[str, str]:
+    """Latest row per sector. The same cycle: the later row in the file wins."""
+    chosen: dict[str, tuple[int, int, str]] = {}
+    for index, row in enumerate(body):
+        if not row or len(row) < 3:
+            continue
+        sid = row[0].strip()
+        if not sid or sid == "sector_id":
+            continue
+        cycle_text = row[2].strip()
+        if not cycle_text.isdigit():
+            continue
+        cycle = int(cycle_text)
+        prev = chosen.get(sid)
+        if prev is None or cycle >= prev[0]:
+            chosen[sid] = (cycle, index, row[1].strip())
+    return {sid: item[2] for sid, item in chosen.items()}
+
+
+def apply_sector_set(
+    header: list[str],
+    body: list[list[str]],
+    sector_id: str,
+    nation_id: str,
+    cycle: str,
+    known_ids: set[str],
+    provinces: dict[int, dict],
+    nations: dict[int, dict],
+) -> str:
+    """Append or update one sector holder. Returns 'added' or 'updated'."""
+    if header != ["sector_id", "controller", "cycle"]:
+        raise ValueError("sector_control.csv: header must be sector_id,controller,cycle")
+    sid, pid = _sector_match(sector_id)
+    if sid not in known_ids:
+        raise ValueError(f"{sid} is not in sectors.geojson")
+    assert_public_province(pid, provinces, "sector set")
+    prov = provinces[pid]
+    state = prov.get("state") or "explored"
+    if state != "explored":
+        raise ValueError(
+            f"sector set: province {pid} is {state}. Naming a holder there would leak a front through the fog."
+        )
+    cycle_text = str(cycle).strip()
+    if not cycle_text.isdigit():
+        raise ValueError("cycle must be a whole number")
+    controller = str(nation_id).strip()
+    if not controller.isdigit():
+        raise ValueError(f"sector set: nation {nation_id} is not a nation id")
+    assert_public_nation(int(controller), nations, "sector set")
+    owner = prov.get("nation_id")
+    owner_s = "" if owner is None else str(int(owner))
+    concealed = sector_safety.concealed_ids(_history_snapshots())
+    reason = sector_safety.hidden_front_reason(sid, controller, state, concealed, owner_s)
+    if reason:
+        raise ValueError(f"sector set: {reason}")
+    updated = 0
+    for row in body:
+        if row and row[0].strip() == sid and len(row) > 2 and row[2].strip() == cycle_text:
+            row[1] = controller
+            updated += 1
+    if updated:
+        return "updated"
+    body.append([sid, controller, cycle_text])
+    return "added"
+
+
+def fully_held_warnings(provinces: dict[int, dict], nations: dict[int, dict], body: list[list[str]], known_ids: set[str]) -> list[str]:
+    """Provinces whose every sector is held by someone other than the official owner.
+
+    A partial front is not listed. Nothing here changes ownership.
+    """
+    holders = latest_sector_holders(body)
+    by_province: dict[int, dict[str, str]] = {}
+    for sid in known_ids:
+        try:
+            pid = int(sid.split("-", 1)[0])
+        except ValueError:
+            continue
+        if sid not in holders:
+            continue
+        by_province.setdefault(pid, {})[sid] = holders[sid]
+    owners = official_owners(provinces)
+    lines = []
+    for pid in sorted(by_province):
+        sector_holders = by_province[pid]
+        present = [sid for sid in known_ids if sid.startswith(f"{pid}-")]
+        if not present or any(sid not in sector_holders for sid in present):
+            continue
+        values = {sector_holders[sid] for sid in present}
+        if len(values) != 1:
+            continue
+        holder = next(iter(values))
+        if holder != "" and not holder.isdigit():
+            continue
+        official = owners.get(pid)
+        official_s = "" if official is None else str(int(official))
+        if holder == official_s:
+            continue
+        if holder == "":
+            holder_id = "none"
+            holder_name = "Unclaimed"
+        else:
+            holder_id = int(holder)
+            holder_nation = nations.get(holder_id)
+            holder_name = holder_nation.get("short_name") if holder_nation else "unknown nation"
+        if official is None:
+            owner_name = "Unclaimed"
+            owner_id = "none"
+        else:
+            owner_nation = nations.get(int(official))
+            owner_name = owner_nation.get("short_name") if owner_nation else "unknown nation"
+            owner_id = str(int(official))
+        lines.append(
+            f"{pid}\tsector sheet: {holder_name} ({holder_id})\tofficial owner: {owner_name} ({owner_id})"
+        )
+    return lines
+
+
+def cmd_sector_set(args: argparse.Namespace) -> None:
+    world, provinces, nations = load_world()
+    path = DATA / "sector_control.csv"
+    header, body = read_csv_rows(path)
+    action = apply_sector_set(
+        header,
+        body,
+        str(args.sector_id),
+        str(args.nation),
+        str(args.cycle),
+        _known_sector_ids(),
+        provinces,
+        nations,
+    )
+    print(f"Sector {args.sector_id.strip()}: {action} holder {str(args.nation).strip()} at cycle {str(args.cycle).strip()}")
+    safe_write(path, write_csv_rows(path, header, body), args.dry_run)
+
+
+def cmd_sector_warn(_args: argparse.Namespace) -> None:
+    """List fully held provinces. Does not write."""
+    _world, provinces, nations = load_world()
+    path = DATA / "sector_control.csv"
+    header, body = read_csv_rows(path)
+    if header != ["sector_id", "controller", "cycle"]:
+        raise ValueError("sector_control.csv: header must be sector_id,controller,cycle")
+    lines = fully_held_warnings(provinces, nations, body, _known_sector_ids())
+    print("Provinces fully held on the sector sheet, with no official transfer to that holder.")
+    print("Ownership was not changed.")
+    if not lines:
+        print("None.")
+        return
+    print("province\tsector-sheet holder\tofficial owner")
+    for line in lines:
+        print(line)
+    print(f"{len(lines)} provinces.")
 
 
 def cmd_transfer(args: argparse.Namespace) -> None:
@@ -1406,6 +1657,19 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("sector_id", help="Sector id, e.g. 2201-A.")
     rs.add_argument("name", help="Settlement name.")
     rs.set_defaults(func=cmd_rename_settlement)
+
+    sector = sub.add_parser("sector", help="Sector holders (data/sector_control.csv).")
+    sector_sub = sector.add_subparsers(dest="sector_cmd", required=True)
+    sector_set = sector_sub.add_parser("set", help="Record who holds one sector from a cycle onward.")
+    sector_set.add_argument("sector_id", help="Sector id, for example 562-B.")
+    sector_set.add_argument("nation", help="Nation id of the holder.")
+    sector_set.add_argument("cycle", help="Cycle on the time slider. Earlier rows for this sector stay.")
+    sector_set.set_defaults(func=cmd_sector_set)
+    sector_warn = sector_sub.add_parser(
+        "warn",
+        help="List provinces whose sectors are all held by someone other than the official owner.",
+    )
+    sector_warn.set_defaults(func=cmd_sector_warn)
 
     transfer = sub.add_parser("transfer", help="Move provinces to another nation (world + slots + sectors).")
     transfer.add_argument("--from", dest="from_nation", required=True, help="Current owner nation id.")

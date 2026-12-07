@@ -32,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 import reveal
+import sector_safety
 import yaml
 from PIL import Image
 
@@ -1746,6 +1747,15 @@ def write_public_layers(data_dir: Path) -> None:
         f"{len(winds.get('winds') or [])} winds, {len(winds.get('currents') or [])} currents, "
         f"{len(hazards.get('areas') or [])} hazards"
     )
+    if REVEAL.get("active"):
+        states = REVEAL.get("states") or {}
+
+        def state_of(pid: int) -> str:
+            return states.get(int(pid), "hidden")
+
+        changed = sector_safety.write_public_control(data_dir / "sector_control.csv", state_of)
+        if changed:
+            log(f"  sector control: {changed} hidden-front rows dropped or blanked")
 
 
 def main_flat_only() -> None:
