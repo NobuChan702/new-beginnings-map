@@ -363,7 +363,7 @@ export NB_LEDGER_DIR=/path/outside/this/clone
 cp docs/npc_runner.example.json "$NB_LEDGER_DIR/npc_runner.json"
 ```
 
-`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, and `{run_dir}`.
+`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, `{run_dir}`, and `{nation}`. A stage may set `foreach` to run `argv` once per CSV cell: `source` is `csv`, `path` and `column` pick the names, `require_in` is a list of `{path, column}` that the name must also appear in, and `exclude` drops names without counting them as failures.
 
 `income.py` exit 2 is an unplaced-building error. The example gives that exit its own message. Exit 1 is a `KeyError`. `coalitions.py` exit 1 with `no candidates to roll` is an OK skip. `reconcile_npc_resources.py` is import-only and is not a stage. `battle/resolve.py` is a hand-built battle with an entropy seed. Add a stage for it in the ledger copy when a sitting has a battle.
 
@@ -398,9 +398,9 @@ Running season and settlement both applies growth twice. Run the mode for the si
 
 `--mode settlement` is the end-of-cycle order:
 
-1. `audit_check.py`. Exit 1 when a check fails. The example runs the same command on a dry-run, because the check does not write.
+1. `audit_check.py`. Exit 1 when a check fails. The example runs the same command on a dry-run, because the check does not write. `--forms` is optional. A null value, or a value that still says `PLACEHOLDER`, is omitted instead of being passed as a path. Put a real forms file in the ledger copy when you have one.
 2. Manual. Book union rows and update `INTEGRATION_SHARES`.
-3. `income.py` and `trade_income.py`. Report only. Then a manual step to apply those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example.
+3. `income.py` once per nation, then `trade_income.py` once. Income takes one sheet name. The example's `foreach` reads `sheet_id` from `nation_id_map.csv` (that column is the sheet name) and keeps a row only when the same name is in `starting_armies.csv` column `nation`. A name with no armies row is `skipped: no starting_armies.csv row` and is not a failure. `exclude` drops names on purpose. Exit 1 (`KeyError`, unknown sheet or no armies row that still got through) and exit 2 (unplaced building) are collected, the other nations still run, and the stage fails with those names listed. Resume repeats failed and not-yet-run names. Each nation's stdout is in the run directory, and one combined report is written beside them. `trade_income.py` stays a single run. Then a manual step applies those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example.
 4. `diffusion.py`. No arguments. It rewrites `tech_diffusion.csv` and has no dry-run, so a dry-run skips it. It is before `npc_economy_step.py`.
 5. `apply_research.py --apply-pending`. No dry-run. The runner snapshots `writes` before it runs. Then a manual research-discount step.
 6. `npc_economy_step.py --apply` and `specials_growth.py --apply`. Dry-run uses the script default, which does not apply. `--out` in the example points at the run directory.
@@ -418,9 +418,12 @@ python3 tools/nb.py rolls next
 python3 tools/nb.py rolls next --n 3
 python3 tools/nb.py rolls floor
 python3 tools/nb.py rolls floor --set 2026111806
+python3 tools/nb.py rolls next --init
 ```
 
-`rolls next` prints the seeds and writes nothing. `rolls floor --set` refuses a value lower than the current floor. The floor file is `rolls_floor.json` in the ledger directory. `--rolls PATH` reads a different log. The path must be outside the repo. The runner's `rolls_log` should be that same file, or the seed check is looking at the wrong log.
+The log is not assumed to live in the ledger directory. The scripts append to a hardcoded path, and that path is `rolls_log` in the runner config. `rolls next`, `rolls roll`, `rolls append`, and `rolls floor` resolve it in this order: `--rolls`, then `NB_ROLLS_LOG`, then `rolls_log` in `<ledger>/npc_runner.json` when that file exists, then `<ledger>/rolls.jsonl`. The path must be outside the repo. If the file is not there, the command errors. It does not treat a missing log as empty. `--init` creates an empty log and does not truncate one that already exists. `rolls next` still only prints seeds. It does not append.
+
+The floor file is `rolls_floor.json` in the same directory as that log, so the floor and the log stay together when the log is outside the ledger. `rolls floor --set` refuses a lower value. The runner reads the same log and the same floor.
 
 Append one line in the existing key order. A missing `--target` omits that key. `--parts` is a JSON object.
 

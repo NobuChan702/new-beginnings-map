@@ -2765,14 +2765,20 @@ def build_parser() -> argparse.ArgumentParser:
     rolls_sub = rolls.add_subparsers(dest="rolls_cmd", required=True)
 
     def _rolls_file(parser: argparse.ArgumentParser) -> None:
-        parser.add_argument("--rolls", default=None, help="rolls.jsonl outside the repo. Default: rolls.jsonl in the ledger directory.")
+        parser.add_argument(
+            "--rolls",
+            default=None,
+            help="rolls.jsonl outside the repo. Else NB_ROLLS_LOG, else rolls_log in npc_runner.json, else rolls.jsonl in the ledger directory.",
+        )
+        parser.add_argument("--init", action="store_true", dest="init_log", help="Create the rolls log if it is missing. Does not change an existing log.")
 
     rolls_next = rolls_sub.add_parser("next", help="Print the next counter seed or seeds. Writes nothing.")
     rolls_next.add_argument("--n", type=int, default=1, help="How many seeds to print. Default 1.")
     _rolls_file(rolls_next)
     rolls_next.set_defaults(func=cmd_rolls)
-    rolls_floor = rolls_sub.add_parser("floor", help="Show or raise the floor for draws that were not written to the log.")
+    rolls_floor = rolls_sub.add_parser("floor", help="Show or raise the floor for draws that were not written to the log. The floor file sits beside the log.")
     rolls_floor.add_argument("--set", dest="set_floor", type=int, default=None, help="Set the floor. Refuses a lower value.")
+    _rolls_file(rolls_floor)
     rolls_floor.set_defaults(func=cmd_rolls)
     rolls_append = rolls_sub.add_parser("append", help="Append one typed roll line. Refuses a seed already in the log or below next.")
     rolls_append.add_argument("--type", dest="kind", default=None, help="Roll type, such as scout.")

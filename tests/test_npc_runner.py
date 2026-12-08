@@ -71,7 +71,9 @@ class RunnerCase(unittest.TestCase):
         self.scripts = self.tmp / "scripts"
         self.scripts.mkdir()
         self.env = os.environ.get("NB_LEDGER_DIR")
+        self.rolls_env = os.environ.get("NB_ROLLS_LOG")
         os.environ["NB_LEDGER_DIR"] = str(self.ledger)
+        os.environ.pop("NB_ROLLS_LOG", None)
         self.err = ""
         self.code = 0
 
@@ -80,6 +82,10 @@ class RunnerCase(unittest.TestCase):
             os.environ.pop("NB_LEDGER_DIR", None)
         else:
             os.environ["NB_LEDGER_DIR"] = self.env
+        if self.rolls_env is None:
+            os.environ.pop("NB_ROLLS_LOG", None)
+        else:
+            os.environ["NB_ROLLS_LOG"] = self.rolls_env
         shutil.rmtree(self.tmp)
 
     def invoke(self, argv: list[str]) -> str:
@@ -180,6 +186,11 @@ class ExampleTests(unittest.TestCase):
         self.assertIn("no candidates to roll", by_name["coalitions"]["skip_exit_patterns"])
         self.assertIn("unplaced", by_name["income"]["exit_branches"]["2"])
         self.assertIn("KeyError", by_name["income"]["exit_branches"]["1"])
+        self.assertEqual(by_name["income"]["foreach"]["column"], "sheet_id")
+        self.assertEqual(by_name["income"]["foreach"]["require_in"][0]["column"], "nation")
+        self.assertIn("{nation}", by_name["income"]["argv"])
+        self.assertIsNone(by_name["trade_income"].get("foreach"))
+        self.assertIsNone(by_name["audit_check"]["argv"][-1])
         self.assertNotIn("seed_counter", raw)
         self.assertIn("/PLACEHOLDER/", raw)
         self.assertNotIn(str(ROOT), raw)
@@ -227,13 +238,23 @@ class RollsTests(RunnerCase):
         self.assertEqual(self.invoke(["rolls", "floor"]).strip(), "floor 2026111806")
 
     def test_next_with_only_a_floor_writes_nothing(self) -> None:
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        missing = self.invoke(["rolls", "next"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("rolls log not found", self.err)
+        self.assertEqual(missing, "")
+        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
+        self.assertEqual(self.code, 0, self.err)
         text = self.invoke(["rolls", "next"])
         self.assertEqual(text.strip(), "2026111807")
-        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual((self.ledger / "rolls.jsonl").read_text(encoding="utf-8"), "")
+        kept = (self.ledger / "rolls.jsonl").read_bytes()
+        again = self.invoke(["rolls", "next", "--init"])
+        self.assertEqual(again.strip(), "2026111807")
+        self.assertEqual((self.ledger / "rolls.jsonl").read_bytes(), kept)
 
     def test_append_format_refusals_and_roll_under(self) -> None:
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
         low = self.invoke(
             [
                 "rolls", "append", "--type", "scout", "--cycle", "6", "--nation", "Redexample",
@@ -242,7 +263,7 @@ class RollsTests(RunnerCase):
         )
         self.assertEqual(self.code, 2)
         self.assertIn("below next", self.err)
-        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual((self.ledger / "rolls.jsonl").read_text(encoding="utf-8"), "")
         self.assertEqual(low, "")
         text = self.invoke(
             [
@@ -301,14 +322,13 @@ class RollsTests(RunnerCase):
         self.assertLessEqual(record["roll"], 100)
 
     def test_two_writers_do_not_interleave(self) -> None:
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
         errors = []
 
         def once() -> None:
             try:
                 npc_runner.roll_and_append(
                     self.ledger / "rolls.jsonl",
-                    self.ledger,
                     kind="scout",
                     cycle=6,
                     nation="Redexample",
@@ -481,7 +501,7 @@ class RunTests(RunnerCase):
         self.assertNotIn("unplaced", text)
 
     def test_no_candidates_is_an_ok_skip(self) -> None:
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
         script = self.script(
             "coalitions.py",
             "import sys\n"
@@ -510,7 +530,7 @@ class RunTests(RunnerCase):
         self.assertEqual(self.code, 0, text + self.err)
         self.assertIn("coalitions: skipped", text)
         self.assertEqual(later.read_text(encoding="utf-8"), "yes\n")
-        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual((self.ledger / "rolls.jsonl").read_text(encoding="utf-8"), "")
         self.write_config(
             [
                 stage("coalitions", argv=[PY, str(script), "boom"], cwd=str(self.scripts), skip_exit_patterns=["no candidates to roll"]),
@@ -524,7 +544,7 @@ class RunTests(RunnerCase):
         self.assertFalse(later.exists())
 
     def test_seed_match_and_mismatch(self) -> None:
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
         rolls = self.ledger / "rolls.jsonl"
         csv_path = self.ledger / "loyalty_rows.csv"
         csv_path.write_text("subject,overlord\nRedexample,Blueexample\n\nGreencase,Blueexample\n", encoding="utf-8")
@@ -637,8 +657,9 @@ class RunTests(RunnerCase):
             "if 'APPLY' in sys.argv:\n"
             "    dest.write_text('written\\n', encoding='utf-8')\n",
         )
-        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.invoke(["rolls", "floor", "--set", "2026111806", "--init"])
         floor_before = (self.ledger / "rolls_floor.json").read_bytes()
+        log_before = (self.ledger / "rolls.jsonl").read_bytes()
         self.write_config(
             [
                 stage(
@@ -660,7 +681,7 @@ class RunTests(RunnerCase):
         self.assertIn("manual stage not run", text)
         self.assertIn("no dry-run", text)
         self.assertFalse(touched.exists())
-        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual((self.ledger / "rolls.jsonl").read_bytes(), log_before)
         self.assertEqual((self.ledger / "rolls_floor.json").read_bytes(), floor_before)
         self.assertFalse((self.ledger / "seed_counter.json").exists())
         run = self.run_id(text)
@@ -755,6 +776,149 @@ class RunTests(RunnerCase):
         self.assertIn("inside the repo", self.err)
         self.assertEqual(world.read_bytes(), before)
         self.assertFalse(marker.exists())
+
+    def test_foreach_collects_failures_and_resume_reruns_those_names(self) -> None:
+        calls = self.tmp / "calls.txt"
+        flag = self.tmp / "bad-fails"
+        flag.write_text("yes\n", encoding="utf-8")
+        script = self.script(
+            "income.py",
+            "import pathlib, sys\n"
+            "nation = sys.argv[1]\n"
+            f"path = pathlib.Path({str(calls)!r})\n"
+            "with path.open('a', encoding='utf-8') as handle:\n"
+            "    handle.write(nation + '\\n')\n"
+            f"if nation == 'Bad' and pathlib.Path({str(flag)!r}).is_file():\n"
+            "    sys.stderr.write('KeyError: Bad\\n')\n"
+            "    sys.exit(1)\n"
+            "if nation == 'Unplaced':\n"
+            "    sys.exit(2)\n"
+            "print('report ' + nation)\n",
+        )
+        self.quiet_gates()
+        (self.ledger / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Redexample,1,Redexample,1,NPC,1\n"
+            "Bad,2,Bad,1,NPC,1\n"
+            "Unplaced,3,Unplaced,1,NPC,1\n"
+            "NoArmy,4,NoArmy,1,NPC,1\n"
+            "Out,5,Out,1,NPC,1\n",
+            encoding="utf-8",
+        )
+        (self.ledger / "starting_armies.csv").write_text(
+            "nation,tier\nRedexample,NPC\nBad,NPC\nUnplaced,NPC\nOut,NPC\n",
+            encoding="utf-8",
+        )
+        self.write_config(
+            [
+                stage(
+                    "income",
+                    kind="report",
+                    argv=[PY, str(script), "{nation}"],
+                    cwd=str(self.scripts),
+                    dry_argv=[PY, str(script), "{nation}"],
+                    exit_branches={
+                        "1": "KeyError: income.py exited 1. A nation or column was missing.",
+                        "2": "unplaced buildings: income.py exited 2. A building is not placed.",
+                    },
+                    foreach={
+                        "source": "csv",
+                        "path": str(self.ledger / "nation_id_map.csv"),
+                        "column": "sheet_id",
+                        "require_in": [{"path": str(self.ledger / "starting_armies.csv"), "column": "nation"}],
+                        "exclude": ["Out"],
+                    },
+                )
+            ]
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertIn("skipped: no starting_armies.csv row", text)
+        self.assertIn("NoArmy", text)
+        self.assertIn("failed nations:", text)
+        self.assertIn("Bad", text)
+        self.assertIn("Unplaced", text)
+        self.assertIn("unplaced buildings", text)
+        self.assertNotIn("Out:", text)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["Redexample", "Bad", "Unplaced"])
+        run = self.run_id(text)
+        combined = (self.ledger / "runs" / run / "reports" / "income" / "combined.txt").read_text(encoding="utf-8")
+        self.assertIn("## Redexample", combined)
+        self.assertIn("report Redexample", combined)
+        self.assertIn("## NoArmy", combined)
+        flag.unlink()
+        resumed = self.invoke(["npc", "run", "--resume", run])
+        self.assertIn("Redexample: skip (done)", resumed)
+        self.assertIn("Unplaced: failed", resumed)
+        self.assertEqual(
+            calls.read_text(encoding="utf-8").splitlines(),
+            ["Redexample", "Bad", "Unplaced", "Bad", "Unplaced"],
+        )
+        self.assertNotIn("\nRedexample\n", "\n" + calls.read_text(encoding="utf-8").split("Unplaced\n", 1)[1])
+
+    def test_placeholder_forms_flag_is_omitted(self) -> None:
+        seen = self.tmp / "argv.txt"
+        script = self.script(
+            "audit.py",
+            "import json, pathlib, sys\n"
+            f"pathlib.Path({str(seen)!r}).write_text(json.dumps(sys.argv[1:]), encoding='utf-8')\n",
+        )
+        self.write_config(
+            [
+                stage(
+                    "audit_check",
+                    argv=[PY, str(script), "--forms", None, "--keep", "yes"],
+                    cwd=str(self.scripts),
+                    dry_argv=[PY, str(script), "--forms", "/PLACEHOLDER/forms.csv", "--keep", "yes"],
+                )
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertEqual(json.loads(seen.read_text(encoding="utf-8")), ["--keep", "yes"])
+        seen.unlink()
+        self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Autumn"])
+        self.assertEqual(self.code, 0, self.err)
+        self.assertEqual(json.loads(seen.read_text(encoding="utf-8")), ["--keep", "yes"])
+
+    def test_rolls_log_resolution_order_and_floor_beside_the_log(self) -> None:
+        canonical = self.tmp / "gm" / "rolls.jsonl"
+        canonical.parent.mkdir()
+        canonical.write_text(json.dumps({"type": "scout", "seed": 2026111778, "nation": "Redexample"}) + "\n", encoding="utf-8")
+        self.write_config([], extra_rolls=str(canonical))
+        # write_config doesn't take extra_rolls; write the file directly.
+        body = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        body["rolls_log"] = str(canonical)
+        body["stages"] = [stage("noop", argv=[PY, "-c", "raise SystemExit(0)"], cwd=str(self.scripts))]
+        (self.ledger / "npc_runner.json").write_text(json.dumps(body), encoding="utf-8")
+        text = self.invoke(["rolls", "next"])
+        self.assertEqual(self.code, 0, self.err)
+        self.assertEqual(text.strip(), "2026111779")
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.assertTrue((canonical.parent / "rolls_floor.json").is_file())
+        self.assertFalse((self.ledger / "rolls_floor.json").exists())
+        self.assertEqual(self.invoke(["rolls", "next"]).strip(), "2026111807")
+        other = self.tmp / "other" / "rolls.jsonl"
+        other.parent.mkdir()
+        other.write_text(json.dumps({"type": "scout", "seed": 2026111810, "nation": "Redexample"}) + "\n", encoding="utf-8")
+        os.environ["NB_ROLLS_LOG"] = str(other)
+        try:
+            self.assertEqual(self.invoke(["rolls", "next"]).strip(), "2026111811")
+            flagged = self.tmp / "flagged.jsonl"
+            flagged.write_text(json.dumps({"type": "scout", "seed": 2026111820, "nation": "Redexample"}) + "\n", encoding="utf-8")
+            self.assertEqual(self.invoke(["rolls", "next", "--rolls", str(flagged)]).strip(), "2026111821")
+        finally:
+            os.environ.pop("NB_ROLLS_LOG", None)
+        before = canonical.read_bytes()
+        self.invoke(["rolls", "next", "--rolls", str(canonical), "--init"])
+        self.assertEqual(canonical.read_bytes(), before)
+        missing = self.tmp / "missing-rolls.jsonl"
+        self.invoke(["rolls", "next", "--rolls", str(missing)])
+        self.assertEqual(self.code, 2)
+        self.assertIn("rolls log not found", self.err)
+        self.assertFalse(missing.exists())
 
 
 if __name__ == "__main__":

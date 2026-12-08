@@ -40,7 +40,8 @@ GATES_NAME = "gates"
 CLEARED = "CLEARED TO POST"
 NOT_CLEARED = "NOT CLEARED TO POST"
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
-TEMPLATE_KEYS = ("cycle", "season", "seed_base", "ledger", "run_dir")
+TEMPLATE_KEYS = ("cycle", "season", "seed_base", "ledger", "run_dir", "nation")
+ROLLS_ENV = "NB_ROLLS_LOG"
 STAGE_FIELDS = (
     "name",
     "modes",
@@ -150,14 +151,16 @@ def load_config(path: Path) -> dict:
         if kind not in KINDS:
             raise ValueError(f"{name} kind must be script, report, or manual")
         argv = _require_list(raw["argv"], f"{name} argv")
-        if kind != "manual" and (not argv or any(not isinstance(item, str) for item in argv)):
-            raise ValueError(f"{name} argv must be a list of strings")
-        if any(not isinstance(item, str) for item in argv):
+        if any(item is not None and not isinstance(item, str) for item in argv):
+            raise ValueError(f"{name} argv must be strings or null")
+        if kind != "manual" and not any(isinstance(item, str) and item.strip() for item in argv):
             raise ValueError(f"{name} argv must be a list of strings")
         dry = raw["dry_argv"]
         if dry is not None:
             dry = _require_list(dry, f"{name} dry_argv")
-            if not dry or any(not isinstance(item, str) for item in dry):
+            if any(item is not None and not isinstance(item, str) for item in dry):
+                raise ValueError(f"{name} dry_argv must be strings or null")
+            if not any(isinstance(item, str) and item.strip() for item in dry):
                 raise ValueError(f"{name} dry_argv must be a list of strings, or null")
         writes = _require_list(raw["writes"], f"{name} writes")
         if any(not isinstance(item, str) for item in writes):
@@ -180,6 +183,7 @@ def load_config(path: Path) -> dict:
             raise ValueError(f"{name} seed_rows_from must be a path, count_new_rolls, or null")
         if raw["seeded"] and not rows_from:
             raise ValueError(f"{name} is seeded and needs seed_rows_from")
+        foreach = _parse_foreach(name, raw.get("foreach"), kind, bool(raw["seeded"]))
         instructions = raw["manual_instructions"]
         if not isinstance(instructions, str):
             raise ValueError(f"{name} manual_instructions must be a string")
@@ -207,6 +211,7 @@ def load_config(path: Path) -> dict:
                 "seed_rows_from": rows_from,
                 "manual_instructions": instructions,
                 "exit_branches": {str(key): message for key, message in branches.items()},
+                "foreach": foreach,
             }
         )
     return {
@@ -215,6 +220,43 @@ def load_config(path: Path) -> dict:
         "rolls_log": rolls,
         "stages": cleaned,
         "note": data.get("note") if isinstance(data.get("note"), str) else "",
+    }
+
+
+def _parse_foreach(name: str, raw, kind: str, seeded: bool) -> dict | None:
+    if raw is None:
+        return None
+    if kind == "manual":
+        raise ValueError(f"{name} foreach is not used on a manual stage")
+    if seeded:
+        raise ValueError(f"{name} foreach cannot be seeded")
+    if not isinstance(raw, dict):
+        raise ValueError(f"{name} foreach must be an object")
+    if raw.get("source") != "csv":
+        raise ValueError(f"{name} foreach source must be csv")
+    path = raw.get("path")
+    column = raw.get("column")
+    if not isinstance(path, str) or not path.strip() or not isinstance(column, str) or not column.strip():
+        raise ValueError(f"{name} foreach needs a csv path and column")
+    require = raw.get("require_in") or []
+    if not isinstance(require, list):
+        raise ValueError(f"{name} foreach require_in must be a list")
+    cleaned_require = []
+    for index, item in enumerate(require, start=1):
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("column"), str):
+            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
+        if not item["path"].strip() or not item["column"].strip():
+            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
+        cleaned_require.append({"path": item["path"].strip(), "column": item["column"].strip()})
+    exclude = raw.get("exclude") or []
+    if not isinstance(exclude, list) or any(not isinstance(item, str) for item in exclude):
+        raise ValueError(f"{name} foreach exclude must be a list of names")
+    return {
+        "source": "csv",
+        "path": path.strip(),
+        "column": column.strip(),
+        "require_in": cleaned_require,
+        "exclude": list(exclude),
     }
 
 
@@ -259,8 +301,9 @@ def stages_for_mode(config: dict, mode: str) -> list[dict]:
     return picked
 
 
-def floor_path(ledger: Path) -> Path:
-    return ledger / FLOOR_NAME
+def floor_beside(rolls: Path) -> Path:
+    """The floor sits next to the log the commands and the runner actually read."""
+    return Path(rolls).expanduser().resolve().parent / FLOOR_NAME
 
 
 def is_counter_seed(value: object) -> bool:
@@ -349,8 +392,8 @@ def read_rolls(path: Path) -> str:
         os.close(fd)
 
 
-def load_floor(ledger: Path) -> int | None:
-    path = floor_path(ledger)
+def load_floor(rolls: Path) -> int | None:
+    path = floor_beside(rolls)
     if not path.is_file():
         return None
     data = _load_json(path)
@@ -360,20 +403,20 @@ def load_floor(ledger: Path) -> int | None:
     return int(floor)
 
 
-def set_floor(ledger: Path, value: int) -> str:
+def set_floor(rolls: Path, value: int) -> str:
     if not is_counter_seed(value):
         raise ValueError("--set must be a 10-digit counter seed such as 2026111806")
-    current = load_floor(ledger)
+    current = load_floor(rolls)
     if current is not None and value < current:
         raise ValueError(f"refusing to lower the rolls floor: floor is {current}, --set was {value}")
     if current == value:
         return f"floor {value}"
-    atomic_write_json(floor_path(ledger), {"floor": value})
+    atomic_write_json(floor_beside(rolls), {"floor": value})
     return f"floor {value}"
 
 
-def show_floor(ledger: Path) -> str:
-    current = load_floor(ledger)
+def show_floor(rolls: Path) -> str:
+    current = load_floor(rolls)
     if current is None:
         return "floor unset"
     return f"floor {current}"
@@ -395,11 +438,11 @@ def next_seed_value(text: str, floor: int | None) -> int:
     return base + 1
 
 
-def peek_seeds(path: Path, ledger: Path, count: int) -> list[int]:
-    """Return the next seeds. Reads the log and the floor. Writes nothing."""
+def peek_seeds(path: Path, count: int) -> list[int]:
+    """Return the next seeds. Reads the log and the floor beside it. Writes nothing."""
     if isinstance(count, bool) or not isinstance(count, int) or count < 1:
         raise ValueError("--n must be a positive integer")
-    start = next_seed_value(read_rolls(path), load_floor(ledger))
+    start = next_seed_value(read_rolls(path), load_floor(path))
     return list(range(start, start + count))
 
 
@@ -424,7 +467,7 @@ def _check_seed_allowed(text: str, seed: int, floor: int | None) -> None:
             raise ValueError(f"refusing seed {seed}: it is below next {nxt}")
 
 
-def _locked_update(path: Path, ledger: Path, build) -> dict:
+def _locked_update(path: Path, build) -> dict:
     """Hold an exclusive lock, build one line from the current log, and write it once."""
     path.parent.mkdir(parents=True, exist_ok=True)
     existed = path.exists()
@@ -440,11 +483,12 @@ def _locked_update(path: Path, ledger: Path, build) -> dict:
                     break
                 chunks.append(buf)
             text = b"".join(chunks).decode("utf-8")
-            ordered = _order_record(build(text, load_floor(ledger)))
+            floor = load_floor(path)
+            ordered = _order_record(build(text, floor))
             seed = _seed_int(ordered.get("seed"))
             if seed is None:
                 raise ValueError("a roll line needs a seed")
-            _check_seed_allowed(text, seed, load_floor(ledger))
+            _check_seed_allowed(text, seed, floor)
             data = (json.dumps(ordered, ensure_ascii=False) + "\n").encode("utf-8")
             if text and not text.endswith("\n"):
                 data = b"\n" + data
@@ -464,12 +508,12 @@ def _locked_update(path: Path, ledger: Path, build) -> dict:
             os.close(fd)
 
 
-def append_record(path: Path, ledger: Path, record: dict) -> dict:
+def append_record(path: Path, record: dict) -> dict:
     """Append one JSON line. The lock covers the seed check and the single write."""
-    return _locked_update(path, ledger, lambda _text, _floor: record)
+    return _locked_update(path, lambda _text, _floor: record)
 
 
-def roll_and_append(path: Path, ledger: Path, *, kind: str, cycle: int, nation: str, basis: int, parts: dict, target: str | None) -> dict:
+def roll_and_append(path: Path, *, kind: str, cycle: int, nation: str, basis: int, parts: dict, target: str | None) -> dict:
     """Draw the next counter seed under the lock, roll under, and append one line."""
 
     def build(text: str, floor: int | None) -> dict:
@@ -487,7 +531,7 @@ def roll_and_append(path: Path, ledger: Path, *, kind: str, cycle: int, nation: 
             target=target,
         )
 
-    return _locked_update(path, ledger, build)
+    return _locked_update(path, build)
 
 
 def _parts(raw: str | None) -> dict:
@@ -576,6 +620,7 @@ def _blank_stage(name: str) -> dict:
         "fingerprints": {},
         "message": "",
         "name": name,
+        "names": None,
         "seeds": None,
         "snapshots": [],
         "started": None,
@@ -629,13 +674,14 @@ def _render(template: str, values: dict[str, str]) -> str:
     return text
 
 
-def _values(state: dict, seed_base: str) -> dict[str, str]:
+def _values(state: dict, seed_base: str, nation: str = "") -> dict[str, str]:
     return {
         "cycle": str(state["cycle"]),
         "season": str(state["season"]),
         "seed_base": seed_base,
         "ledger": str(state["ledger"]),
         "run_dir": str(state["run_dir"]),
+        "nation": nation,
     }
 
 
@@ -710,8 +756,47 @@ def _resolve_write(template: str, values: dict[str, str], cwd: Path | None) -> P
     return path.expanduser().resolve()
 
 
+def _is_placeholder(value) -> bool:
+    """A null or PLACEHOLDER config value is not passed to the script."""
+    if value is None:
+        return True
+    if not isinstance(value, str):
+        return True
+    text = value.strip()
+    if not text or text.casefold() in {"null", "none", "placeholder"}:
+        return True
+    return "PLACEHOLDER" in text
+
+
+def _drop_placeholder_options(argv: list) -> list[str]:
+    """Drop ``--flag <placeholder>`` pairs. Positional script paths stay."""
+    kept: list[str] = []
+    index = 0
+    while index < len(argv):
+        item = argv[index]
+        if isinstance(item, str) and item.startswith("--") and index + 1 < len(argv) and _is_placeholder(argv[index + 1]):
+            index += 2
+            continue
+        if _is_placeholder(item):
+            index += 1
+            continue
+        kept.append(str(item))
+        index += 1
+    return kept
+
+
+def _prepare_argv(argv: list, values: dict[str, str]) -> list[str]:
+    rendered = []
+    for item in argv:
+        if item is None:
+            rendered.append(None)
+        else:
+            rendered.append(_render(str(item), values))
+    return _drop_placeholder_options(rendered)
+
+
 def _substitute_argv(argv: list[str], values: dict[str, str]) -> list[str]:
-    return [_render(item, values) for item in argv]
+    return _prepare_argv(argv, values)
 
 
 class _Stop(Exception):
@@ -783,7 +868,8 @@ def _seed_source_path(state: dict, source: str) -> Path:
 
 def _prepare_seed(stage: dict, state: dict, ledger: Path, dry_run: bool) -> tuple[str, int | None, str]:
     """Return seed_base text, expected row count (None when counted from new lines), and the log text before."""
-    joined = " ".join(stage["argv"] if not dry_run else (stage["dry_argv"] or []))
+    chosen = stage["argv"] if not dry_run else (stage["dry_argv"] or [])
+    joined = " ".join("" if item is None else str(item) for item in chosen)
     needs_token = "{seed_base}" in joined
     if dry_run and not needs_token:
         return "", None, ""
@@ -791,7 +877,7 @@ def _prepare_seed(stage: dict, state: dict, ledger: Path, dry_run: bool) -> tupl
         return "", None, ""
     rolls_path = _rolls_file(state)
     before = read_rolls(rolls_path)
-    seed_base = str(next_seed_value(before, load_floor(ledger)))
+    seed_base = str(next_seed_value(before, load_floor(rolls_path)))
     if dry_run or not stage["seeded"]:
         return seed_base, None, before
     source = _render(str(stage["seed_rows_from"]), _values(state, seed_base))
@@ -850,12 +936,210 @@ def _finish_seeds(stage: dict, state: dict, row: dict, ledger: Path, *, seed_bas
     return status
 
 
+def _csv_column(path: Path, column: str) -> list[str]:
+    import name_key
+
+    if not path.is_file():
+        raise ValueError(f"foreach file not found: {path}")
+    rows = name_key.read_table(path)
+    if not rows:
+        raise ValueError(f"{path.name} is empty")
+    header = [name_key.header_key(cell) for cell in rows[0]]
+    key = name_key.header_key(column)
+    if key not in header:
+        raise ValueError(f"{path.name} is missing {column}")
+    index = header.index(key)
+    found = []
+    seen: set[str] = set()
+    for row in rows[1:]:
+        if index >= len(row):
+            continue
+        value = row[index].strip()
+        if not value or value.casefold() in seen:
+            continue
+        seen.add(value.casefold())
+        found.append(value)
+    return found
+
+
+def _name_labels(value: str) -> set[str]:
+    import name_key
+
+    text = str(value).strip()
+    return {text.casefold(), name_key.normalize_name(text)}
+
+
+def _nation_slug(name: str, index: int) -> str:
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", name).strip("-") or "nation"
+    return f"{index:02d}-{cleaned}"[:80]
+
+
+def _write_combined(folder: Path, order: list[str], records: dict) -> Path:
+    parts = []
+    for nation in order:
+        record = records.get(nation) or {}
+        header = f"## {nation}"
+        if record.get("status") == "skipped":
+            parts.append(header + "\n" + str(record.get("message") or "") + "\n")
+            continue
+        text = ""
+        log = record.get("stdout_log")
+        if log and Path(log).is_file():
+            text = Path(log).read_text(encoding="utf-8")
+        parts.append(header + "\n" + text)
+        if text and not text.endswith("\n"):
+            parts.append("\n")
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / "combined.txt"
+    path.write_text("".join(parts), encoding="utf-8")
+    return path
+
+
+def _execute_foreach(stage: dict, state: dict, row: dict, root: Path, argv_template: list, dry_run: bool) -> None:
+    """Run argv once per name. Failures are collected. Resume repeats failed and unrun names."""
+    spec = stage["foreach"]
+    values = _values(state, "")
+    source = _seed_source_path(state, _render(spec["path"], values))
+    refuse_outside(source, root, "foreach path")
+    try:
+        names = _csv_column(source, spec["column"])
+    except ValueError as err:
+        row["status"] = "failed"
+        row["started"] = row["started"] or _now()
+        row["finished"] = _now()
+        row["message"] = str(err)
+        print(f"stage {stage['name']}: failed")
+        print(row["message"])
+        raise _Stop("failed") from err
+    excluded: set[str] = set()
+    for item in spec["exclude"]:
+        excluded |= _name_labels(item)
+    required = []
+    for item in spec["require_in"]:
+        path = _seed_source_path(state, _render(item["path"], values))
+        refuse_outside(path, root, "foreach path")
+        try:
+            column = _csv_column(path, item["column"])
+        except ValueError as err:
+            row["status"] = "failed"
+            row["started"] = row["started"] or _now()
+            row["finished"] = _now()
+            row["message"] = str(err)
+            print(f"stage {stage['name']}: failed")
+            print(row["message"])
+            raise _Stop("failed") from err
+        keys: set[str] = set()
+        for cell in column:
+            keys |= _name_labels(cell)
+        required.append((path.name, keys))
+    records = row.get("names") if isinstance(row.get("names"), dict) else {}
+    folder = Path(state["run_dir"]) / "reports" / stage["name"]
+    folder.mkdir(parents=True, exist_ok=True)
+    cwd_text = stage["cwd"]
+    cwd = Path(_render(cwd_text, values)).expanduser() if cwd_text else Path(state["ledger"])
+    if not cwd.is_absolute():
+        cwd = Path(state["ledger"]) / cwd
+    cwd = cwd.resolve()
+    refuse_outside(cwd, root, "cwd")
+    if not dry_run and stage["writes"] and not row.get("snapshots"):
+        write_paths = [_resolve_write(item, values, cwd) for item in stage["writes"]]
+        for path in write_paths:
+            refuse_outside(path, root, "writes path")
+        _snapshot(row, write_paths, Path(state["run_dir"]))
+        row["fingerprints"] = _fingerprints([str(path) for path in write_paths])
+    if not cwd.is_dir():
+        row["status"] = "failed"
+        row["started"] = row["started"] or _now()
+        row["finished"] = _now()
+        row["message"] = f"cwd does not exist: {cwd}"
+        print(f"stage {stage['name']}: failed")
+        print(row["message"])
+        raise _Stop("failed")
+    row["started"] = row["started"] or _now()
+    failed: list[str] = []
+    considered: list[str] = []
+    for index, nation in enumerate(names):
+        if _name_labels(nation) & excluded:
+            continue
+        considered.append(nation)
+        missing = next((filename for filename, keys in required if not (_name_labels(nation) & keys)), None)
+        if missing:
+            message = f"skipped: no {missing} row"
+            records[nation] = {"exit_code": None, "message": message, "status": "skipped", "stderr_log": None, "stdout_log": None}
+            print(f"{stage['name']} {nation}: {message}")
+            continue
+        prior = records.get(nation) or {}
+        if prior.get("status") == "done":
+            print(f"{stage['name']} {nation}: skip (done)")
+            continue
+        nation_values = _values(state, "", nation)
+        argv = _prepare_argv(argv_template, nation_values)
+        slug = _nation_slug(nation, index)
+        stdout_path = Path(prior["stdout_log"]) if prior.get("stdout_log") else folder / f"{slug}.stdout"
+        stderr_path = Path(prior["stderr_log"]) if prior.get("stderr_log") else folder / f"{slug}.stderr"
+        stdout_path.parent.mkdir(parents=True, exist_ok=True)
+        code = _run_argv(argv, cwd, stdout_path, stderr_path)
+        output = stdout_path.read_text(encoding="utf-8") + "\n" + stderr_path.read_text(encoding="utf-8")
+        status, message = _classify(stage, code, output)
+        records[nation] = {
+            "exit_code": code,
+            "message": message,
+            "status": "done" if status == "done" else "failed",
+            "stderr_log": str(stderr_path),
+            "stdout_log": str(stdout_path),
+        }
+        if status == "skipped":
+            records[nation]["status"] = "skipped"
+            print(f"{stage['name']} {nation}: skipped")
+            if message:
+                print(message)
+            continue
+        if status != "done":
+            failed.append(nation)
+            print(f"{stage['name']} {nation}: failed" + (f" (exit {code})" if code is not None else ""))
+            if message:
+                print(message)
+            continue
+        print(f"{stage['name']} {nation}: done (exit {code})")
+        if stage["kind"] == "report":
+            report_text = stdout_path.read_text(encoding="utf-8").rstrip()
+            if report_text:
+                print(report_text)
+    row["names"] = records
+    combined = _write_combined(folder, considered, records)
+    row["stdout_log"] = str(combined)
+    row["finished"] = _now()
+    if failed:
+        detail = []
+        for nation in failed:
+            item = records[nation]
+            bit = f"{nation} (exit {item['exit_code']}"
+            if item.get("message"):
+                bit += f": {item['message']}"
+            detail.append(bit + ")")
+        row["status"] = "failed"
+        row["exit_code"] = records[failed[0]].get("exit_code")
+        row["message"] = "failed nations: " + ", ".join(detail)
+        print(f"stage {stage['name']}: failed")
+        print(row["message"])
+        raise _Stop("failed")
+    row["status"] = "done"
+    row["exit_code"] = 0
+    skipped = [nation for nation in considered if (records.get(nation) or {}).get("status") == "skipped"]
+    row["message"] = "" if not skipped else "skipped nations: " + ", ".join(skipped)
+    print(f"stage {stage['name']}: done")
+    if row["message"]:
+        print(row["message"])
+
+
 def _execute_stage(stage: dict, state: dict, ledger: Path, root: Path, confirm: str | None) -> None:
     row = _stage_row(state, stage["name"])
     if row["status"] in DONE_STATUSES:
         if row["status"] == "done" and not _fingerprints_match(row):
             print(f"WARNING stage {stage['name']} writes changed since it was marked done. Re-running it.")
             row["status"] = "pending"
+            if stage.get("foreach"):
+                row["names"] = {}
         else:
             print(f"stage {stage['name']}: skip ({row['status']}, fingerprints match)" if row["status"] == "done" else f"stage {stage['name']}: skip ({row['status']})")
             return
@@ -898,6 +1182,10 @@ def _execute_stage(stage: dict, state: dict, ledger: Path, root: Path, confirm: 
             return
     else:
         argv_template = stage["argv"]
+
+    if stage.get("foreach"):
+        _execute_foreach(stage, state, row, root, argv_template, dry_run)
+        return
 
     try:
         seed_base, expected, before = _prepare_seed(stage, state, ledger, dry_run)
@@ -1267,6 +1555,11 @@ def _check_definitions(state: dict, root: Path) -> None:
             if not seed_path.is_absolute():
                 seed_path = Path(state["ledger"]) / seed_path
             extras.append(seed_path)
+        foreach = stage.get("foreach")
+        if foreach:
+            extras.append(_seed_source_path(state, _render(foreach["path"], values)))
+            for item in foreach["require_in"]:
+                extras.append(_seed_source_path(state, _render(item["path"], values)))
         _check_paths(root, cwd, argv, writes, extras)
 
 
@@ -1455,24 +1748,73 @@ def run_from_args(args, root: Path, data_dir: Path) -> int:
     return start_run(ledger, root, data_dir, config_path, mode, int(cycle), season, dry_run)
 
 
-def resolve_rolls_path(explicit: str | None, ledger: Path, root: Path) -> Path:
-    path = Path(explicit) if explicit else ledger / ROLLS_NAME
-    return refuse_outside(path, root, "rolls path")
+def _config_rolls_template(ledger: Path) -> str | None:
+    path = ledger / CONFIG_NAME
+    if not path.is_file():
+        return None
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        raise ValueError(f"{CONFIG_NAME} is not JSON") from err
+    if not isinstance(data, dict):
+        raise ValueError(f"{CONFIG_NAME} must be an object")
+    raw = data.get("rolls_log")
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("rolls_log must be a path")
+    return raw.strip()
+
+
+def resolve_rolls_path(explicit: str | None, ledger: Path, root: Path, *, init: bool = False) -> Path:
+    """Resolve the log: --rolls, then NB_ROLLS_LOG, then config rolls_log, then the ledger default.
+
+    A missing file is an error. ``--init`` creates an empty log and does not truncate one that exists.
+    """
+    env = os.environ.get(ROLLS_ENV, "").strip()
+    if explicit:
+        raw, source = explicit, "--rolls"
+    elif env:
+        raw, source = env, ROLLS_ENV
+    else:
+        template = _config_rolls_template(ledger)
+        if template:
+            raw = _render(
+                template,
+                {"cycle": "", "season": "", "seed_base": "", "ledger": str(ledger), "run_dir": "", "nation": ""},
+            )
+            source = f"{CONFIG_NAME} rolls_log"
+        else:
+            raw, source = str(ledger / ROLLS_NAME), "ledger default"
+    path = Path(raw).expanduser()
+    if not path.is_absolute():
+        path = ledger / path
+    path = refuse_outside(path, root, "rolls path")
+    if path.is_file():
+        return path
+    if not init:
+        raise ValueError(
+            f"rolls log not found: {path} (from {source}). "
+            "Pass --init to create an empty log. An empty stand-in is not used as the seed source."
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch()
+    return path
 
 
 def rolls_from_args(args, root: Path) -> None:
     ledger = private_ledger.resolve_ledger_dir(getattr(args, "ledger", None), root)
     command = getattr(args, "rolls_cmd", None)
-    rolls = resolve_rolls_path(getattr(args, "rolls", None), ledger, root)
+    rolls = resolve_rolls_path(getattr(args, "rolls", None), ledger, root, init=bool(getattr(args, "init_log", False)))
     if command == "next":
         count = getattr(args, "n", 1)
-        print(format_seeds(peek_seeds(rolls, ledger, count)))
+        print(format_seeds(peek_seeds(rolls, count)))
         return
     if command == "floor":
         if getattr(args, "set_floor", None) is None:
-            print(show_floor(ledger))
+            print(show_floor(rolls))
         else:
-            print(set_floor(ledger, args.set_floor))
+            print(set_floor(rolls, args.set_floor))
         return
     if command == "append":
         raw = getattr(args, "from_json", None)
@@ -1499,7 +1841,7 @@ def rolls_from_args(args, root: Path) -> None:
                 outcome=args.outcome,
                 target=args.target,
             )
-        written = append_record(rolls, ledger, record)
+        written = append_record(rolls, record)
         print(f"appended {written['type']} seed {written['seed']}")
         return
     if command == "roll":
@@ -1507,7 +1849,6 @@ def rolls_from_args(args, root: Path) -> None:
             raise ValueError("rolls roll needs --type, --cycle, --nation, and --basis")
         written = roll_and_append(
             rolls,
-            ledger,
             kind=args.kind,
             cycle=args.cycle,
             nation=args.nation,
