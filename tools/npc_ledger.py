@@ -1038,8 +1038,8 @@ PLAYER_TIERS = {"minor", "regional", "major"}
 def nation_class(tier: str) -> str:
     """NPC, player, or unclassified.
 
-    A player tier is minor, regional, or major, the same tiers ``npc reconcile``
-    treats as players. A blank or any other tier is unclassified.
+    A player tier is minor, regional, or major. A blank or any other tier is
+    unclassified. ``control`` and ``player_nations`` are applied before this.
     """
     key = str(tier or "").strip().casefold()
     if key == "npc":
@@ -1049,35 +1049,97 @@ def nation_class(tier: str) -> str:
     return "unclassified"
 
 
-def _classify_nations(resolver: name_key.NameResolver, economy_rows: list[dict]) -> dict[str, list[str]]:
+def classify_parts(ident: str, tier: str, control: str, player_keys: set[str]) -> tuple[str, str]:
+    """Governance class and why.
+
+    ``player_nations`` wins, then a non-blank control, then the tier rule.
+    The basis is ``player_nations``, ``control``, or ``tier``.
+    """
+    if ident and ident in player_keys:
+        return "player", "player_nations"
+    folded = str(control or "").strip().casefold()
+    if folded in {"player", "npc"}:
+        return folded, "control"
+    return nation_class(tier), "tier"
+
+
+def resolve_player_nations(resolver: name_key.NameResolver, names: list[str]) -> tuple[set[str], list[str]]:
+    """Exact keys after alias resolution. A near spelling matches nothing."""
+    keys: set[str] = set()
+    missed: list[str] = []
+    for raw in names:
+        text = str(raw).strip()
+        if not text:
+            continue
+        hit = resolver.resolve(text)
+        if hit.resolved and hit.key and hit.via != "ambiguous":
+            keys.add(hit.key)
+            continue
+        missed.append(text)
+    return keys, missed
+
+
+def _classify_nations(
+    resolver: name_key.NameResolver,
+    economy_rows: list[dict],
+    player_keys: set[str],
+) -> dict:
     """Every nation_id_map row, plus economy rows that are not already in that map."""
     classes: dict[str, list[str]] = {"npc": [], "player": [], "unclassified": []}
     seen: set[str] = set()
+    basis = {"control_npc": 0, "control_player": 0, "tier_fallback": 0, "player_nations_named": 0}
 
-    def add(name: str, tier: str, ident: str) -> None:
+    def add(name: str, ident: str, tier: str, control: str) -> None:
         marker = ident or name_key.normalize_name(name)
         if not marker or marker in seen:
             return
         seen.add(marker)
         label = str(name).strip() or marker
-        classes[nation_class(tier)].append(label)
+        klass, why = classify_parts(marker, tier, control, player_keys)
+        classes[klass].append(label)
+        if why == "player_nations":
+            basis["player_nations_named"] += 1
+        elif why == "control" and klass == "npc":
+            basis["control_npc"] += 1
+        elif why == "control" and klass == "player":
+            basis["control_player"] += 1
+        elif why == "tier":
+            basis["tier_fallback"] += 1
 
     for record in resolver.by_id.values():
         if record.get("source") != "nation_id_map":
             continue
-        add(str(record.get("display") or record["id"]), str(record.get("tier") or ""), str(record["id"]))
+        add(
+            str(record.get("display") or record["id"]),
+            str(record["id"]),
+            str(record.get("tier") or ""),
+            str(record.get("control") or ""),
+        )
     for row in economy_rows:
         hit = resolver.resolve(row["nation"])
         if hit.via == "ambiguous":
-            add(row["nation"], row.get("tier") or "", "ambiguous:" + name_key.normalize_name(row["nation"]))
+            add(row["nation"], "ambiguous:" + name_key.normalize_name(row["nation"]), row.get("tier") or "", "")
             continue
         ident = hit.key or name_key.normalize_name(row["nation"])
         if (hit.nation_id and hit.nation_id in seen) or ident in seen:
             continue
-        add(hit.display or row["nation"], hit.tier or row.get("tier") or "", ident)
+        record = resolver.by_id.get(hit.key) if hit.key else None
+        control = "" if record is None else str(record.get("control") or "")
+        tier = ""
+        if record is not None and record.get("tier"):
+            tier = str(record.get("tier") or "")
+        else:
+            tier = str(hit.tier or row.get("tier") or "")
+        add(hit.display or row["nation"], ident, tier, control)
     for names in classes.values():
         names.sort(key=str.casefold)
-    return classes
+    return {
+        "lists": classes,
+        "control_npc": basis["control_npc"],
+        "control_player": basis["control_player"],
+        "tier_fallback": basis["tier_fallback"],
+        "player_nations_named": basis["player_nations_named"],
+    }
 
 
 def build_npc_report(
@@ -1095,6 +1157,9 @@ def build_npc_report(
     all_nations: bool = False,
     generated_at: datetime | None = None,
     world: dict | None = None,
+    root: Path | None = None,
+    specials: Path | None = None,
+    config: Path | None = None,
 ) -> dict:
     clock = season_clock.load_clock(data_dir / "season_clock.json")
     season_name = season_clock.canonical_season(clock, season)
@@ -1104,6 +1169,8 @@ def build_npc_report(
     if world is None:
         world = private_ledger.load_world(data_dir)
     resolver = name_key.load_resolver(ledger, data_dir, world=world, economy=economy)
+    _attach_name_aliases(resolver, ledger, root, specials, config)
+    player_keys, player_missed = player_exclusion(resolver, ledger, config)
     import npc_relations
 
     subject_keys = npc_relations.subject_nation_keys(ledger, resolver)
@@ -1315,9 +1382,21 @@ def build_npc_report(
             continue
         seen_keys.add(marker)
         seen_unresolved.append(row)
-    income_only = [row["name"] for row in nations if row["tier"].casefold() == "npc" and row["income_positive"] and row["empty"]]
-    with_activity = sum(1 for row in nations if row["tier"].casefold() == "npc" and not row["empty"])
-    classes = _classify_nations(resolver, economy_rows)
+    income_only = []
+    with_activity = 0
+    for bundle in bundles.values():
+        if _bundle_class(resolver, bundle, player_keys) != "npc":
+            continue
+        income = _income_map(bundle["economy"], "inc")
+        income_positive = bool(income and sum(income.values()) > 0)
+        empty = not (bundle["spend"] or bundle["research"] or bundle["builds"])
+        if not empty:
+            with_activity += 1
+        if income_positive and empty:
+            income_only.append(bundle["name"])
+    income_only.sort(key=str.casefold)
+    classes = _classify_nations(resolver, economy_rows, player_keys)
+    lists = classes["lists"]
     return {
         "command": "npc state",
         "cycle": cycle_n,
@@ -1330,17 +1409,60 @@ def build_npc_report(
         "unresolved": seen_unresolved,
         "nations": nations,
         "summary": {
-            "npc_nations": len(classes["npc"]),
-            "player_nations": len(classes["player"]),
-            "unclassified": len(classes["unclassified"]),
-            "unclassified_nations": list(classes["unclassified"]),
-            "by_class": {name: list(labels) for name, labels in classes.items()},
-            "classes": {name: len(labels) for name, labels in classes.items()},
+            "npc_nations": len(lists["npc"]),
+            "player_nations": len(lists["player"]),
+            "unclassified": len(lists["unclassified"]),
+            "unclassified_nations": list(lists["unclassified"]),
+            "by_class": {name: list(labels) for name, labels in lists.items()},
+            "classes": {name: len(labels) for name, labels in lists.items()},
+            "control_npc": classes["control_npc"],
+            "control_player": classes["control_player"],
+            "tier_fallback": classes["tier_fallback"],
+            "player_nations_named": classes["player_nations_named"],
+            "player_nations_unresolved": list(player_missed),
             "with_activity": with_activity,
             "income_only_count": len(income_only),
             "income_only": income_only,
         },
     }
+
+
+def _bundle_class(resolver: name_key.NameResolver, bundle: dict, player_keys: set[str]) -> str:
+    record = resolver.by_id.get(bundle["key"])
+    tier = str(bundle.get("tier") or "")
+    control = ""
+    if record is not None:
+        if record.get("tier"):
+            tier = str(record.get("tier") or "")
+        control = str(record.get("control") or "")
+    klass, _why = classify_parts(str(bundle["key"]), tier, control, player_keys)
+    return klass
+
+
+def player_exclusion(
+    resolver: name_key.NameResolver,
+    ledger: Path,
+    config: Path | None = None,
+) -> tuple[set[str], list[str]]:
+    import npc_runner
+
+    return resolve_player_nations(resolver, npc_runner.read_player_nations(ledger, config))
+
+
+def _attach_name_aliases(
+    resolver: name_key.NameResolver,
+    ledger: Path,
+    root: Path | None,
+    specials: Path | None,
+    config: Path | None = None,
+) -> list[Path]:
+    import npc_runner
+
+    paths = npc_runner.name_alias_paths(ledger, specials, root, config)
+    taken: set[str] = set()
+    for path in paths:
+        taken = name_key.load_name_aliases(resolver, path, taken)
+    return paths
 
 
 def _slim_order(order: dict) -> dict:
@@ -1449,6 +1571,10 @@ def format_npc_summary(report: dict, *, include_unresolved: bool = True) -> str:
         f"NPC nations: {summary['npc_nations']}",
         f"Player nations: {summary.get('player_nations', 0)}",
         f"Unclassified: {summary.get('unclassified', 0)}",
+        f"Control npc: {summary.get('control_npc', 0)}",
+        f"Control player: {summary.get('control_player', 0)}",
+        f"Fell back to tier: {summary.get('tier_fallback', 0)}",
+        f"Named in player_nations: {summary.get('player_nations_named', 0)}",
         f"With activity this cycle: {summary['with_activity']}",
         f"Income only, no spend / no research / no builds this cycle: {summary['income_only_count']}",
     ]
@@ -1460,6 +1586,10 @@ def format_npc_summary(report: dict, *, include_unresolved: bool = True) -> str:
     if unclassified:
         lines.append("Unclassified:")
         lines.extend(unclassified)
+    missed = summary.get("player_nations_unresolved") or []
+    if missed:
+        lines.append("player_nations not resolved:")
+        lines.extend(missed)
     if include_unresolved and report["unresolved"]:
         lines.append("Unresolved names:")
         for row in report["unresolved"]:

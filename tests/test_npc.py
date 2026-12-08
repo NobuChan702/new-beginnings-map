@@ -493,6 +493,114 @@ class StateTests(unittest.TestCase):
         self.assertIn("Unclassified:\nDunmere\nOddling", text)
         self.assertNotIn("\nVesper Hold\n", text)
         self.assertNotIn("\nBrannoc\n", "\n" + text)
+        self.assertIn("Control npc: 0", text)
+        self.assertIn("Fell back to tier: 6", text)
+        self.assertIn("Named in player_nations: 0", text)
+
+
+class GovernanceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        seed_names(self.tmp, with_events=True)
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp)
+
+    def _write_control(self, controls: dict[str, str]) -> None:
+        lines = (FIXTURES / "nation_id_map.csv").read_text(encoding="utf-8").splitlines()
+        body = [lines[0] + ",control"]
+        for line in lines[1:]:
+            if not line.strip():
+                continue
+            name = line.split(",")[0]
+            body.append(line + "," + controls.get(name, ""))
+        (self.tmp / "nation_id_map.csv").write_text("\n".join(body) + "\n", encoding="utf-8")
+
+    def report(self, **kwargs):
+        params = {
+            "resources": FIXTURES / "resources.csv",
+            "tech": FIXTURES / "npc_tech.csv",
+            "economy": FIXTURES / "economy_state.csv",
+            "buildings": FIXTURES / "buildings.csv",
+            "wars": FIXTURES / "wars.csv",
+            "world": EMPTY_WORLD,
+        }
+        params.update(kwargs)
+        return npc_ledger.build_npc_report(self.tmp, ROOT / "data", 5, "Autumn", **params)
+
+    def test_control_overrides_tier_for_the_summary_and_the_idle_list(self) -> None:
+        self._write_control({"Yarveth": "player", "Vesper Hold": "NPC"})
+        report = self.report()
+        classes = report["summary"]["by_class"]
+        self.assertIn("Yarveth", classes["player"])
+        self.assertNotIn("Yarveth", classes["npc"])
+        self.assertIn("Vesper Hold", classes["npc"])
+        self.assertNotIn("Vesper Hold", classes["player"])
+        self.assertNotIn("Yarveth", report["summary"]["income_only"])
+        self.assertIn("Vesper Hold", report["summary"]["income_only"])
+        self.assertIn("Tarmeld", report["summary"]["income_only"])
+        self.assertEqual(report["summary"]["control_player"], 1)
+        self.assertEqual(report["summary"]["control_npc"], 1)
+        self.assertEqual(report["summary"]["tier_fallback"], 4)
+        text = npc_ledger.format_npc_summary(report)
+        self.assertIn("Control npc: 1", text)
+        self.assertIn("Control player: 1", text)
+        self.assertIn("Fell back to tier: 4", text)
+
+    def test_player_nations_is_exact_after_alias_resolution_and_wins(self) -> None:
+        self._write_control({"Yarveth": "npc"})
+        (self.tmp / "npc_runner.json").write_text(json.dumps({"player_nations": ["Yarv"]}), encoding="utf-8")
+        near = self.report()
+        self.assertIn("Yarveth", near["summary"]["by_class"]["npc"])
+        self.assertEqual(near["summary"]["player_nations_named"], 0)
+        self.assertIn("Yarveth", near["summary"]["income_only"])
+        (self.tmp / "npc_runner.json").write_text(json.dumps({"player_nations": ["Yarveth"]}), encoding="utf-8")
+        exact = self.report()
+        self.assertIn("Yarveth", exact["summary"]["by_class"]["player"])
+        self.assertNotIn("Yarveth", exact["summary"]["income_only"])
+        self.assertEqual(exact["summary"]["player_nations_named"], 1)
+        (self.tmp / "name_aliases.csv").write_text(
+            "alias,nation_name\nReed of Yarveth,Yarveth\n",
+            encoding="utf-8",
+        )
+        (self.tmp / "npc_runner.json").write_text(
+            json.dumps({"player_nations": ["The Reed of Yarveth (Ada)"]}),
+            encoding="utf-8",
+        )
+        aliased = self.report()
+        self.assertIn("Yarveth", aliased["summary"]["by_class"]["player"])
+        self.assertEqual(aliased["summary"]["player_nations_unresolved"], [])
+        (self.tmp / "npc_runner.json").write_text(
+            json.dumps({"player_nations": ["Not A Nation"]}),
+            encoding="utf-8",
+        )
+        missed = self.report()
+        self.assertEqual(missed["summary"]["player_nations_unresolved"], ["Not A Nation"])
+        self.assertIn("Yarveth", missed["summary"]["by_class"]["npc"])
+        self.assertIn("player_nations not resolved:\nNot A Nation", npc_ledger.format_npc_summary(missed))
+
+    def test_a_name_alias_is_the_same_nation_in_npc_state(self) -> None:
+        (self.tmp / "name_aliases.csv").write_text("alias,nation_name\nReed Crown,Pelmora\n", encoding="utf-8")
+        fields = list(npc_ledger.ECONOMY_FIELDS)
+        row = ["Reed Crown", "NPC"] + ["1"] * (len(fields) - 2)
+        economy = self.tmp / "economy.csv"
+        economy.write_text(",".join(fields) + "\n" + ",".join(row) + "\n", encoding="utf-8")
+        report = self.report(economy=economy, resources=None, tech=None, buildings=None, wars=None)
+        self.assertNotIn("Reed Crown", {item["name"] for item in report["unresolved"]})
+        names = {item["name"] for item in report["nations"]}
+        self.assertIn("Pelmora", names)
+        self.assertNotIn("Reed Crown", names)
+
+    def test_a_bad_control_value_names_the_line(self) -> None:
+        (self.tmp / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces,control\n"
+            "Pelmora,701,S701,1,NPC,1,mayor\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError) as ctx:
+            name_key.load_resolver(self.tmp, ROOT / "data", world=EMPTY_WORLD)
+        self.assertIn("nation_id_map.csv:2", str(ctx.exception))
+        self.assertIn("control", str(ctx.exception))
 
 
 class ExperienceTests(unittest.TestCase):

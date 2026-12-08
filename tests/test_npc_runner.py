@@ -199,6 +199,8 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(income["foreach"]["key"], "sheet_id")
         self.assertEqual(income["foreach"]["filter"], "starting_armies")
         self.assertEqual(loaded["specials_ledger_dir"], "/PLACEHOLDER/specials-ledger")
+        self.assertIsNone(loaded["name_aliases_csv"])
+        self.assertEqual(loaded["player_nations"], [])
         self.assertIn("{nation}", by_name["income"]["argv"])
         self.assertIsNone(by_name["trade_income"].get("foreach"))
         self.assertIsNone(by_name["audit_check"]["argv"][-1])
@@ -1047,6 +1049,98 @@ class RunTests(RunnerCase):
         self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
         self.assertEqual(self.code, 2)
         self.assertIn("sheet_id or nation_name", self.err)
+
+    def test_foreach_counts_an_alias_and_passes_the_canonical_nation_name(self) -> None:
+        calls = self.tmp / "calls.txt"
+        script = self.script(
+            "income.py",
+            "import pathlib, sys\n"
+            f"path = pathlib.Path({str(calls)!r})\n"
+            "with path.open('a', encoding='utf-8') as handle:\n"
+            "    handle.write(sys.argv[1] + '\\n')\n",
+        )
+        self.quiet_gates()
+        (self.ledger / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Pelmora,701,S701,1,NPC,1\n"
+            "Tarmeld,702,S702,1,NPC,1\n"
+            "NoArmy,704,S704,1,NPC,1\n",
+            encoding="utf-8",
+        )
+        blank = [""] * (len(npc_relations.ARMY_COLUMNS) - 2)
+
+        def army_row(name: str) -> str:
+            return ",".join([name, "NPC", *blank])
+
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        for name in ("specials_growth.csv", "npc_tech.csv", "special-npc-traits-GM-ONLY.md"):
+            (self.ledger / name).rename(specials / name)
+        (specials / "starting_armies.csv").write_text(
+            ",".join(npc_relations.ARMY_COLUMNS)
+            + "\n"
+            + "\n".join(army_row(name) for name in ("The Host of Pelmora (Ada)", "S702"))
+            + "\n",
+            encoding="utf-8",
+        )
+        (specials / "name_aliases.csv").write_text(
+            "alias,nation_name\nHost of Pelmora,Pelmora\n",
+            encoding="utf-8",
+        )
+        (self.ledger / "aliases.csv").write_text("alias,canonical\ns702,Tarmeld\n", encoding="utf-8")
+        self.write_config(
+            [
+                stage(
+                    "income",
+                    kind="report",
+                    argv=[PY, str(script), "{nation}"],
+                    cwd=str(self.scripts),
+                    dry_argv=[PY, str(script), "{nation}"],
+                    foreach={
+                        "source": "nation_id_map",
+                        "key": "nation_name",
+                        "filter": "starting_armies",
+                    },
+                )
+            ],
+            specials_ledger_dir=str(specials),
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["Pelmora", "Tarmeld"])
+        self.assertIn("income NoArmy: skipped: no starting_armies.csv row", text)
+        calls.write_text("", encoding="utf-8")
+        override = self.tmp / "only.csv"
+        override.write_text("alias,nation_name\n", encoding="utf-8")
+        body = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        body["name_aliases_csv"] = str(override)
+        body["stages"][0]["foreach"]["key"] = "sheet_id"
+        (self.ledger / "npc_runner.json").write_text(json.dumps(body), encoding="utf-8")
+        overridden = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["S702"])
+        self.assertIn("income S701: skipped: no starting_armies.csv row", overridden)
+        self.assertEqual(self.code, 1)
+        self.assertIn("unresolved name: The Host of Pelmora (Ada)", overridden)
+
+    def test_nation_name_key_passes_the_alias_target_not_the_alias(self) -> None:
+        aliases = {"host of pelmora": "Pelmora"}
+        planned = npc_runner._plan_map_nations(
+            [{"nation_name": "Host of Pelmora", "sheet_id": "S701"}],
+            "nation_name",
+            [("starting_armies.csv", {"host of pelmora"})],
+            set(),
+            aliases,
+        )
+        self.assertEqual(planned, [{"name": "Pelmora", "skip": None}])
+        sheet = npc_runner._plan_map_nations(
+            [{"nation_name": "Host of Pelmora", "sheet_id": "S701"}],
+            "sheet_id",
+            [("starting_armies.csv", {"host of pelmora", "pelmora"})],
+            set(),
+            aliases,
+        )
+        self.assertEqual(sheet[0]["name"], "S701")
+        self.assertIsNone(sheet[0]["skip"])
 
     def test_specials_ledger_order_and_gate_names_the_directory(self) -> None:
         self.quiet_gates()

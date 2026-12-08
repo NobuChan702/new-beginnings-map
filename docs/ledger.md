@@ -165,7 +165,7 @@ python3 tools/nb.py settle-check --sheet export.csv --cycle 6
 
 NPC stocks, tech, buildings, wars, experience checks, subject views, and the special-NPC checklist use the same private directory. The repository stays public. Put the exports in `NB_LEDGER_DIR` (or pass a path outside the clone). A path inside the working tree, including a symlink that lands there, is refused. `tests/fixtures/npc/` is a fake campaign (Pelmora, Tarmeld, Quelmor, and the rest). It is not game data.
 
-Names are resolved in one place. The normaliser strips a trailing ` (Player)` or ` (Name)`, a leading `The `, and a trailing ` — ANNEXED`, then casefolds. `nation_id_map.csv` (`nation_name,nation_id,sheet_id,capital_province,tier,provinces`) and `claims.csv` (`map_name,nation_id,ledger_name,player,...`) live in the ledger directory. An optional `aliases.csv` there is `alias,canonical`. A name that matches two ids, or none, is reported. It is not guessed.
+Names are resolved in one place. The normaliser strips a trailing ` (Player)` or ` (Name)`, a leading `The `, and a trailing ` — ANNEXED`, then casefolds. `nation_id_map.csv` (`nation_name,nation_id,sheet_id,capital_province,tier,provinces`, and an optional `control`) and `claims.csv` (`map_name,nation_id,ledger_name,player,...`) live in the ledger directory. An optional `aliases.csv` there is `alias,canonical`. An optional `name_aliases.csv` is `alias,nation_name`. The same normaliser is applied to those aliases. A name that matches two ids, or none, is reported. It is not guessed.
 
 | Put this file in the ledger directory | Export |
 | --- | --- |
@@ -175,13 +175,14 @@ Names are resolved in one place. The normaliser strips a trailing ` (Player)` or
 | `buildings-current.csv` | Buildings export. Header `nation,province,sector_id,building,cycle_built,status`. |
 | `wars.csv` | Game Sheet, Wars tab. Row 1 is a note. Row 2 is `War Name,Attackers (incl. allies),Defenders (incl. allies),Started (Cycle),War Score (0–100%, attacker's view),Score Bar,Status,Peace Terms,Casualties`. |
 | `experience.csv` | Experience Ledger sheet. Passed to `xp check`. Row 1 is the header. Row 2 is a rules banner with only column A filled, and it is skipped. |
-| `nation_id_map.csv`, `claims.csv`, `aliases.csv` | Name key. Aliases are optional. |
+| `nation_id_map.csv`, `claims.csv`, `aliases.csv` | Name key. Aliases are optional. `nation_id_map.csv` may add `control` (`player` or `npc`). Blank control keeps the tier rule. `tier` stays the size. |
 | `vassal_loyalty.csv` | One subject row. Header `subject,overlord,tier,origin_class,since_cycle,cycles_served,support_pts,leniency_pts,overlord_threat,discontent,basis,last_roll,last_outcome,last_cycle_rolled,notes`. |
 | `unions.csv` | One integration. Header `senior,junior,type,cycle_formed,cycles_left,status`. `type` is the kind of union, such as `annex`. `status` is `integrating` while it runs and `complete` when it is finished. |
 | `coalitions.csv` | One candidate or row aimed at a target. Header `row_type,target,target_threat,candidate,ring,links,candidate_provinces,target_provinces,grievance_pts,relations_pts,war_pts,basis,last_roll,last_outcome,last_cycle_rolled,status,members,feasibility,notes,lockout_until_cycle,diplomacy_penalty`. |
-| `npc_personality.csv` | Header `nation,personality,cycle_rolled,seed`. A special class is `expansionist`, `colonizer`, or `underdog`. |
+| `name_aliases.csv` | Optional. Header `alias,nation_name`. Looked up in the main ledger, then the specials ledger. `name_aliases_csv` in `npc_runner.json` replaces that search with one path. A starting-armies row under an alias counts as that nation. |
 | `starting_armies.csv` | Opening army baseline. Header `nation,tier,provinces,coastal,levy,infantry,cavalry,siege,warship,transport,land_units,army_size,fleet_size,location,upkeep_gold,upkeep_food`. |
-| `specials_growth.csv` | A log of growth passes. Header `nation,cycle,type,provinces,levels_before,levels_after,note`. `cycle` may be omitted when the note names the cycle (`C6` or `cycle 6`, not `C16`). A note such as `no backfill` is printed as written. |
+| `npc_personality.csv` | Header `nation,personality,cycle_rolled,seed`. A special class is `expansionist`, `colonizer`, or `underdog`. Keep this file in exactly one folder: the specials ledger, or the main ledger if it is not in the specials ledger. |
+| `specials_growth.csv` | A log of growth passes. Header `nation,cycle,type,provinces,levels_before,levels_after,note`. `levels_before` and `levels_after` (and any other column whose name contains `level`) are one integer or a `/`-separated list of integers, such as `4/4/4/4/4`. The report prints that text. A comparison walks each track when both sides have the same count, and uses the greater track otherwise. `cycle` may be omitted when the note names the cycle (`C6` or `cycle 6`, not `C16`). A note such as `no backfill` is printed as written. No migration of older integer cells. |
 | `special-npc-traits-GM-ONLY.md` | Private trait sheet. A preamble, then one heading per class (`Expansionists`, `Colonizers`, `Underdogs`). Under each class, one heading per nation. Bullets are `Trait name: description`, with the turn effect in that same line. The weakness bullet starts with `Weakness — `. Each nation has 7 trait bullets and 1 weakness. |
 
 CSV may be CRLF or LF, with or without a UTF-8 BOM.
@@ -199,7 +200,7 @@ With no `--resources`, `--tech`, `--economy`, `--buildings`, or `--wars`, the co
 
 The report uses the same header and the same due / pending / overdue block as `nb.py state`. It adds income, upkeep, net, tech, active buildings, in-progress buildings, and ongoing wars. Stocks prefer the Resources export. Stocks taken from `economy_state.csv` are marked `STALE source`. When both files have the nation and gold, food, timber, or iron disagree, the line is `DIVERGES from economy_state by gold +30, iron -5`. The number is the Resources export minus `economy_state.csv`. Manpower is not part of that note.
 
-Every NPC in the nation map or the economy export is listed. `npc state --summary` classifies every row of `nation_id_map.csv`, plus any economy row that is not already in that map. A nation is an NPC when its tier is NPC, a player when its tier is minor, regional, or major (the same tiers `npc reconcile` skips), and `unclassified` when the tier is missing or not one of those. The summary prints the total for each class. Unclassified names are listed. They are not dropped. A nation with no spend, no research, and no builds in that cycle prints:
+Every NPC in the nation map or the economy export is listed. `npc state --summary` classifies every row of `nation_id_map.csv`, plus any economy row that is not already in that map. `player_nations` in `npc_runner.json` is an exclusion set: after alias resolution, exact membership makes that nation a player, before `control` and before `tier`. A near spelling does not match. When `control` is `player` or `npc` it decides the class. A blank `control` uses the tier: NPC is an NPC, and minor, regional, or major is a player. Any other tier, or a blank tier, is `unclassified`. The summary prints the total for each class, the counts that came from `control`, how many rows fell back to the tier, and how many were named in `player_nations`. Unclassified names are listed. They are not dropped. The same class decides `npc reconcile` and the idle detector (income, and no spend, research, or builds). A nation with no spend, no research, and no builds in that cycle prints:
 
 ```text
 No spend / No research / No builds this cycle
@@ -290,7 +291,7 @@ python3 tools/nb.py npc specials-due --cycle 6 \
 
 This is a private GM checklist. The text report starts with `GM ONLY`. It goes to stdout. `--out` also writes that text, and a path inside the repo is refused. `--json` carries the same header field.
 
-`specials_growth.csv`, `special-npc-traits-GM-ONLY.md`, `starting_armies.csv`, and `npc_tech.csv` are read from the specials ledger. `npc_personality.csv` stays in the main ledger directory. The specials ledger is `--specials-ledger`, then `NB_SPECIALS_LEDGER_DIR`, then `specials_ledger_dir` in `<ledger>/npc_runner.json`, then the main ledger directory. The report names that directory on the line `Specials ledger:`. The closing gate of `npc run` uses the same order and names the same directory. `--specials-ledger` on `npc run` is the flag for that gate. A path inside this repo is refused. The example config sets `specials_ledger_dir` to `/PLACEHOLDER/specials-ledger`. Put the real directory in the ledger copy.
+`specials_growth.csv`, `special-npc-traits-GM-ONLY.md`, `starting_armies.csv`, and `npc_tech.csv` are read from the specials ledger. `npc_personality.csv` is read from the specials ledger first, then the main ledger. Keep that file in exactly one of those folders. When both have a copy, the specials ledger is used and the report says so. The report prints `Personality:` and the path that was read. The specials ledger is `--specials-ledger`, then `NB_SPECIALS_LEDGER_DIR`, then `specials_ledger_dir` in `<ledger>/npc_runner.json`, then the main ledger directory. The report names that directory on the line `Specials ledger:`. The closing gate of `npc run` uses the same order and names the same directory. `--specials-ledger` on `npc run` is the flag for that gate. A path inside this repo is refused. The example config sets `specials_ledger_dir` to `/PLACEHOLDER/specials-ledger`. Put the real directory in the ledger copy. A level cell may be one integer or `4/4/4/4/4`. The checklist prints the cell as written.
 
 The nations are the `expansionist`, `colonizer`, and `underdog` rows in `npc_personality.csv`. Any other personality is listed under `Other personalities` and is not checked. For each special nation the report says:
 
@@ -305,13 +306,33 @@ Muse's `specials_growth.py` is not in this repository. A copy that still points 
 
 `--json` on `npc state`, `npc subjects`, `npc specials-due`, and `xp check` prints the same facts as a JSON object.
 
+`npc state`, `npc subjects`, `npc specials-due`, and `npc reconcile` all read `name_aliases.csv`. A name in that file resolves to the `nation_name` it lists.
+
+### Name alias check
+
+```bash
+python3 tools/nb.py npc aliases --check
+```
+
+This only reports. It exits 0 even when the lists are not empty, and it writes nothing. It lists `nation_id_map.csv` nations that have no `starting_armies.csv` row under the nation name, the sheet id, or an alias, and it lists starting-armies names that resolve to no nation. Those two lists are what to type into `name_aliases.csv`. A bad alias file still exits 2 and names the line.
+
+### Private ledger steps
+
+Do this in the directory outside the clone. Do not commit the files.
+
+1. Leave `levels_before` and `levels_after` as they are. `4/4/4/4/4` is valid. Do not rewrite the growth log.
+2. Put `npc_personality.csv` in the specials ledger, or leave it in the main ledger, but not in both. `npc specials-due` prints `Personality:` and the path it read.
+3. Optional. Add a `control` column to `nation_id_map.csv`. Each cell is `player` or `npc`, or blank. Blank keeps today's tier rule. `tier` stays the size.
+4. Optional. In the ledger copy of `npc_runner.json`, set `player_nations` to a list of names. Each name is matched exactly after alias resolution. Those nations are players even when `control` or `tier` says NPC. A shortened name is not a match.
+5. Optional. Write `name_aliases.csv` with the header `alias,nation_name` in the main ledger, or in the specials ledger if the main ledger does not have it. If a copy is in both folders, a row in the main ledger wins and the specials file only adds aliases that are not already listed. Or set `name_aliases_csv` to one path, which replaces that search. Then run `python3 tools/nb.py npc aliases --check` and add a row for each gap you want joined. Income, `npc specials-due`, `npc subjects`, `npc state`, and `npc reconcile` use that file.
+
 ## Validation tools
 
 These commands only read. A path inside the working tree, including a symlink that lands there, is refused. `--csv` and `--out` must be outside the repo. The nations in the examples are the fake ones in `tests/fixtures/npc/`.
 
 ### Resource reconcile
 
-`economy_state.csv` is the governing stock record for NPCs. The Resources export is what the sheet shows. The delta is the export minus `economy_state`. Player nations are skipped. A nation is a player when its tier, from `nation_id_map.csv` or the economy file, is not NPC. Aliases and the same name normaliser as the other NPC commands still apply, so `The Tarmeld` and `Tarmeld` are one nation.
+`economy_state.csv` is the governing stock record for NPCs. The Resources export is what the sheet shows. The delta is the export minus `economy_state`. Player nations are skipped. The class is the same one `npc state --summary` uses: `player_nations`, then `control`, then the tier (minor, regional, or major). Aliases and the same name normaliser as the other NPC commands still apply, so `The Tarmeld` and `Tarmeld` are one nation. `name_aliases.csv` applies here too.
 
 ```bash
 python3 tools/nb.py npc reconcile
@@ -366,7 +387,7 @@ export NB_LEDGER_DIR=/path/outside/this/clone
 cp docs/npc_runner.example.json "$NB_LEDGER_DIR/npc_runner.json"
 ```
 
-`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, `{run_dir}`, and `{nation}`. A stage may set `foreach` to run `argv` once per name. `source` `csv` uses `path` and `column`, and `require_in` is a list of `{path, column}` the cell must also appear in. `source` `nation_id_map` reads `nation_id_map.csv` in the ledger directory. `key` is `sheet_id` (the default) or `nation_name`, and that cell is what `{nation}` passes to the script. `filter` `starting_armies` keeps a row when its `nation_name` or its `sheet_id` appears in `starting_armies.csv` column `nation`. Matching uses the same name normaliser as the other NPC commands: case, extra spaces, a leading `The`, a trailing `(Name)`, and `— ANNEXED` do not keep two spellings apart. That file is read from the specials ledger when one is set, otherwise from the ledger directory. `exclude` drops names without counting them as failures.
+`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, `{run_dir}`, and `{nation}`. A stage may set `foreach` to run `argv` once per name. `source` `csv` uses `path` and `column`, and `require_in` is a list of `{path, column}` the cell must also appear in. `source` `nation_id_map` reads `nation_id_map.csv` in the ledger directory. `key` is `sheet_id` (the default) or `nation_name`. `sheet_id` passes that cell. `nation_name` passes the canonical nation name: the map's `nation_name`, or the `nation_name` a `name_aliases.csv` row gives when the map cell is itself an alias. `filter` `starting_armies` keeps a row when its `nation_name`, its `sheet_id`, or an alias in `name_aliases.csv` appears in `starting_armies.csv` column `nation`. A starting-armies row under an alias counts as the nation. Matching uses the same name normaliser as the other NPC commands: case, extra spaces, a leading `The`, a trailing `(Name)`, and `— ANNEXED` do not keep two spellings apart. `name_aliases.csv` is the main ledger, then the specials ledger, unless `name_aliases_csv` names one file. The armies file is read from the specials ledger when one is set, otherwise from the ledger directory. `exclude` drops names without counting them as failures.
 
 `income.py` exit 2 is an unplaced-building error. The example gives that exit its own message. Exit 1 is a `KeyError`. `coalitions.py` exit 1 with `no candidates to roll` is an OK skip. `reconcile_npc_resources.py` is import-only and is not a stage. `battle/resolve.py` is a hand-built battle with an entropy seed. Add a stage for it in the ledger copy when a sitting has a battle.
 
@@ -403,7 +424,7 @@ Running season and settlement both applies growth twice. Run the mode for the si
 
 1. `audit_check.py`. Exit 1 when a check fails. The example runs the same command on a dry-run, because the check does not write. `--forms` is optional. A null value, or a value that still says `PLACEHOLDER`, is omitted instead of being passed as a path. Put a real forms file in the ledger copy when you have one.
 2. Manual. Book union rows and update `INTEGRATION_SHARES`.
-3. `income.py` once per nation, then `trade_income.py` once. Income takes one sheet name. The example's `foreach` is `{"source": "nation_id_map", "key": "sheet_id", "filter": "starting_armies"}`. `key` defaults to `sheet_id`. Set it to `nation_name` when the script wants the nation name instead of the sheet id. A row is included when its `nation_name` or its `sheet_id` is in `starting_armies.csv`, so a sheet code still matches an armies file that uses the nation name. A name with no armies row is `skipped: no starting_armies.csv row` and is not a failure. `exclude` drops names on purpose. A dry-run prints how many nations matched. Exit 1 (`KeyError`, unknown sheet or no armies row that still got through) and exit 2 (unplaced building) are collected, the other nations still run, and the stage fails with those names listed. Resume repeats failed and not-yet-run names. Each nation's stdout is in the run directory, and one combined report is written beside them. `trade_income.py` stays a single run. Then a manual step applies those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example. An older `foreach` that still says `source` `csv`, `column` `sheet_id`, and `require_in` on `starting_armies.csv` uses the same join and still passes `sheet_id`.
+3. `income.py` once per nation, then `trade_income.py` once. Income takes one sheet name. The example's `foreach` is `{"source": "nation_id_map", "key": "sheet_id", "filter": "starting_armies"}`. `key` defaults to `sheet_id`. Set it to `nation_name` when the script wants the nation name instead of the sheet id. That still passes the canonical nation name, not the alias written in `starting_armies.csv`. A row is included when its `nation_name`, its `sheet_id`, or a `name_aliases.csv` alias is in `starting_armies.csv`, so a sheet code or an alias still matches. A name with no armies row is `skipped: no starting_armies.csv row` and is not a failure. `exclude` drops names on purpose. A dry-run prints how many nations matched. Exit 1 (`KeyError`, unknown sheet or no armies row that still got through) and exit 2 (unplaced building) are collected, the other nations still run, and the stage fails with those names listed. Resume repeats failed and not-yet-run names. Each nation's stdout is in the run directory, and one combined report is written beside them. `trade_income.py` stays a single run. Then a manual step applies those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example. An older `foreach` that still says `source` `csv`, `column` `sheet_id`, and `require_in` on `starting_armies.csv` uses the same join, including aliases, and still passes `sheet_id`.
 4. `diffusion.py`. No arguments. It rewrites `tech_diffusion.csv` and has no dry-run, so a dry-run skips it. It is before `npc_economy_step.py`.
 5. `apply_research.py --apply-pending`. No dry-run. The runner snapshots `writes` before it runs. Then a manual research-discount step.
 6. `npc_economy_step.py --apply` and `specials_growth.py --apply`. Dry-run uses the script default, which does not apply. `--out` in the example points at the run directory.
@@ -467,6 +488,8 @@ Both modes finish with the same gates, in-process: `npc state --summary` and `np
 ```json
 "reconcile": {"enabled": false, "threshold": 0, "resource": null}
 ```
+
+`player_nations` is optional and empty in the example. It is the exclusion set described under NPC state. `name_aliases_csv` is optional. `null` means look in the main ledger, then the specials ledger, for `name_aliases.csv`.
 
 Set `enabled` to true to diff `resources.csv` against `economy_state.csv` in the ledger directory. `threshold` is the same number as `npc reconcile --threshold`. `resource` is `gold`, `food`, `timber`, `iron`, or `null` for all four. A missing file fails the gate. `--resume RUN_ID --confirm gates` does not waive it. Fix the stocks, raise the threshold, or set `enabled` back to false and resume.
 

@@ -2,8 +2,9 @@
 
 Game exports stay outside the repository. Tests pass invented nations.
 economy_state.csv is the governing stock record for NPCs. The Resources
-export is what the sheet currently shows. A player nation (any tier other
-than NPC) is skipped. Names use the same resolver as the other NPC commands.
+export is what the sheet currently shows. A player nation is skipped.
+control or player_nations decides that, and a blank control uses the tier.
+Names use the same resolver as the other NPC commands.
 """
 
 from __future__ import annotations
@@ -55,12 +56,21 @@ def _signed(value: int) -> str:
     return f"+{value}" if value > 0 else str(value)
 
 
-def is_player(hit: name_key.NameHit) -> bool:
-    """A nation with a tier other than NPC is a player nation and is skipped."""
+def is_player(hit: name_key.NameHit, resolver: name_key.NameResolver, player_keys: set[str]) -> bool:
+    """Skipped when governance says player.
+
+    player_nations wins, then a non-blank control, then minor, regional, or major.
+    A blank tier with no control is not a player.
+    """
     if not hit.resolved:
         return False
-    tier = str(hit.tier or "").casefold()
-    return bool(tier) and tier != "npc"
+    record = resolver.by_id.get(hit.key) if hit.key else None
+    control = "" if record is None else str(record.get("control") or "")
+    tier = str(hit.tier or "")
+    if record is not None and record.get("tier"):
+        tier = str(record.get("tier") or "")
+    klass, _why = npc_ledger.classify_parts(str(hit.key or ""), tier, control, player_keys)
+    return klass == "player"
 
 
 def reconcile(
@@ -73,6 +83,9 @@ def reconcile(
     resource: str | None = None,
     threshold: int = 0,
     world: dict | None = None,
+    root: Path | None = None,
+    specials: Path | None = None,
+    config: Path | None = None,
 ) -> dict:
     """Diff the Resources export against economy_state for NPC nations."""
     if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 0:
@@ -83,6 +96,8 @@ def reconcile(
         if wanted not in COMPARE_RESOURCES:
             raise ValueError("resource must be gold, food, timber, or iron")
     resolver = name_key.load_resolver(ledger, data_dir, world=world, economy=economy)
+    npc_ledger._attach_name_aliases(resolver, ledger, root, specials, config)
+    player_keys, _missed = npc_ledger.player_exclusion(resolver, ledger, config)
     sheet_rows = npc_ledger.parse_resources(resources)
     economy_rows = npc_ledger.parse_economy(economy)
     want_key = None
@@ -102,7 +117,7 @@ def reconcile(
         if hit.via == "ambiguous":
             unresolved.append({"name": hit.display or raw, "via": "ambiguous", "matches": list(hit.ambiguous), "where": side})
             return
-        if is_player(hit):
+        if is_player(hit, resolver, player_keys):
             label = hit.display or raw
             if label not in skipped:
                 skipped.append(label)
@@ -183,7 +198,7 @@ def format_reconcile(report: dict) -> str:
     lines = [
         "Resource reconcile.",
         "economy_state.csv is the governing record. Delta is the Resources export minus economy_state.",
-        "Player nations are skipped. A nation is a player when its tier is not NPC.",
+        "Player nations are skipped. control or player_nations decides, and a blank control uses the tier (minor, regional, or major).",
         f"Threshold: {report['threshold']}.",
     ]
     if report["resource"]:
