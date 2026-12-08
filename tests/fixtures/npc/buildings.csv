@@ -1,0 +1,15 @@
+nation,province,sector_id,building,cycle_built,status
+
+The Pelmora,12,4101-A,Farm,6,building (ordered Autumn C6; completes end of Autumn 1105)
+Pelmora,13,,Mine,6,active
+Tarmeld,1675-1642,4102-B,Port,6,building (ordered Autumn C6; completes end of Winter 1105)
+Quelmor,,4103-A,University,5,building (C5 makeup step, 7 Dec 2026; completes end of Spring 1105)
+Quelmor,20,4103-B,Fort,6,building (ordered Autumn C6; completes end of Autumn 1105)
+Iskel,1,4105-A,Road,4,VOID — never raised
+Tarmeld,2,,Market,4,built
+Pelmora,3,4101-C,Lumber Camp,0,active
+Pelmora,4,4101-D,Guildhall,5,active (ordered C5 settlement)
+Pelmora,8,4101-F,Scriptorium,6,building (ordered Spring C6; completes end of Spring 1105)
+Pelmora,9,4101-E,Print Shop,6,building (ordered Autumn C6; completes end of Winter 1105)
+Iskel,2,,Road,3,VOID — cancelled, see note
+Quelmor,,,Farm,6,building (ordered Spring C6; completes end of Spring 1105)

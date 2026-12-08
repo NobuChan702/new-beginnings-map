@@ -145,6 +145,8 @@ python3 tools/nb.py state --nation 25 --out /path/outside/this/clone/state-of-pl
 
 The report is the season header, then one section per nation that appears in the ledger or the queue. Stocks are the ledger through that season. Due, pending, and overdue builds come from the queue. Province counts reuse the history count (`nb.py counts`): transfers and integrated colonies up through that cycle, otherwise the province's `nation_id` in `world.json`. A label that is not a published nation says so. The header is stamped with the time the command ran.
 
+An NPC with nothing in the ledger does not get `Stocks: None.` The line points at `npc state`, which reads the Resources export. A nation is an NPC when `nation_id_map.csv` in the ledger directory, or the economy export there, says its tier is NPC. A player nation with no ledger lines still shows `None.`
+
 ## Winter settlement
 
 `settle-check` compares the ledger through the end of that cycle's Winter with the sheet. It prints only rows that differ. The difference is ledger minus sheet. A resource the sheet does not have is not a mismatch. A nation the ledger does not have is compared as zero.
@@ -158,3 +160,89 @@ python3 tools/nb.py settle-check --sheet export.csv --cycle 6
 ## Examples
 
 `tests/fixtures/example_builds.jsonl`, `tests/fixtures/example_ledger.jsonl`, and `tests/fixtures/example_sheet.csv` are fake. The nations are Redexample and Blueexample. They show the file shape for tests and for this document. They are not a campaign.
+
+## NPC tools
+
+NPC stocks, tech, buildings, wars, and experience checks use the same private directory. The repository stays public. Put the exports in `NB_LEDGER_DIR` (or pass a path outside the clone). A path inside the working tree, including a symlink that lands there, is refused. `tests/fixtures/npc/` is a fake campaign (Pelmora, Tarmeld, Quelmor, and the rest). It is not game data.
+
+Names are resolved in one place. The normaliser strips a trailing ` (Player)` or ` (Name)`, a leading `The `, and a trailing ` — ANNEXED`, then casefolds. `nation_id_map.csv` (`nation_name,nation_id,sheet_id,capital_province,tier,provinces`) and `claims.csv` (`map_name,nation_id,ledger_name,player,...`) live in the ledger directory. An optional `aliases.csv` there is `alias,canonical`. A name that matches two ids, or none, is reported. It is not guessed.
+
+| Put this file in the ledger directory | Export |
+| --- | --- |
+| `resources.csv` | Game Sheet, Resources tab. A title row is skipped when the first cell is not `Nation`. Then `Nation,Gold,Food,Timber,Iron,Manpower`. |
+| `npc_tech.csv` | Muse `npc_tech.csv`, or the Game Sheet Tech tab. A title row is skipped the same way. The sheet header is `Nation,Arms,Sail,Crown,Craft,Lore,Focus Track (+25%)`. Focus is stored in lowercase. |
+| `economy_state.csv` | Muse economy snapshot. Header is `nation,tier,provinces,inc_gold,inc_food,inc_timber,inc_iron,inc_manpower,upk_gold,upk_food,starting_force_manpower,stock_gold,stock_food,stock_timber,stock_iron,stock_manpower,upk_timber,upk_iron,upk_manpower,net_gold,net_food,net_timber,net_iron,net_manpower,manpower_cap,prelaunch_gold,prelaunch_food,prelaunch_timber,prelaunch_iron,prelaunch_manpower`. There is no cycle. The file is often stale. |
+| `buildings-current.csv` | Buildings export. Header `nation,province,sector_id,building,cycle_built,status`. |
+| `wars.csv` | Game Sheet, Wars tab. Row 1 is a note. Row 2 is `War Name,Attackers (incl. allies),Defenders (incl. allies),Started (Cycle),War Score (0–100%, attacker's view),Score Bar,Status,Peace Terms,Casualties`. |
+| `experience.csv` | Experience Ledger sheet. Passed to `xp check`. Row 1 is the header. Row 2 is a rules banner with only column A filled, and it is skipped. |
+| `nation_id_map.csv`, `claims.csv`, `aliases.csv` | Name key. Aliases are optional. |
+
+CSV may be CRLF or LF, with or without a UTF-8 BOM.
+
+### NPC state
+
+```bash
+python3 tools/nb.py npc state --cycle 6 --season Autumn
+python3 tools/nb.py npc state --summary --cycle 5 --season Autumn
+python3 tools/nb.py npc state --nation 701 --cycle 6 --season Autumn --json
+python3 tools/nb.py npc state --all --cycle 6 --season Autumn --out /path/outside/this/clone/npc-state.md
+```
+
+With no `--resources`, `--tech`, `--economy`, `--buildings`, or `--wars`, the command reads the filenames in the table from the ledger directory. An explicit path overrides that file. `--cycle` and `--season` go together. Omitting both uses the current season.
+
+The report uses the same header and the same due / pending / overdue block as `nb.py state`. It adds income, upkeep, net, tech, active buildings, in-progress buildings, and ongoing wars. Stocks prefer the Resources export. Stocks taken from `economy_state.csv` are marked `STALE source`.
+
+Every NPC in the nation map or the economy export is listed. A nation with no spend, no research, and no builds in that cycle prints:
+
+```text
+No spend / No research / No builds this cycle
+```
+
+It is not dropped. Spend and research come from `ledger.jsonl` lines in that cycle (a spend line, or any non-opening research line). Builds come from queue orders placed in that cycle and from buildings rows whose parsed order is that cycle. `npc state --summary` counts the NPC nations that have income and none of those three. That count is the cycle failure detector: income was recorded, and nothing was spent, researched, or built.
+
+`--all` also lists nations whose tier is not NPC. The failure count stays the NPC nations. `--nation` prints one nation of any tier.
+
+### Building import
+
+```bash
+python3 tools/nb.py builds import-buildings /path/outside/buildings-current.csv --dry-run
+python3 tools/nb.py builds import-buildings /path/outside/buildings-current.csv --only-status building --nation Pelmora
+python3 tools/nb.py builds import-buildings /path/outside/buildings-current.csv --supersede-lump npc-lump
+```
+
+Each row is appended to `builds.jsonl`. The source is `buildings:` plus a hash of the row, so a second import skips rows already present. Old lines are not rewritten. Blank lines are skipped. A status with an unquoted comma is joined back into one field. `The Pelmora` and `Pelmora` are the same nation.
+
+Timing is read only from `status`, and the year is turned into a cycle with `data/season_clock.json` (year 1100 is cycle 1):
+
+- `completes end of <Season> <YYYY>` is the sheet's stated completion.
+- A date such as `7 Dec 2026` is the order moment. A bare date is local midnight, the same rule as `nb.py season`.
+- `ordered Autumn C6` is that cycle and season.
+- `ordered C5 settlement` is Winter of that cycle.
+- `C5 makeup step` does not set the order cycle. The date does. A makeup step with no date is not imported.
+
+The class table in `data/build_classes.json` still computes the finish. Standard work (Mine, Market, Lumber Camp, Farm, Road, Print Shop, Scriptorium, and the rest of the non-heavy list) finishes at the end of the order season. Heavy work (Port, Fort, Guildhall, University) finishes at the end of the next season. A row is flagged, and left as written, when the stated completion is earlier than the order or when it disagrees with that rule. The note on the new queue line keeps the sheet text. Nothing is silently corrected.
+
+`7 Dec 2026` is Autumn of cycle 6, year 1105. A row that says `C5 makeup step, 7 Dec 2026; completes end of Spring 1105` was ordered in that Autumn. End of Spring 1105 is earlier than the order, so the row is flagged.
+
+`active` and `built` rows are imported and then marked complete. If the status has no order season, the row is placed in Winter of `cycle_built` (cycle 0 uses Winter of cycle 1) and listed under `Assumed season:`. `VOID` rows are skipped and listed. `--supersede-lump` appends `cancel` lines for open orders whose id starts with that prefix or whose source is that tag, and only when this import actually appends rows. The lump lines stay in the file.
+
+### Experience check
+
+```bash
+python3 tools/nb.py xp check \
+  --ledger-csv /path/outside/experience.csv \
+  --wars /path/outside/wars.csv \
+  --cycle 5 --season Autumn
+```
+
+The war sheet has no fought, won, or decisive columns. The command checks that an entry exists. It does not compute XP amounts.
+
+A nation is checked when it is a party to a war that is Ongoing, that Ended in the cycle, or that Started in the cycle. Several names in one cell are split on commas, semicolons, `+`, and `and`. For each of that nation's Experience Ledger rows (Standing Army and Home Fleet; a later duplicate pair wins), a notes entry or the Updated cell must mention the cycle (`C5`, not `C15`) or the cycle's year. `Training C5` and `C5 training` are the training accrual, not a battle entry. The report lists:
+
+- nations owed a battle-XP entry
+- any ledger nation, at war or not, with no training entry for the cycle
+- war parties with no ledger row
+- ledger nations with no Home Fleet row
+- duplicate nation and force pairs
+
+`--json` on `npc state` and `xp check` prints the same facts as a JSON object.

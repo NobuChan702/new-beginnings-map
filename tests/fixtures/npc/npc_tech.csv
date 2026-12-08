@@ -1,0 +1,4 @@
+nation,personality,arms,sail,crown,craft,lore,bank_arms,bank_sail,bank_crown,bank_craft,bank_lore,focus,start_lore
+Pelmora,steady,2,1,0,3,4,0.5,0.25,0,1.5,2,lore,1
+Tarmeld,quiet,1,0,0,0,0,0,0,0,0,0,,0
+Quelmor,bold,1,1,1,1,2,0.5,0.5,0.5,0.5,0.5,arms,2
