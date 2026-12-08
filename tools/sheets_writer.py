@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Write absolute values to a Google Sheet, with batching, backoff, and a checkpoint.
 
-Credentials are a service-account JSON file passed by path or by
-``SHEETS_CREDENTIALS`` / ``GOOGLE_APPLICATION_CREDENTIALS``. Never commit that
-file. Tests inject a fake client and do not call Google.
+Credentials are a service-account JSON file or an authorized-user token JSON
+(``refresh_token``, ``client_id``, ``client_secret``). Pass the path with
+``--credentials`` (the type is detected) or ``--token`` (authorized user only),
+or set ``SHEETS_CREDENTIALS`` / ``GOOGLE_APPLICATION_CREDENTIALS``. An
+authorized-user token is refreshed when the access token is missing or expired.
+Never commit that file. Tests inject a fake client and do not call Google.
 """
 
 from __future__ import annotations
@@ -12,6 +15,7 @@ import argparse
 import hashlib
 import json
 import os
+import sys
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -273,6 +277,74 @@ class GoogleSheetsService:
         return [item.get("values") or [] for item in items]
 
 
+def credential_kind(data: dict, *, force_token: bool = False) -> str:
+    """``service_account`` or ``authorized_user``.
+
+    ``--token`` forces the authorized-user shape and refuses a service-account file.
+    """
+    if not isinstance(data, dict):
+        raise ValueError("credentials file must be a JSON object")
+    typ = str(data.get("type") or "").strip()
+    has_key = bool(data.get("private_key"))
+    has_refresh = bool(data.get("refresh_token"))
+    if force_token:
+        if typ == "service_account" or (has_key and not has_refresh):
+            raise ValueError("--token expects an authorized-user file with refresh_token, client_id, and client_secret")
+        if typ not in {"", "authorized_user"} or not has_refresh:
+            raise ValueError("--token expects an authorized-user file with refresh_token, client_id, and client_secret")
+        return "authorized_user"
+    if typ == "service_account" or (has_key and not has_refresh):
+        return "service_account"
+    if typ == "authorized_user" or has_refresh:
+        return "authorized_user"
+    raise ValueError(
+        "credentials JSON must be a service account or an authorized-user token "
+        "(type service_account, or type authorized_user with refresh_token)"
+    )
+
+
+def user_info(data: dict) -> dict:
+    missing = [key for key in ("refresh_token", "client_id", "client_secret") if not str(data.get(key) or "").strip()]
+    if missing:
+        raise ValueError("authorized-user token is missing " + ", ".join(missing))
+    info = {
+        "type": "authorized_user",
+        "refresh_token": data["refresh_token"],
+        "client_id": data["client_id"],
+        "client_secret": data["client_secret"],
+        "token_uri": str(data.get("token_uri") or "https://oauth2.googleapis.com/token"),
+    }
+    if data.get("token"):
+        info["token"] = data["token"]
+    if data.get("expiry"):
+        info["expiry"] = data["expiry"]
+    return info
+
+
+def user_credentials_need_refresh(creds: Any) -> bool:
+    """Refresh when the access token is missing or expired and a refresh token is present."""
+    if not getattr(creds, "refresh_token", None):
+        return False
+    if getattr(creds, "valid", None) is False:
+        return True
+    if getattr(creds, "expired", None) is True:
+        return True
+    token = getattr(creds, "token", None)
+    return not token
+
+
+def prepare_user_credentials(creds: Any, refresher: Callable[[Any], None] | None = None) -> Any:
+    if not user_credentials_need_refresh(creds):
+        return creds
+    if refresher is not None:
+        refresher(creds)
+        return creds
+    from google.auth.transport.requests import Request
+
+    creds.refresh(Request())
+    return creds
+
+
 def resolve_credentials_path(explicit: str | None) -> Path:
     raw = explicit or os.environ.get("SHEETS_CREDENTIALS") or os.environ.get("GOOGLE_APPLICATION_CREDENTIALS")
     if not raw:
@@ -283,11 +355,22 @@ def resolve_credentials_path(explicit: str | None) -> Path:
     return path
 
 
-def build_client(credentials_path: Path) -> GoogleSheetsService:
-    from google.oauth2 import service_account
+def load_credentials(credentials_path: Path, *, force_token: bool = False) -> Any:
+    data = json.loads(credentials_path.read_text(encoding="utf-8"))
+    kind = credential_kind(data, force_token=force_token)
+    if kind == "service_account":
+        from google.oauth2 import service_account
+
+        return service_account.Credentials.from_service_account_file(str(credentials_path), scopes=list(SCOPES))
+    from google.oauth2.credentials import Credentials
+
+    return prepare_user_credentials(Credentials.from_authorized_user_info(user_info(data), scopes=list(SCOPES)))
+
+
+def build_client(credentials_path: Path, *, force_token: bool = False) -> GoogleSheetsService:
+    creds = load_credentials(credentials_path, force_token=force_token)
     from googleapiclient.discovery import build
 
-    creds = service_account.Credentials.from_service_account_file(str(credentials_path), scopes=list(SCOPES))
     service = build("sheets", "v4", credentials=creds, cache_discovery=False)
     return GoogleSheetsService(service)
 
@@ -306,18 +389,37 @@ def load_input(path: Path) -> list[tuple[str, list[list[Any]]]]:
 
 
 def main(argv: list[str] | None = None) -> int:
+    try:
+        return _main(argv)
+    except ValueError as err:
+        print(str(err), file=sys.stderr)
+        return 2
+
+
+def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Write absolute values to a Google Sheet.")
     parser.add_argument("--spreadsheet", required=True, help="Spreadsheet id.")
     parser.add_argument("--input", required=True, help="JSON file of ranges and values.")
     parser.add_argument("--checkpoint", required=True, help="Checkpoint JSON. A re-run skips ranges already there.")
-    parser.add_argument("--credentials", default=None, help="Service-account JSON path. Or set SHEETS_CREDENTIALS.")
+    parser.add_argument(
+        "--credentials",
+        default=None,
+        help="Service-account JSON or an authorized-user token JSON. The type is detected. Or set SHEETS_CREDENTIALS.",
+    )
+    parser.add_argument(
+        "--token",
+        default=None,
+        help="Authorized-user token JSON (refresh_token, client_id, client_secret). Refreshed when expired. Not with --credentials.",
+    )
     parser.add_argument("--batch-size", type=int, default=50, help="Ranges per batchUpdate (default 50).")
     parser.add_argument("--dry-run", action="store_true", help="Print the ranges and do not call the API.")
     args = parser.parse_args(argv)
+    if args.token and args.credentials:
+        raise ValueError("pass --credentials or --token, not both")
     ranges = load_input(Path(args.input))
     client = None
     if not args.dry_run:
-        client = build_client(resolve_credentials_path(args.credentials))
+        client = build_client(resolve_credentials_path(args.token or args.credentials), force_token=bool(args.token))
     writer = SheetsWriter(
         args.spreadsheet,
         Path(args.checkpoint),

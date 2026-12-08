@@ -2,6 +2,11 @@
   "note": "PLACEHOLDER paths only. Copy this file to NB_LEDGER_DIR/npc_runner.json and edit it there. Do not commit the copy. rolls_log is the only seed source. Set the floor with: python3 tools/nb.py rolls floor --set 2026111806",
   "rolls_log": "{ledger}/rolls.jsonl",
   "income_only_allowlist": [],
+  "reconcile": {
+    "enabled": false,
+    "threshold": 0,
+    "resource": null
+  },
   "stages": [
     {
       "name": "personality_prep",

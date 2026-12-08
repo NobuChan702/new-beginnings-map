@@ -1752,22 +1752,12 @@
       const occ = occupationOf(id);
       rows.push({ id: id, owner: owner, occupier: occ ? occ.occupier : null });
     });
-    const held = window.NB_FILL ? window.NB_FILL.controlledTerritory(rows) : {};
-    const ids = (held[String(nationId)] || []).slice();
     const cycle = state.historyView ? state.historyView.cycle : 0;
-    const extra = window.NB_FILL && window.NB_FILL.confederationHoldings ? window.NB_FILL.confederationHoldings(cycle) : [];
-    extra.forEach(function (row) {
-      if (row.partner !== nationId || ids.indexOf(row.province) >= 0) return;
-      const prov = state.provinces.get(row.province);
-      if (!provinceIsPublic(row.province, prov) || isConcealed(row.province)) return;
-      const owner = legalOwnerId(row.province, prov);
-      if (owner != null && owner !== nationId) return;
-      ids.push(row.province);
-    });
-    ids.sort(function (a, b) {
-      return a - b;
-    });
-    return ids;
+    const extras = window.NB_FILL && window.NB_FILL.confederationHoldings ? window.NB_FILL.confederationHoldings(cycle) : [];
+    if (window.NB_FILL && window.NB_FILL.territoryIds) {
+      return window.NB_FILL.territoryIds({ nationId: nationId, rows: rows, extras: extras });
+    }
+    return [];
   }
 
   function appliedArea(ids) {

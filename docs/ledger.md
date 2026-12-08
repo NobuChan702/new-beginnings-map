@@ -197,7 +197,7 @@ python3 tools/nb.py npc state --all --cycle 6 --season Autumn --out /path/outsid
 
 With no `--resources`, `--tech`, `--economy`, `--buildings`, or `--wars`, the command reads the filenames in the table from the ledger directory. An explicit path overrides that file. `--cycle` and `--season` go together. Omitting both uses the current season.
 
-The report uses the same header and the same due / pending / overdue block as `nb.py state`. It adds income, upkeep, net, tech, active buildings, in-progress buildings, and ongoing wars. Stocks prefer the Resources export. Stocks taken from `economy_state.csv` are marked `STALE source`.
+The report uses the same header and the same due / pending / overdue block as `nb.py state`. It adds income, upkeep, net, tech, active buildings, in-progress buildings, and ongoing wars. Stocks prefer the Resources export. Stocks taken from `economy_state.csv` are marked `STALE source`. When both files have the nation and gold, food, timber, or iron disagree, the line is `DIVERGES from economy_state by gold +30, iron -5`. The number is the Resources export minus `economy_state.csv`. Manpower is not part of that note.
 
 Every NPC in the nation map or the economy export is listed. A nation with no spend, no research, and no builds in that cycle prints:
 
@@ -302,6 +302,56 @@ Muse's `specials_growth.py` is not in this repository. A copy that still points 
 
 `--json` on `npc state`, `npc subjects`, `npc specials-due`, and `xp check` prints the same facts as a JSON object.
 
+## Validation tools
+
+These commands only read. A path inside the working tree, including a symlink that lands there, is refused. `--csv` and `--out` must be outside the repo. The nations in the examples are the fake ones in `tests/fixtures/npc/`.
+
+### Resource reconcile
+
+`economy_state.csv` is the governing stock record for NPCs. The Resources export is what the sheet shows. The delta is the export minus `economy_state`. Player nations are skipped. A nation is a player when its tier, from `nation_id_map.csv` or the economy file, is not NPC. Aliases and the same name normaliser as the other NPC commands still apply, so `The Tarmeld` and `Tarmeld` are one nation.
+
+```bash
+python3 tools/nb.py npc reconcile
+python3 tools/nb.py npc reconcile --nation Pelmora --resource gold --threshold 0
+python3 tools/nb.py npc reconcile --threshold 5 \
+  --resources /path/outside/resources.csv \
+  --economy /path/outside/economy_state.csv \
+  --csv /path/outside/reconcile.csv
+```
+
+Deltas are sorted by absolute size. Nations that appear in only one of the two files are listed. Unresolved names are listed and not guessed. The command exits 1 when a delta is larger than `--threshold` (default 0), when an NPC nation is in only one file, or when a name is unresolved. That exit is what a gate uses. `--csv` writes those exception rows and nothing else.
+
+`npc state` prints `DIVERGES from economy_state by ...` on a nation whose Resources stocks and `economy_state` stocks disagree.
+
+### Building ownership and season rule
+
+```bash
+python3 tools/nb.py builds validate
+python3 tools/nb.py builds validate \
+  --buildings /path/outside/buildings-current.csv \
+  --out /path/outside/builds-validate.txt
+```
+
+The command reads `buildings-current.csv` (the ledger copy, unless `--buildings` is set) and the queue. It reports two kinds of finding and exits 1 when there are any.
+
+Ownership uses the history fold in `data/world.json` and `data/history`: transfers and integrated colonies through the latest snapshot, otherwise the province's `nation_id`. That is the same fold the map uses for borders. A sector id such as `12-A` is the province before the letter. A building whose province is owned by someone else, unclaimed, or missing from the map is a finding. `--world` may be another `world.json`, or a directory that contains `world.json` and `history/`. That file is public map data, so a path inside this clone is allowed.
+
+A completion is impossible when the stated season is earlier than `data/build_classes.json`. Standard work is ready at the end of the order season. Heavy work is ready at the end of the next season. Opening counts as the preceding Winter. A stated season that is later than the rule is not impossible. A stored `finish_cycle` on a queue line is checked the same way. The line is not rewritten.
+
+### Duplicate bookings
+
+```bash
+python3 tools/nb.py builds check
+python3 tools/nb.py builds check --buildings /path/outside/buildings-current.csv
+python3 tools/nb.py builds add --nation Redexample --item Farm --location "Province 10" \
+  --cycle 6 --season Autumn --strict
+python3 tools/nb.py builds import-buildings /path/outside/buildings-current.csv --strict
+```
+
+`builds check` flags two live bookings with the same nation, the same province, and the same building type. Case and punctuation are ignored. `Castle` and `Fort` are the Fort class. A province id, a sector id, and a place name are the same province when `data/province_names.csv` or `data/settlement_name_overrides.csv` gives that province the other name, or when the names are a close variant such as `Northwatch` and `Northwach`. Two different province ids do not match. A sheet row and the queue line imported from that same row are one booking, not two. A hand-booked order and an imported row are labelled `hand-booked and imported`. Two standing buildings are labelled `active-vs-active`. The command exits 1 when it finds any.
+
+`builds add` and `builds import-buildings` run the same check. They print a warning and still write. `--strict` refuses the write and exits 1.
+
 ## NPC turn runner
 
 The GM's turn scripts live outside this clone. `npc run` wraps them. It does not edit them. Paths in those scripts are hardcoded, so the config sets each stage's working directory. The config, the roll log, the floor, and every checkpoint stay in the ledger directory. A path inside this repo is refused, including a symlink that lands here. Do not commit a filled config.
@@ -404,6 +454,15 @@ Both modes finish with the same gates, in-process: `npc state --summary` and `np
 - a nation has income and no spend, research, or builds, unless `income_only_allowlist` names it (the same name normaliser as the other NPC commands; listed vassals and a C5-makeup exclusion go here)
 - a stage failed, or a manual stage was not confirmed
 - `specials-due` has a finding, including a missing file
+- `reconcile` is enabled and `npc reconcile` would exit 1
+
+`reconcile` in the config is optional and off in `docs/npc_runner.example.json`:
+
+```json
+"reconcile": {"enabled": false, "threshold": 0, "resource": null}
+```
+
+Set `enabled` to true to diff `resources.csv` against `economy_state.csv` in the ledger directory. `threshold` is the same number as `npc reconcile --threshold`. `resource` is `gold`, `food`, `timber`, `iron`, or `null` for all four. A missing file fails the gate. `--resume RUN_ID --confirm gates` does not waive it. Fix the stocks, raise the threshold, or set `enabled` back to false and resume.
 
 Specials findings are GM action items. A missing file does not skip or park a special. `--resume RUN_ID --confirm gates` confirms the findings that are listed. It does not waive an income-only nation. Fix the nation, or add it to the allowlist and resume. When nothing is blocking, the run prints `CLEARED TO POST`.
 
