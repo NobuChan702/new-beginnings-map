@@ -2166,6 +2166,7 @@ def cmd_npc_reconcile(args: argparse.Namespace) -> None:
         nation=args.nation,
         resource=args.resource,
         threshold=args.threshold,
+        root=ROOT,
     )
     text = ledger_checks.format_reconcile(report)
     print(text)
@@ -2202,6 +2203,7 @@ def cmd_npc_state(args: argparse.Namespace) -> None:
         wars=_optional_export(args.wars, ledger, "wars.csv"),
         nation=args.nation,
         all_nations=args.all_nations,
+        root=ROOT,
     )
     if args.summary:
         payload = {
@@ -2218,6 +2220,11 @@ def cmd_npc_state(args: argparse.Namespace) -> None:
             "with_activity": report["summary"]["with_activity"],
             "income_only_count": report["summary"]["income_only_count"],
             "income_only": report["summary"]["income_only"],
+            "control_npc": report["summary"]["control_npc"],
+            "control_player": report["summary"]["control_player"],
+            "tier_fallback": report["summary"]["tier_fallback"],
+            "player_nations_named": report["summary"]["player_nations_named"],
+            "player_nations_unresolved": report["summary"]["player_nations_unresolved"],
             "unresolved": report["unresolved"],
         }
         text = json.dumps(payload, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_npc_summary(report)
@@ -2280,11 +2287,11 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
     ledger = _ledger_dir(args)
     dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
     specials_dir = _specials_dir(args, ledger)
-    personalities, missing = _collect_exports(
-        args,
-        ledger,
-        (("personalities", npc_relations.PERSONALITY_NAME),),
-    )
+    explicit_personality = Path(args.personalities) if args.personalities else None
+    if explicit_personality is not None:
+        explicit_personality = _outside_file(str(explicit_personality))
+    personality_path, personality_note = npc_relations.personality_file(explicit_personality, specials_dir, ledger)
+    missing = [] if personality_path is not None else [npc_relations.PERSONALITY_NAME]
     specials_paths, specials_missing = _collect_exports(
         args,
         specials_dir,
@@ -2303,16 +2310,26 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
         args.cycle,
         args.season,
         world=args.world,
-        personalities=personalities["personalities"],
+        personalities=personality_path,
         growth=specials_paths["growth"],
         armies=specials_paths["armies"],
         tech=specials_paths["tech"],
         traits=specials_paths["traits"],
         missing_files=missing,
         specials_ledger=str(specials_dir),
+        personality_note=personality_note,
     )
     text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_relations.format_specials(report)
     _emit_report(text, dest)
+
+
+def cmd_npc_aliases(args: argparse.Namespace) -> None:
+    import npc_relations
+
+    ledger = _ledger_dir(args)
+    specials = _specials_dir(args, ledger)
+    report = npc_relations.build_alias_check(ledger, DATA, ROOT, specials)
+    print(npc_relations.format_alias_check(report))
 
 
 def cmd_npc_run(args: argparse.Namespace) -> None:
@@ -2758,7 +2775,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     npc_specials.add_argument("--cycle", type=int, required=True, help="Cycle whose growth pass, if any, is already logged.")
     npc_specials.add_argument("--season", default=None, help="Optional season, recorded on the report. The check is the cycle.")
-    npc_specials.add_argument("--personality", dest="personalities", default=None, help="npc_personality.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument(
+        "--personality",
+        dest="personalities",
+        default=None,
+        help="npc_personality.csv. Outside the repo. Default: that file in the specials ledger, then the main ledger. Keep it in exactly one folder.",
+    )
     npc_specials.add_argument("--growth", default=None, help="specials_growth.csv. Outside the repo. Default: that file in the specials ledger.")
     npc_specials.add_argument("--armies", default=None, help="starting_armies.csv. Outside the repo. Default: that file in the specials ledger.")
     npc_specials.add_argument("--tech", default=None, help="npc_tech.csv. Outside the repo. Default: that file in the specials ledger.")
@@ -2773,6 +2795,22 @@ def build_parser() -> argparse.ArgumentParser:
     npc_specials.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_specials.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
     npc_specials.set_defaults(func=cmd_npc_specials)
+    npc_aliases = npc_sub.add_parser(
+        "aliases",
+        help="Report nation_id_map rows with no starting army name, and starting_armies names with no nation. Exit 0.",
+    )
+    npc_aliases.add_argument(
+        "--check",
+        action="store_true",
+        required=True,
+        help="List those gaps so name_aliases.csv can be filled. Writes nothing. Exit 0.",
+    )
+    npc_aliases.add_argument(
+        "--specials-ledger",
+        default=None,
+        help="Directory that holds starting_armies.csv. Same lookup as npc specials-due.",
+    )
+    npc_aliases.set_defaults(func=cmd_npc_aliases)
     npc_run = npc_sub.add_parser(
         "run",
         help="Run one NPC sitting from npc_runner.json in the ledger directory. Checkpoints live in that directory.",

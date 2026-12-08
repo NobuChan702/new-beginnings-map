@@ -81,6 +81,62 @@ class ReconcileTests(unittest.TestCase):
         self.assertEqual(phrase, "DIVERGES from economy_state by gold +30, iron -5, food +1")
         self.assertNotIn("manpower", phrase)
 
+    def test_control_and_player_nations_decide_who_is_skipped(self) -> None:
+        lines = (self.ledger / "nation_id_map.csv").read_text(encoding="utf-8").splitlines()
+        body = [lines[0] + ",control"]
+        for line in lines[1:]:
+            if not line.strip():
+                continue
+            control = "player" if line.startswith("Pelmora,") else ""
+            body.append(line + "," + control)
+        (self.ledger / "nation_id_map.csv").write_text("\n".join(body) + "\n", encoding="utf-8")
+        report = ledger_checks.reconcile(
+            self.ledger,
+            DATA,
+            self.ledger / "resources.csv",
+            self.ledger / "economy_state.csv",
+            world={"nations": [], "provinces": {}},
+            root=ROOT,
+        )
+        self.assertIn("Pelmora", report["skipped_players"])
+        self.assertNotIn("Pelmora", {row["name"] for row in report["deltas"]})
+        (self.ledger / "nation_id_map.csv").write_text(
+            (FIXTURES / "nation_id_map.csv").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        (self.ledger / "npc_runner.json").write_text(
+            json.dumps({"player_nations": ["Pel"]}),
+            encoding="utf-8",
+        )
+        near = ledger_checks.reconcile(
+            self.ledger,
+            DATA,
+            self.ledger / "resources.csv",
+            self.ledger / "economy_state.csv",
+            world={"nations": [], "provinces": {}},
+            root=ROOT,
+        )
+        self.assertNotIn("Pelmora", near["skipped_players"])
+        self.assertEqual(near["deltas"][0]["name"], "Pelmora")
+        (self.ledger / "name_aliases.csv").write_text(
+            "alias,nation_name\nReed Crown,Pelmora\n",
+            encoding="utf-8",
+        )
+        (self.ledger / "npc_runner.json").write_text(
+            json.dumps({"player_nations": ["Reed Crown"]}),
+            encoding="utf-8",
+        )
+        aliased = ledger_checks.reconcile(
+            self.ledger,
+            DATA,
+            self.ledger / "resources.csv",
+            self.ledger / "economy_state.csv",
+            world={"nations": [], "provinces": {}},
+            root=ROOT,
+        )
+        self.assertIn("Pelmora", aliased["skipped_players"])
+        self.assertNotIn("Pelmora", {row["name"] for row in aliased["deltas"]})
+
     def test_threshold_and_one_nation(self) -> None:
         report = ledger_checks.reconcile(
             self.ledger,

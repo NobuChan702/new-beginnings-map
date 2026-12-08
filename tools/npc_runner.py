@@ -227,9 +227,82 @@ def load_config(path: Path) -> dict:
         "reconcile": _reconcile_settings(data),
         "rolls_log": rolls,
         "specials_ledger_dir": _specials_ledger_setting(data),
+        "name_aliases_csv": _name_aliases_setting(data),
+        "player_nations": _player_nations_setting(data),
         "stages": cleaned,
         "note": data.get("note") if isinstance(data.get("note"), str) else "",
     }
+
+
+def _name_aliases_setting(data: dict) -> str | None:
+    raw = data.get("name_aliases_csv", None)
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("name_aliases_csv must be a path")
+    return raw.strip()
+
+
+def _player_nations_setting(data: dict) -> list[str]:
+    raw = data.get("player_nations", [])
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or any(not isinstance(item, str) for item in raw):
+        raise ValueError("player_nations must be a list of names")
+    return [item.strip() for item in raw if item.strip()]
+
+
+def read_player_nations(ledger: Path, config_path: Path | None = None) -> list[str]:
+    """Names from npc_runner.json. Missing file or key is an empty exclusion set."""
+    path = config_path if config_path is not None else Path(ledger) / CONFIG_NAME
+    if not path.is_file():
+        return []
+    return _player_nations_setting(_load_json(path))
+
+
+def name_alias_paths(ledger: Path, specials: Path | None, root: Path | None, config_path: Path | None = None) -> list[Path]:
+    """name_aliases.csv in the main ledger, then the specials ledger.
+
+    ``name_aliases_csv`` in the runner config replaces that search with one path.
+    """
+    import name_key
+
+    path = config_path if config_path is not None else Path(ledger) / CONFIG_NAME
+    explicit = None
+    if path.is_file():
+        explicit = _name_aliases_setting(_load_json(path))
+    if explicit:
+        return [_resolve_named_file(explicit, ledger, root, "name aliases")]
+    found: list[Path] = []
+    main = Path(ledger) / name_key.NAME_ALIASES_NAME
+    if main.is_file():
+        found.append(main)
+    folder = Path(specials) if specials is not None else _specials_folder(ledger, root)
+    if folder is not None:
+        other = Path(folder) / name_key.NAME_ALIASES_NAME
+        if other.is_file() and all(other.resolve() != item.resolve() for item in found):
+            found.append(other)
+    return found
+
+
+def _specials_folder(ledger: Path, root: Path | None) -> Path | None:
+    if root is None:
+        return None
+    return resolve_specials_ledger(None, ledger, root, configured_specials_ledger(ledger))
+
+
+def _resolve_named_file(raw: str, ledger: Path, root: Path | None, what: str) -> Path:
+    rendered = str(raw).replace("{ledger}", str(ledger))
+    path = Path(rendered).expanduser()
+    if not path.is_absolute():
+        path = Path(ledger) / path
+    if root is not None:
+        path = refuse_outside(path, root, what)
+    else:
+        path = path.resolve()
+    if not path.is_file():
+        raise ValueError(f"{what} not found: {path}")
+    return path
 
 
 def _specials_ledger_setting(data: dict) -> str | None:
@@ -1098,11 +1171,35 @@ def _column_keys(path: Path, column: str) -> set[str]:
     return keys
 
 
-def _plan_map_nations(rows: list[dict], key: str, required: list, excluded: set[str]) -> list[dict]:
-    """Keep a map row when its nation_name or sheet_id is in each required column.
+def _expand_alias_keys(keys: set[str], aliases: dict[str, str]) -> set[str]:
+    """A starting_armies cell that is an alias also counts as the nation it names."""
+    import name_key
 
-    The value passed to the script is ``key`` (sheet_id unless the stage says nation_name).
+    expanded = set(keys)
+    for alias_key, canonical in aliases.items():
+        if alias_key not in expanded:
+            continue
+        target = name_key.canonical_nation_name(canonical, aliases)
+        expanded |= _name_labels(canonical)
+        expanded |= _name_labels(target)
+    return expanded
+
+
+def _plan_map_nations(
+    rows: list[dict],
+    key: str,
+    required: list,
+    excluded: set[str],
+    aliases: dict[str, str] | None = None,
+) -> list[dict]:
+    """Keep a map row when its nation_name, sheet_id, or alias is in each required column.
+
+    sheet_id passes that cell. nation_name passes the canonical nation name,
+    which is the map cell unless name_aliases.csv renames it.
     """
+    import name_key
+
+    aliases = aliases or {}
     planned = []
     seen: set[str] = set()
     for record in rows:
@@ -1114,7 +1211,11 @@ def _plan_map_nations(rows: list[dict], key: str, required: list, excluded: set[
         if labels & excluded:
             continue
         raw = str(record.get(key) or "").strip()
+        if key == "nation_name" and raw:
+            raw = name_key.canonical_nation_name(raw, aliases)
         token = raw or str(record.get("nation_name") or "").strip() or str(record.get("sheet_id") or "").strip()
+        if key == "nation_name" and token:
+            token = name_key.canonical_nation_name(token, aliases)
         if not token:
             continue
         fold = token.casefold()
@@ -1127,7 +1228,10 @@ def _plan_map_nations(rows: list[dict], key: str, required: list, excluded: set[
         elif not raw:
             planned.append({"name": token, "skip": f"skipped: no {key}"})
         else:
-            planned.append({"name": raw, "skip": None})
+            passed = raw
+            if key == "nation_name":
+                passed = name_key.canonical_nation_name(raw, aliases)
+            planned.append({"name": passed, "skip": None})
     return planned
 
 
@@ -1142,19 +1246,36 @@ def _execute_foreach(stage: dict, state: dict, row: dict, root: Path, argv_templ
         excluded |= _name_labels(item)
     required = []
     try:
+        import name_key
+
+        config_path = Path(state["config_path"]) if state.get("config_path") else None
+        alias_paths = name_alias_paths(
+            Path(state["ledger"]),
+            Path(state.get("specials_ledger") or state["ledger"]),
+            root,
+            config_path,
+        )
+        alias_map = name_key.read_name_alias_map(alias_paths)
+
+        def _required_keys(path: Path, column: str) -> set[str]:
+            keys = _column_keys(path, column)
+            if path.name == "starting_armies.csv":
+                return _expand_alias_keys(keys, alias_map)
+            return keys
+
         if spec.get("source") == "nation_id_map":
             armies = Path(state.get("specials_ledger") or state["ledger"]) / "starting_armies.csv"
             refuse_outside(armies, root, "foreach path")
-            required.append((armies.name, _column_keys(armies, "nation")))
+            required.append((armies.name, _required_keys(armies, "nation")))
         else:
             for item in spec["require_in"]:
                 path = _seed_source_path(state, _render(item["path"], values))
                 refuse_outside(path, root, "foreach path")
-                required.append((path.name, _column_keys(path, item["column"])))
+                required.append((path.name, _required_keys(path, item["column"])))
         use_map = spec.get("source") == "nation_id_map" or bool(spec.get("require_in") and _csv_is_nation_map(source))
         if use_map:
             key = spec.get("key") or spec.get("column") or "sheet_id"
-            planned = _plan_map_nations(_table_dicts(source), key, required, excluded)
+            planned = _plan_map_nations(_table_dicts(source), key, required, excluded, alias_map)
             if dry_run:
                 matched = sum(1 for item in planned if not item["skip"])
                 print(f"dry-run: {matched} nations matched")
@@ -1470,10 +1591,12 @@ def evaluate_gates(
     allowlist: list[str],
     reconcile: dict | None = None,
     specials_dir: Path | None = None,
+    config_path: Path | None = None,
 ) -> dict:
     import npc_ledger
     import npc_relations
 
+    specials_root = specials_dir or ledger
     summary = npc_ledger.build_npc_report(
         ledger,
         data_dir,
@@ -1484,9 +1607,13 @@ def evaluate_gates(
         economy=_optional_file(ledger, "economy_state.csv"),
         buildings=_optional_file(ledger, "buildings-current.csv"),
         wars=_optional_file(ledger, "wars.csv"),
+        root=root,
+        specials=specials_root,
+        config=config_path,
     )
-    specials_root = specials_dir or ledger
-    personalities, missing = _files_in(ledger, (("personalities", npc_relations.PERSONALITY_NAME),))
+    personality_path, personality_note = npc_relations.personality_file(None, specials_root, ledger)
+    missing = [] if personality_path is not None else [npc_relations.PERSONALITY_NAME]
+    personalities = {"personalities": personality_path}
     specials_paths, specials_missing = _files_in(specials_root, SPECIALS_FILES)
     missing.extend(specials_missing)
     specials = npc_relations.build_specials_report(
@@ -1502,6 +1629,7 @@ def evaluate_gates(
         traits=specials_paths["traits"],
         missing_files=missing,
         specials_ledger=str(specials_root),
+        personality_note=personality_note,
     )
     income_only = list(summary["summary"]["income_only"])
     blocked = [name for name in income_only if not _allowlisted(name, allowlist)]
@@ -1525,6 +1653,9 @@ def evaluate_gates(
                 economy,
                 resource=settings.get("resource"),
                 threshold=int(settings.get("threshold") or 0),
+                root=root,
+                specials=specials_root,
+                config=config_path,
             )
             reconcile_text = ledger_checks.format_reconcile(report)
             if report["failed"]:
@@ -1574,6 +1705,7 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
     allowlist = _read_allowlist(state, root)
     reconcile = _read_reconcile(state, root)
     specials_dir = Path(state["specials_ledger"]) if state.get("specials_ledger") else ledger
+    config_path = Path(state["config_path"]) if state.get("config_path") else None
     result = evaluate_gates(
         ledger,
         data_dir,
@@ -1583,6 +1715,7 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
         allowlist,
         reconcile,
         specials_dir,
+        config_path,
     )
     previous = state.get("gates") or {}
     confirmed = bool(previous.get("confirmed")) and previous.get("specials_findings") == result["specials_findings"]

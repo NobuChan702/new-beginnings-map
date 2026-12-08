@@ -1,9 +1,9 @@
 """One name normaliser for ledger exports.
 
 Real names are read from the private ledger directory (nation_id_map.csv,
-claims.csv, and an optional aliases.csv) or from a world.json the caller
-already loaded. A name that does not match is reported unresolved. Nothing
-here picks a nearby nation.
+claims.csv, an optional aliases.csv, and an optional name_aliases.csv) or
+from a world.json the caller already loaded. A name that does not match is
+reported unresolved. Nothing here picks a nearby nation.
 """
 
 from __future__ import annotations
@@ -24,6 +24,7 @@ _THE_RE = re.compile(r"^the\s+", re.IGNORECASE)
 NATION_ID_MAP = "nation_id_map.csv"
 CLAIMS_NAME = "claims.csv"
 ALIASES_NAME = "aliases.csv"
+NAME_ALIASES_NAME = "name_aliases.csv"
 ECONOMY_NAME = "economy_state.csv"
 
 MAP_HEADER = (
@@ -36,6 +37,7 @@ MAP_HEADER = (
 )
 CLAIM_HEADER_PREFIX = ("map_name", "nation_id", "ledger_name", "player")
 ALIAS_HEADER = ("alias", "canonical")
+NAME_ALIAS_HEADER = ("alias", "nation_name")
 
 
 def header_key(cell: str) -> str:
@@ -100,6 +102,7 @@ class NameHit:
     resolved: bool
     via: str
     ambiguous: tuple[str, ...] = ()
+    control: str = ""
 
     @property
     def label(self) -> str:
@@ -121,6 +124,7 @@ class NameResolver:
         source: str = "",
         sheet_id: str = "",
         capital_province: str = "",
+        control: str = "",
     ) -> dict:
         ident = str(nation_id).strip()
         if not ident:
@@ -135,6 +139,7 @@ class NameResolver:
                 "source": source,
                 "sheet_id": sheet_id,
                 "capital_province": capital_province,
+                "control": control,
             }
             self.by_id[ident] = record
         else:
@@ -148,6 +153,8 @@ class NameResolver:
                 record["sheet_id"] = sheet_id
             if capital_province and not record["capital_province"]:
                 record["capital_province"] = capital_province
+            if control and not record.get("control"):
+                record["control"] = control
         return record
 
     def add_name(self, raw_name: str, nation_id: str) -> None:
@@ -205,6 +212,7 @@ class NameResolver:
             provinces=record.get("provinces"),
             resolved=True,
             via=via if via == "alias" else str(record.get("source") or via),
+            control=str(record.get("control") or ""),
         )
 
     def npc_records(self) -> list[dict]:
@@ -215,6 +223,17 @@ class NameResolver:
 
 def hit_is_npc(hit: NameHit) -> bool:
     return bool(hit.resolved and hit.tier and hit.tier.casefold() == "npc")
+
+
+def canon_control(value: str, where: str) -> str:
+    """player or npc. A blank cell is blank. Anything else is an error."""
+    text = str(value).strip()
+    if not text:
+        return ""
+    key = text.casefold()
+    if key not in {"player", "npc"}:
+        raise ValueError(f"{where} control {value!r} must be player or npc")
+    return key
 
 
 def _optional_int(cell: str, where: str) -> int | None:
@@ -234,6 +253,7 @@ def _load_nation_id_map(resolver: NameResolver, path: Path) -> None:
             f"{path.name} header must be {','.join(MAP_HEADER)}"
         )
     index = {name: header.index(name) for name in MAP_HEADER}
+    control_at = header.index("control") if "control" in header else None
     for number, row in enumerate(rows[1:], start=2):
         if len(row) <= index["nation_id"]:
             raise ValueError(f"{path.name}:{number} is short")
@@ -243,6 +263,9 @@ def _load_nation_id_map(resolver: NameResolver, path: Path) -> None:
             raise ValueError(f"{path.name}:{number} needs a nation name and id")
         tier = row[index["tier"]].strip() if len(row) > index["tier"] else ""
         provinces = _optional_int(row[index["provinces"]] if len(row) > index["provinces"] else "", f"{path.name}:{number} provinces")
+        control = ""
+        if control_at is not None and len(row) > control_at:
+            control = canon_control(row[control_at], f"{path.name}:{number}")
         resolver.add_record(
             ident,
             name,
@@ -251,6 +274,7 @@ def _load_nation_id_map(resolver: NameResolver, path: Path) -> None:
             source="nation_id_map",
             sheet_id=row[index["sheet_id"]].strip() if len(row) > index["sheet_id"] else "",
             capital_province=row[index["capital_province"]].strip() if len(row) > index["capital_province"] else "",
+            control=control,
         )
         resolver.add_name(name, ident)
 
@@ -298,6 +322,60 @@ def _load_aliases(resolver: NameResolver, path: Path) -> None:
         if not canonical:
             raise ValueError(f"{path.name}:{number} canonical name is empty")
         resolver.aliases[key] = canonical
+
+
+def load_name_aliases(resolver: NameResolver, path: Path, already: set[str] | None = None) -> set[str]:
+    """Optional alias,nation_name rows.
+
+    A repeated alias in this file is an error. An alias already taken from an
+    earlier name_aliases.csv is left alone, so the main ledger wins over the
+    specials ledger. This file does replace the same alias from aliases.csv.
+    """
+    taken = set() if already is None else set(already)
+    rows = read_table(path)
+    header = tuple(header_key(cell) for cell in rows[0][:2])
+    if header != NAME_ALIAS_HEADER:
+        raise ValueError(f"{path.name} header must be alias,nation_name")
+    seen: set[str] = set()
+    for number, row in enumerate(rows[1:], start=2):
+        if len(row) < 2 or not row[0].strip():
+            continue
+        key = normalize_name(row[0])
+        if not key:
+            raise ValueError(f"{path.name}:{number} alias is empty")
+        if key in seen:
+            raise ValueError(f"{path.name}:{number} repeats alias {row[0].strip()}")
+        seen.add(key)
+        canonical = row[1].strip()
+        if not canonical:
+            raise ValueError(f"{path.name}:{number} nation_name is empty")
+        if key in taken:
+            continue
+        resolver.aliases[key] = canonical
+        taken.add(key)
+    return taken
+
+
+def read_name_alias_map(paths: list[Path]) -> dict[str, str]:
+    """Normalised alias to the nation_name cell. Earlier files win."""
+    resolver = NameResolver()
+    taken: set[str] = set()
+    for path in paths:
+        taken = load_name_aliases(resolver, path, taken)
+    return dict(resolver.aliases)
+
+
+def canonical_nation_name(raw: str, aliases: dict[str, str]) -> str:
+    """Follow name aliases to the nation_name they name. One spelling, no guess."""
+    current = str(raw).strip()
+    seen: set[str] = set()
+    for _ in range(8):
+        key = normalize_name(current)
+        if not key or key in seen or key not in aliases:
+            return current
+        seen.add(key)
+        current = str(aliases[key]).strip()
+    return current
 
 
 def _load_world(resolver: NameResolver, world: dict) -> None:

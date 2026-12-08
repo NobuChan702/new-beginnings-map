@@ -260,6 +260,51 @@ def _optional_int(cell: str, where: str) -> int | None:
     return npc_ledger.parse_int(cell, where)
 
 
+def _level_token(part: str) -> bool:
+    token = part.strip().replace(",", "")
+    if token[:1] in "+-":
+        token = token[1:]
+    return bool(token) and token.isdigit()
+
+
+def parse_level_list(cell: str, where: str) -> tuple[list[int] | None, str]:
+    """One integer, or integers separated by '/'. Stored as a list. Blank is absent.
+
+    The returned text is the cell as written, for the report. A bad token still
+    names ``where``, which includes the file and line.
+    """
+    text = str(cell).strip()
+    if text == "":
+        return None, ""
+    parts = [part.strip() for part in text.split("/")]
+    if any(part == "" for part in parts) or any(not _level_token(part) for part in parts):
+        raise ValueError(f"{where} must be an integer or integers separated by '/', got {cell!r}")
+    return [npc_ledger.parse_int(part, where) for part in parts], text
+
+
+def level_scalar(values: list[int] | None) -> int | None:
+    """The number used when a single level is required: the highest track."""
+    if not values:
+        return None
+    return max(values)
+
+
+def compare_levels(left: list[int] | None, right: list[int] | None) -> int:
+    """left minus right.
+
+    Equal lengths compare track by track and return the first difference.
+    A missing side, or two different lengths, compares the max track.
+    """
+    if left is None and right is None:
+        return 0
+    if left is None or right is None or len(left) != len(right):
+        return (level_scalar(left) or 0) - (level_scalar(right) or 0)
+    for before, after in zip(left, right):
+        if before != after:
+            return before - after
+    return 0
+
+
 def _text_row(header: list[str], row: list[str], columns: tuple[str, ...]) -> dict:
     return {name: _cell(header, row, name) for name in columns if name in header}
 
@@ -368,8 +413,14 @@ def parse_growth(path: Path) -> dict:
         item = _text_row(header, row, GROWTH_COLUMNS)
         item["nation"] = _require_name(item["nation"], f"{where} nation")
         item["cycle"] = _optional_int(_cell(header, row, "cycle"), f"{where} cycle") if has_cycle else None
-        for name in ("provinces", "levels_before", "levels_after"):
-            item[name] = _optional_int(item[name], f"{where} {name}")
+        if "provinces" in item:
+            item["provinces"] = _optional_int(item["provinces"], f"{where} provinces")
+        for name in header:
+            if "level" not in name:
+                continue
+            values, text = parse_level_list(_cell(header, row, name), f"{where} {name}")
+            item[name] = values
+            item[f"{name}_text"] = text
         item["line"] = number
         item["where"] = where
         found.append(item)
@@ -547,6 +598,7 @@ def build_subjects_report(
     cycle_n, season_name, year = _clock(data_dir, cycle, season)
     ctx = _open_map(data_dir, root, world, cycle_n)
     resolver = name_key.load_resolver(ledger, data_dir, world=ctx["world"])
+    npc_ledger._attach_name_aliases(resolver, ledger, root, None)
     unknown: list[dict] = []
     seen: set[tuple] = set()
     groups: dict[tuple, dict] = {}
@@ -865,6 +917,19 @@ def trait_lines(info: dict) -> list[str]:
     return lines
 
 
+def _level_shown(row: dict, name: str) -> str:
+    """The cell text. A list with no saved text is joined with '/'."""
+    text = row.get(f"{name}_text")
+    if isinstance(text, str) and text != "":
+        return text
+    values = row.get(name)
+    if isinstance(values, list):
+        if not values:
+            return "(blank)"
+        return "/".join(str(item) for item in values)
+    return shown(values)
+
+
 def _growth_lines(matching: list[dict], file_missing: bool, due: bool, last_cycle: int | None) -> list[str]:
     if file_missing:
         return ["growth pass due", "specials_growth.csv missing."]
@@ -876,7 +941,8 @@ def _growth_lines(matching: list[dict], file_missing: bool, due: bool, last_cycl
     for row in matching:
         lines.append(
             f"growth logged: {shown(row['type'])}, provinces {shown(row['provinces'])}, "
-            f"levels {shown(row['levels_before'])} -> {shown(row['levels_after'])}, note: {shown(row['note'])}"
+            f"levels {_level_shown(row, 'levels_before')} -> {_level_shown(row, 'levels_after')}, "
+            f"note: {shown(row['note'])}"
         )
     return lines
 
@@ -915,10 +981,13 @@ def build_specials_report(
     traits: Path | None = None,
     missing_files: list[str] | None = None,
     specials_ledger: str | None = None,
+    personality_note: str = "",
 ) -> dict:
     cycle_n, season_name, year = _clock(data_dir, cycle, season)
     ctx = _open_map(data_dir, root, world, cycle_n)
     resolver = name_key.load_resolver(ledger, data_dir, world=ctx["world"])
+    specials_path = Path(specials_ledger) if specials_ledger else None
+    npc_ledger._attach_name_aliases(resolver, ledger, root, specials_path)
     unknown: list[dict] = []
     seen: set[tuple] = set()
     personality_rows = parse_personalities(personalities) if personalities is not None else []
@@ -978,6 +1047,8 @@ def build_specials_report(
                         "provinces": item["provinces"],
                         "levels_before": item["levels_before"],
                         "levels_after": item["levels_after"],
+                        "levels_before_text": item.get("levels_before_text") or "",
+                        "levels_after_text": item.get("levels_after_text") or "",
                         "note": item["note"],
                     }
                     for item in matching
@@ -1008,6 +1079,8 @@ def build_specials_report(
         },
         "missing_files": list(missing_files or []),
         "specials_ledger": specials_ledger or "",
+        "personality_path": "" if personalities is None else str(personalities),
+        "personality_note": personality_note or "",
         "specials": specials,
         "others": others,
         "unknown": unknown,
@@ -1026,6 +1099,12 @@ def format_specials(report: dict) -> str:
     ]
     if report.get("specials_ledger"):
         lines.append(f"Specials ledger: {report['specials_ledger']}")
+    if report.get("personality_path"):
+        lines.append(f"Personality: {report['personality_path']}")
+    elif PERSONALITY_NAME in (report.get("missing_files") or []):
+        lines.append("Personality: missing")
+    if report.get("personality_note"):
+        lines.append(report["personality_note"])
     lines.extend([
         f"World: {report['world']['label']} ({report['world']['nations']} nations).",
         (
@@ -1061,4 +1140,143 @@ def format_specials(report: dict) -> str:
             lines.append(f"{row['name']}\t{row['personality']}")
     lines.append("")
     lines.extend(_unknown_lines(report["unknown"]))
+    return "\n".join(lines)
+
+
+def personality_file(explicit: Path | None, specials: Path, ledger: Path) -> tuple[Path | None, str]:
+    """npc_personality.csv from the specials ledger, then the main ledger.
+
+    The file should live in exactly one of those folders. When both have a
+    copy, the specials ledger is the one that is read.
+    """
+    if explicit is not None:
+        return explicit, ""
+    specials_path = Path(specials) / PERSONALITY_NAME
+    main_path = Path(ledger) / PERSONALITY_NAME
+    if specials_path.resolve() == main_path.resolve():
+        return (main_path if main_path.is_file() else None), ""
+    specials_has = specials_path.is_file()
+    main_has = main_path.is_file()
+    if specials_has and main_has:
+        note = (
+            "npc_personality.csv is in both the specials ledger and the main ledger. "
+            f"Using {specials_path}. Keep this file in exactly one folder."
+        )
+        return specials_path, note
+    if specials_has:
+        return specials_path, ""
+    if main_has:
+        return main_path, ""
+    return None, ""
+
+
+def _name_labels(value: str) -> set[str]:
+    text = str(value).strip()
+    if not text:
+        return set()
+    return {text.casefold(), name_key.normalize_name(text)}
+
+
+def _map_records(resolver: name_key.NameResolver) -> list[dict]:
+    rows = [record for record in resolver.by_id.values() if record.get("source") == "nation_id_map"]
+    rows.sort(key=lambda record: str(record.get("display") or "").casefold())
+    return rows
+
+
+def _army_hits_record(army: str, record: dict, resolver: name_key.NameResolver) -> bool:
+    labels = _name_labels(army)
+    wanted: set[str] = set()
+    if record.get("display"):
+        wanted |= _name_labels(str(record["display"]))
+    if record.get("sheet_id"):
+        wanted |= _name_labels(str(record["sheet_id"]))
+    if labels & wanted:
+        return True
+    hit = resolver.resolve(army)
+    return bool(hit.resolved and hit.key == str(record["id"]))
+
+
+def build_alias_check(ledger: Path, data_dir: Path, root: Path, specials: Path | None = None) -> dict:
+    """Gaps a GM fills in name_aliases.csv. Reads only. Does not fail the process."""
+    import npc_runner
+
+    specials_dir = specials
+    if specials_dir is None:
+        setting = npc_runner.configured_specials_ledger(ledger)
+        specials_dir = npc_runner.resolve_specials_ledger(None, ledger, root, setting)
+    world = private_ledger.load_world(data_dir)
+    resolver = name_key.load_resolver(ledger, data_dir, world=world)
+    alias_paths = npc_ledger._attach_name_aliases(resolver, ledger, root, specials_dir)
+    records = _map_records(resolver)
+    armies_path = Path(specials_dir) / ARMIES_NAME
+    armies_missing = not armies_path.is_file()
+    map_path = Path(ledger) / name_key.NATION_ID_MAP
+    map_missing = not map_path.is_file()
+    army_names: list[str] = []
+    if not armies_missing:
+        for row in parse_armies(armies_path):
+            army_names.append(row["nation"])
+    missing = []
+    if not map_missing and not armies_missing:
+        for record in records:
+            if any(_army_hits_record(army, record, resolver) for army in army_names):
+                continue
+            missing.append(
+                {
+                    "name": str(record.get("display") or record["id"]),
+                    "nation_id": str(record["id"]),
+                    "sheet_id": str(record.get("sheet_id") or ""),
+                }
+            )
+    orphans = []
+    if not armies_missing and not map_missing:
+        seen: set[str] = set()
+        for army in army_names:
+            marker = name_key.normalize_name(army)
+            if marker in seen:
+                continue
+            seen.add(marker)
+            if any(_army_hits_record(army, record, resolver) for record in records):
+                continue
+            orphans.append(army)
+    missing.sort(key=lambda row: row["name"].casefold())
+    orphans.sort(key=str.casefold)
+    return {
+        "command": "npc aliases --check",
+        "alias_files": [str(path) for path in alias_paths],
+        "armies": "" if armies_missing else str(armies_path),
+        "armies_missing": armies_missing,
+        "map_missing": map_missing,
+        "missing": missing,
+        "orphans": orphans,
+    }
+
+
+def format_alias_check(report: dict) -> str:
+    lines = ["Name alias check."]
+    if report["alias_files"]:
+        lines.append("Alias file: " + ", ".join(report["alias_files"]))
+    else:
+        lines.append("Alias file: none")
+    if report["map_missing"]:
+        lines.append("nation_id_map.csv: missing")
+    if report["armies_missing"]:
+        lines.append("starting_armies.csv: missing")
+    elif report["armies"]:
+        lines.append(f"starting_armies.csv: {report['armies']}")
+    lines.append("No starting_armies row under the nation name, sheet id, or an alias:")
+    if report["map_missing"] or report["armies_missing"]:
+        lines.append("Not checked.")
+    elif not report["missing"]:
+        lines.append("None.")
+    else:
+        for row in report["missing"]:
+            lines.append(f"{row['name']}\t{row['nation_id']}\t{row['sheet_id']}")
+    lines.append("starting_armies names that resolve to no nation:")
+    if report["armies_missing"] or report["map_missing"]:
+        lines.append("Not checked.")
+    elif not report["orphans"]:
+        lines.append("None.")
+    else:
+        lines.extend(report["orphans"])
     return "\n".join(lines)

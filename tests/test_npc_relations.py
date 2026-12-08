@@ -216,6 +216,9 @@ class ReportTests(unittest.TestCase):
         pelmora = by_name["Pelmora"]
         self.assertFalse(pelmora["growth_due"])
         self.assertEqual(pelmora["growth"][0]["note"], "no backfill")
+        self.assertEqual(pelmora["growth"][0]["levels_before"], [2])
+        self.assertEqual(pelmora["growth"][0]["levels_after"], [3])
+        self.assertEqual(pelmora["growth"][0]["levels_before_text"], "2")
         self.assertEqual(pelmora["traits"]["trait_count"], 7)
         self.assertEqual(pelmora["traits"]["weaknesses"], 1)
         self.assertFalse(pelmora["armies_missing"])
@@ -239,6 +242,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn("data/world.json", text)
         pelmora_text = block(text, "Pelmora")
         self.assertIn("note: no backfill", pelmora_text)
+        self.assertIn("levels 2 -> 3", pelmora_text)
         self.assertNotIn("growth pass due", pelmora_text)
         self.assertIn("Traits: 7 turn-effect traits, weakness present.", pelmora_text)
         self.assertIn("Starting armies: present (tier NPC, provinces 4, army 10, fleet 2).", pelmora_text)
@@ -255,6 +259,158 @@ class ReportTests(unittest.TestCase):
         self.assertIn("Trait section is under colonizer, expected expansionist.", yarveth_text)
         self.assertIn("Missing tech row.", yarveth_text)
         self.assertIn("Iskel\tmerchant", text)
+
+    def test_slash_separated_levels_are_stored_and_a_bad_cell_names_the_line(self) -> None:
+        path = self.ledger / "tracks.csv"
+        path.write_text(
+            "nation,cycle,type,provinces,levels_before,levels_after,levels_mid,note\n"
+            "Pelmora,6,expansionist,4,4/4/4/4/4,5 / 5 / 5 / 5 / 6,3,tracks\n",
+            encoding="utf-8",
+        )
+        row = npc_relations.parse_growth(path)["rows"][0]
+        self.assertEqual(row["levels_before"], [4, 4, 4, 4, 4])
+        self.assertEqual(row["levels_before_text"], "4/4/4/4/4")
+        self.assertEqual(row["levels_after"], [5, 5, 5, 5, 6])
+        self.assertEqual(row["levels_after_text"], "5 / 5 / 5 / 5 / 6")
+        self.assertEqual(row["levels_mid"], [3])
+        self.assertEqual(npc_relations.level_scalar(row["levels_before"]), 4)
+        self.assertEqual(npc_relations.compare_levels([4, 1], [4, 2]), -1)
+        self.assertEqual(npc_relations.compare_levels([1, 9], [8]), 1)
+        self.assertEqual(npc_relations.compare_levels([4, 4], [4, 4]), 0)
+        report = npc_relations.build_specials_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            6,
+            "Autumn",
+            personalities=self.ledger / "npc_personality.csv",
+            growth=path,
+            armies=self.ledger / "starting_armies.csv",
+            tech=self.ledger / "npc_tech.csv",
+            traits=self.ledger / "special-npc-traits-GM-ONLY.md",
+        )
+        pelmora = next(item for item in report["specials"] if item["name"] == "Pelmora")
+        self.assertIn("levels 4/4/4/4/4 -> 5 / 5 / 5 / 5 / 6", pelmora["growth_lines"][0])
+        bad = self.ledger / "bad_levels.csv"
+        bad.write_text(
+            "nation,cycle,type,provinces,levels_before,levels_after,note\n"
+            "Pelmora,6,expansionist,4,4/nope,5,bad\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError) as ctx:
+            npc_relations.parse_growth(bad)
+        self.assertIn("bad_levels.csv:2", str(ctx.exception))
+        self.assertIn("levels_before", str(ctx.exception))
+
+    def test_personality_file_prefers_the_specials_ledger_and_warns_when_both_exist(self) -> None:
+        specials = self.ledger / "specials"
+        specials.mkdir()
+        (specials / "npc_personality.csv").write_text(
+            "nation,personality,cycle_rolled,seed\nTarmeld,colonizer,2,12\n",
+            encoding="utf-8",
+        )
+        path, note = npc_relations.personality_file(None, specials, self.ledger)
+        self.assertEqual(path, specials / "npc_personality.csv")
+        self.assertIn("exactly one folder", note)
+        report = npc_relations.build_specials_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            6,
+            None,
+            personalities=path,
+            personality_note=note,
+            growth=self.ledger / "specials_growth.csv",
+            armies=self.ledger / "starting_armies.csv",
+            tech=self.ledger / "npc_tech.csv",
+            traits=self.ledger / "special-npc-traits-GM-ONLY.md",
+            specials_ledger=str(specials),
+        )
+        self.assertEqual([row["name"] for row in report["specials"]], ["Tarmeld"])
+        text = npc_relations.format_specials(report)
+        self.assertIn(f"Personality: {path}", text)
+        self.assertIn("exactly one folder", text)
+        (self.ledger / "npc_personality.csv").unlink()
+        only_specials, quiet = npc_relations.personality_file(None, specials, self.ledger)
+        self.assertEqual(only_specials, specials / "npc_personality.csv")
+        self.assertEqual(quiet, "")
+        (specials / "npc_personality.csv").unlink()
+        shutil.copy(FIXTURES / "npc_personality.csv", self.ledger / "npc_personality.csv")
+        only_main, quiet = npc_relations.personality_file(None, specials, self.ledger)
+        self.assertEqual(only_main, self.ledger / "npc_personality.csv")
+        self.assertEqual(quiet, "")
+
+    def test_a_name_alias_resolves_a_subject_and_a_special(self) -> None:
+        (self.ledger / "name_aliases.csv").write_text(
+            "alias,nation_name\nReed Crown,Pelmora\nHost of Tarmeld,Tarmeld\n",
+            encoding="utf-8",
+        )
+        vassals = (self.ledger / "vassal_loyalty.csv").read_text(encoding="utf-8")
+        (self.ledger / "vassal_loyalty.csv").write_text(
+            vassals.replace("Pelmora (Ada)", "Reed Crown", 1),
+            encoding="utf-8",
+        )
+        personalities = self.ledger / "only_alias_personality.csv"
+        personalities.write_text(
+            "nation,personality,cycle_rolled,seed\nHost of Tarmeld,colonizer,2,12\n",
+            encoding="utf-8",
+        )
+        blank = [""] * (len(npc_relations.ARMY_COLUMNS) - 2)
+        armies = self.ledger / "alias_armies.csv"
+        armies.write_text(
+            ",".join(npc_relations.ARMY_COLUMNS) + "\n" + ",".join(["Host of Tarmeld", "NPC", *blank]) + "\n",
+            encoding="utf-8",
+        )
+        subjects = self.subjects()
+        pairs = {(rel["overlord"]["name"], rel["subject"]["name"]) for rel in subjects["relationships"]}
+        self.assertIn(("Pelmora", "Tarmeld"), pairs)
+        self.assertNotIn("Reed Crown", {row["name"] for row in subjects["unknown"]})
+        specials = npc_relations.build_specials_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            6,
+            None,
+            personalities=personalities,
+            growth=self.ledger / "specials_growth.csv",
+            armies=armies,
+            tech=self.ledger / "npc_tech.csv",
+            traits=self.ledger / "special-npc-traits-GM-ONLY.md",
+        )
+        tarmeld = next(row for row in specials["specials"] if row["name"] == "Tarmeld")
+        self.assertTrue(tarmeld["resolved"])
+        self.assertFalse(tarmeld["armies_missing"])
+
+    def test_alias_check_lists_gaps_without_fuzzy_matching(self) -> None:
+        (self.ledger / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Pelmora,701,S701,1,NPC,1\n"
+            "Tarmeld,702,S702,1,NPC,1\n",
+            encoding="utf-8",
+        )
+        blank = [""] * (len(npc_relations.ARMY_COLUMNS) - 2)
+
+        def army_row(name: str) -> str:
+            return ",".join([name, "NPC", *blank])
+
+        (self.ledger / "starting_armies.csv").write_text(
+            ",".join(npc_relations.ARMY_COLUMNS)
+            + "\n"
+            + "\n".join(army_row(name) for name in ("Pelmora", "Host of Tarmeld", "Orphan Host", "Pelmora Host"))
+            + "\n",
+            encoding="utf-8",
+        )
+        bare = npc_relations.build_alias_check(self.ledger, ROOT / "data", ROOT, self.ledger)
+        self.assertEqual([row["name"] for row in bare["missing"]], ["Tarmeld"])
+        self.assertEqual(bare["orphans"], ["Host of Tarmeld", "Orphan Host", "Pelmora Host"])
+        (self.ledger / "name_aliases.csv").write_text(
+            "alias,nation_name\nThe Host of Tarmeld (Ada),Tarmeld\n",
+            encoding="utf-8",
+        )
+        filled = npc_relations.build_alias_check(self.ledger, ROOT / "data", ROOT, self.ledger)
+        self.assertEqual(filled["missing"], [])
+        self.assertEqual(filled["orphans"], ["Orphan Host", "Pelmora Host"])
+        self.assertTrue(filled["alias_files"])
 
     def test_a_growth_note_can_name_the_cycle_when_the_column_is_absent(self) -> None:
         path = self.ledger / "note_growth.csv"
@@ -370,6 +526,7 @@ class CommandTests(unittest.TestCase):
         specials = self.run_nb(["npc", "specials-due", "--cycle", "6", "--season", "Autumn"])
         self.assertTrue(specials.startswith("GM ONLY\n"))
         self.assertIn("Class: expansionist", specials)
+        self.assertIn(f"Personality: {self.ledger / 'npc_personality.csv'}", specials)
         dest = self.tmp / "specials-due.md"
         self.run_nb(["npc", "specials-due", "--cycle", "6", "--out", str(dest)])
         self.assertTrue(dest.read_text(encoding="utf-8").startswith("GM ONLY\n"))
@@ -422,6 +579,24 @@ class CommandTests(unittest.TestCase):
                 nb.main(["npc", "specials-due", "--cycle", "6", "--specials-ledger", str(ROOT)])
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn("inside the repo", err.getvalue())
+
+    def test_alias_check_exits_zero_and_a_bad_level_exits_two(self) -> None:
+        text = self.run_nb(["npc", "aliases", "--check"])
+        self.assertIn("Name alias check.", text)
+        self.assertIn("Tarmeld", text)
+        bad = self.tmp / "bad_levels.csv"
+        bad.write_text(
+            "nation,cycle,type,provinces,levels_before,levels_after,note\n"
+            "Pelmora,6,expansionist,4,4/nope,5,bad\n",
+            encoding="utf-8",
+        )
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "specials-due", "--cycle", "6", "--growth", str(bad)])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("bad_levels.csv:2", err.getvalue())
+        self.assertIn("levels_before", err.getvalue())
 
     def test_paths_inside_the_repo_are_refused(self) -> None:
         err = StringIO()
