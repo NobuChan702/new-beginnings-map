@@ -1032,6 +1032,54 @@ def _activity_cycle(row: dict) -> int | None:
     return int(row["cycle_built"])
 
 
+PLAYER_TIERS = {"minor", "regional", "major"}
+
+
+def nation_class(tier: str) -> str:
+    """NPC, player, or unclassified.
+
+    A player tier is minor, regional, or major, the same tiers ``npc reconcile``
+    treats as players. A blank or any other tier is unclassified.
+    """
+    key = str(tier or "").strip().casefold()
+    if key == "npc":
+        return "npc"
+    if key in PLAYER_TIERS:
+        return "player"
+    return "unclassified"
+
+
+def _classify_nations(resolver: name_key.NameResolver, economy_rows: list[dict]) -> dict[str, list[str]]:
+    """Every nation_id_map row, plus economy rows that are not already in that map."""
+    classes: dict[str, list[str]] = {"npc": [], "player": [], "unclassified": []}
+    seen: set[str] = set()
+
+    def add(name: str, tier: str, ident: str) -> None:
+        marker = ident or name_key.normalize_name(name)
+        if not marker or marker in seen:
+            return
+        seen.add(marker)
+        label = str(name).strip() or marker
+        classes[nation_class(tier)].append(label)
+
+    for record in resolver.by_id.values():
+        if record.get("source") != "nation_id_map":
+            continue
+        add(str(record.get("display") or record["id"]), str(record.get("tier") or ""), str(record["id"]))
+    for row in economy_rows:
+        hit = resolver.resolve(row["nation"])
+        if hit.via == "ambiguous":
+            add(row["nation"], row.get("tier") or "", "ambiguous:" + name_key.normalize_name(row["nation"]))
+            continue
+        ident = hit.key or name_key.normalize_name(row["nation"])
+        if (hit.nation_id and hit.nation_id in seen) or ident in seen:
+            continue
+        add(hit.display or row["nation"], hit.tier or row.get("tier") or "", ident)
+    for names in classes.values():
+        names.sort(key=str.casefold)
+    return classes
+
+
 def build_npc_report(
     ledger: Path,
     data_dir: Path,
@@ -1268,8 +1316,8 @@ def build_npc_report(
         seen_keys.add(marker)
         seen_unresolved.append(row)
     income_only = [row["name"] for row in nations if row["tier"].casefold() == "npc" and row["income_positive"] and row["empty"]]
-    npc_count = sum(1 for row in nations if row["tier"].casefold() == "npc")
     with_activity = sum(1 for row in nations if row["tier"].casefold() == "npc" and not row["empty"])
+    classes = _classify_nations(resolver, economy_rows)
     return {
         "command": "npc state",
         "cycle": cycle_n,
@@ -1282,7 +1330,12 @@ def build_npc_report(
         "unresolved": seen_unresolved,
         "nations": nations,
         "summary": {
-            "npc_nations": npc_count,
+            "npc_nations": len(classes["npc"]),
+            "player_nations": len(classes["player"]),
+            "unclassified": len(classes["unclassified"]),
+            "unclassified_nations": list(classes["unclassified"]),
+            "by_class": {name: list(labels) for name, labels in classes.items()},
+            "classes": {name: len(labels) for name, labels in classes.items()},
             "with_activity": with_activity,
             "income_only_count": len(income_only),
             "income_only": income_only,
@@ -1394,6 +1447,8 @@ def format_npc_summary(report: dict, *, include_unresolved: bool = True) -> str:
         f"NPC summary for Cycle {report['cycle']} (year {report['year']}) {report['season']}.",
         "Counts nations with income only and no spend, research, or build activity this cycle.",
         f"NPC nations: {summary['npc_nations']}",
+        f"Player nations: {summary.get('player_nations', 0)}",
+        f"Unclassified: {summary.get('unclassified', 0)}",
         f"With activity this cycle: {summary['with_activity']}",
         f"Income only, no spend / no research / no builds this cycle: {summary['income_only_count']}",
     ]
@@ -1401,6 +1456,10 @@ def format_npc_summary(report: dict, *, include_unresolved: bool = True) -> str:
         lines.extend(summary["income_only"])
     else:
         lines.append("None.")
+    unclassified = summary.get("unclassified_nations") or []
+    if unclassified:
+        lines.append("Unclassified:")
+        lines.extend(unclassified)
     if include_unresolved and report["unresolved"]:
         lines.append("Unresolved names:")
         for row in report["unresolved"]:

@@ -452,9 +452,47 @@ class StateTests(unittest.TestCase):
         names = {row["name"] for row in report["nations"]}
         self.assertIn("Vesper Hold", names)
         self.assertNotIn("Vesper Hold", report["summary"]["income_only"])
+        self.assertEqual(report["summary"]["classes"]["player"], 1)
         one = self.report(5, "Autumn", nation="702")
         self.assertEqual([row["name"] for row in one["nations"]], ["Tarmeld"])
         self.assertIn(npc_ledger.EMPTY_ACTIVITY, npc_ledger.format_npc_state(one))
+
+    def test_summary_lists_every_map_and_economy_nation(self) -> None:
+        (self.tmp / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Pelmora,701,S701,1,NPC,1\n"
+            "Vesper Hold,704,S704,1,minor,1\n"
+            "Dunmere,708,S708,1,,1\n"
+            "Oddling,709,S709,1,vassal,1\n",
+            encoding="utf-8",
+        )
+        fields = npc_ledger.ECONOMY_FIELDS
+        rows = [("Pelmora", "NPC"), ("Brannoc", "NPC"), ("Iskel", "major")]
+        body = [",".join(fields)]
+        for nation, tier in rows:
+            body.append(",".join([nation, tier] + ["0"] * (len(fields) - 2)))
+        economy = self.tmp / "economy_state.csv"
+        economy.write_text("\n".join(body) + "\n", encoding="utf-8")
+        report = npc_ledger.build_npc_report(
+            self.tmp,
+            ROOT / "data",
+            5,
+            "Autumn",
+            economy=economy,
+            world=EMPTY_WORLD,
+        )
+        classes = report["summary"]["by_class"]
+        self.assertEqual(classes["npc"], ["Brannoc", "Pelmora"])
+        self.assertEqual(classes["player"], ["Iskel", "Vesper Hold"])
+        self.assertEqual(classes["unclassified"], ["Dunmere", "Oddling"])
+        self.assertEqual(report["summary"]["classes"], {"npc": 2, "player": 2, "unclassified": 2})
+        text = npc_ledger.format_npc_summary(report)
+        self.assertIn("NPC nations: 2", text)
+        self.assertIn("Player nations: 2", text)
+        self.assertIn("Unclassified: 2", text)
+        self.assertIn("Unclassified:\nDunmere\nOddling", text)
+        self.assertNotIn("\nVesper Hold\n", text)
+        self.assertNotIn("\nBrannoc\n", "\n" + text)
 
 
 class ExperienceTests(unittest.TestCase):
@@ -547,10 +585,15 @@ class CommandTests(unittest.TestCase):
         shutil.copy(self.exports / "buildings-current.csv", self.ledger / "buildings-current.csv")
         text = self.run_nb(["npc", "state", "--summary", "--cycle", "5", "--season", "Autumn"])
         self.assertIn("Income only, no spend / no research / no builds this cycle: 2", text)
+        self.assertIn("NPC nations: 5", text)
+        self.assertIn("Player nations: 1", text)
+        self.assertIn("Unclassified: 0", text)
         self.assertNotIn("Stocks:", text)
         raw = self.run_nb(["npc", "state", "--summary", "--json", "--cycle", "5", "--season", "Autumn"])
         payload = json.loads(raw)
         self.assertEqual(payload["income_only"], ["Tarmeld", "Yarveth"])
+        self.assertEqual(payload["classes"], {"npc": 5, "player": 1, "unclassified": 0})
+        self.assertEqual(payload["by_class"]["player"], ["Vesper Hold"])
         explicit = self.run_nb(
             [
                 "npc",

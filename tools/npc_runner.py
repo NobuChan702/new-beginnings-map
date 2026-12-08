@@ -42,6 +42,14 @@ NOT_CLEARED = "NOT CLEARED TO POST"
 RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 TEMPLATE_KEYS = ("cycle", "season", "seed_base", "ledger", "run_dir", "nation")
 ROLLS_ENV = "NB_ROLLS_LOG"
+SPECIALS_ENV = "NB_SPECIALS_LEDGER_DIR"
+# Growth, traits, starting armies, and tech live in this directory when it is set.
+SPECIALS_FILES = (
+    ("growth", "specials_growth.csv"),
+    ("armies", "starting_armies.csv"),
+    ("tech", "npc_tech.csv"),
+    ("traits", "special-npc-traits-GM-ONLY.md"),
+)
 STAGE_FIELDS = (
     "name",
     "modes",
@@ -218,9 +226,40 @@ def load_config(path: Path) -> dict:
         "income_only_allowlist": list(allow),
         "reconcile": _reconcile_settings(data),
         "rolls_log": rolls,
+        "specials_ledger_dir": _specials_ledger_setting(data),
         "stages": cleaned,
         "note": data.get("note") if isinstance(data.get("note"), str) else "",
     }
+
+
+def _specials_ledger_setting(data: dict) -> str | None:
+    raw = data.get("specials_ledger_dir", None)
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("specials_ledger_dir must be a path")
+    return raw.strip()
+
+
+def _parse_exclude(name: str, raw: dict) -> list[str]:
+    exclude = raw.get("exclude") or []
+    if not isinstance(exclude, list) or any(not isinstance(item, str) for item in exclude):
+        raise ValueError(f"{name} foreach exclude must be a list of names")
+    return list(exclude)
+
+
+def _parse_require_in(name: str, raw: dict) -> list[dict]:
+    require = raw.get("require_in") or []
+    if not isinstance(require, list):
+        raise ValueError(f"{name} foreach require_in must be a list")
+    cleaned = []
+    for index, item in enumerate(require, start=1):
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("column"), str):
+            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
+        if not item["path"].strip() or not item["column"].strip():
+            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
+        cleaned.append({"path": item["path"].strip(), "column": item["column"].strip()})
+    return cleaned
 
 
 def _parse_foreach(name: str, raw, kind: str, seeded: bool) -> dict | None:
@@ -232,31 +271,43 @@ def _parse_foreach(name: str, raw, kind: str, seeded: bool) -> dict | None:
         raise ValueError(f"{name} foreach cannot be seeded")
     if not isinstance(raw, dict):
         raise ValueError(f"{name} foreach must be an object")
-    if raw.get("source") != "csv":
-        raise ValueError(f"{name} foreach source must be csv")
+    source = raw.get("source")
+    exclude = _parse_exclude(name, raw)
+    if source == "nation_id_map":
+        if raw.get("require_in"):
+            raise ValueError(f"{name} foreach source nation_id_map uses filter, not require_in")
+        key = raw.get("key", "sheet_id")
+        if key not in ("sheet_id", "nation_name"):
+            raise ValueError(f"{name} foreach key must be sheet_id or nation_name")
+        filt = raw.get("filter", "starting_armies")
+        if filt != "starting_armies":
+            raise ValueError(f"{name} foreach filter must be starting_armies")
+        path = raw.get("path") or "{ledger}/nation_id_map.csv"
+        if not isinstance(path, str) or not path.strip():
+            raise ValueError(f"{name} foreach path must be a csv path")
+        return {
+            "source": "nation_id_map",
+            "path": path.strip(),
+            "column": key,
+            "key": key,
+            "filter": "starting_armies",
+            "require_in": [],
+            "exclude": exclude,
+        }
+    if source != "csv":
+        raise ValueError(f"{name} foreach source must be csv or nation_id_map")
     path = raw.get("path")
     column = raw.get("column")
     if not isinstance(path, str) or not path.strip() or not isinstance(column, str) or not column.strip():
         raise ValueError(f"{name} foreach needs a csv path and column")
-    require = raw.get("require_in") or []
-    if not isinstance(require, list):
-        raise ValueError(f"{name} foreach require_in must be a list")
-    cleaned_require = []
-    for index, item in enumerate(require, start=1):
-        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("column"), str):
-            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
-        if not item["path"].strip() or not item["column"].strip():
-            raise ValueError(f"{name} foreach require_in item {index} needs a path and column")
-        cleaned_require.append({"path": item["path"].strip(), "column": item["column"].strip()})
-    exclude = raw.get("exclude") or []
-    if not isinstance(exclude, list) or any(not isinstance(item, str) for item in exclude):
-        raise ValueError(f"{name} foreach exclude must be a list of names")
     return {
         "source": "csv",
         "path": path.strip(),
         "column": column.strip(),
-        "require_in": cleaned_require,
-        "exclude": list(exclude),
+        "key": column.strip(),
+        "filter": None,
+        "require_in": _parse_require_in(name, raw),
+        "exclude": exclude,
     }
 
 
@@ -995,43 +1046,125 @@ def _write_combined(folder: Path, order: list[str], records: dict) -> Path:
     return path
 
 
+def _fail_foreach(stage: dict, row: dict, err: ValueError) -> None:
+    row["status"] = "failed"
+    row["started"] = row["started"] or _now()
+    row["finished"] = _now()
+    row["message"] = str(err)
+    print(f"stage {stage['name']}: failed")
+    print(row["message"])
+    raise _Stop("failed") from err
+
+
+def _csv_header(path: Path) -> list[str]:
+    import name_key
+
+    if not path.is_file():
+        return []
+    rows = name_key.read_table(path)
+    if not rows:
+        return []
+    return [name_key.header_key(cell) for cell in rows[0]]
+
+
+def _csv_is_nation_map(path: Path) -> bool:
+    header = _csv_header(path)
+    return "nation_name" in header and "sheet_id" in header
+
+
+def _table_dicts(path: Path) -> list[dict]:
+    import name_key
+
+    if not path.is_file():
+        raise ValueError(f"foreach file not found: {path}")
+    rows = name_key.read_table(path)
+    if not rows:
+        raise ValueError(f"{path.name} is empty")
+    header = [name_key.header_key(cell) for cell in rows[0]]
+    if "nation_name" not in header or "sheet_id" not in header:
+        raise ValueError(f"{path.name} needs nation_name and sheet_id")
+    found = []
+    for record in rows[1:]:
+        item = {key: (record[index].strip() if index < len(record) else "") for index, key in enumerate(header)}
+        if any(item.values()):
+            found.append(item)
+    return found
+
+
+def _column_keys(path: Path, column: str) -> set[str]:
+    keys: set[str] = set()
+    for cell in _csv_column(path, column):
+        keys |= _name_labels(cell)
+    return keys
+
+
+def _plan_map_nations(rows: list[dict], key: str, required: list, excluded: set[str]) -> list[dict]:
+    """Keep a map row when its nation_name or sheet_id is in each required column.
+
+    The value passed to the script is ``key`` (sheet_id unless the stage says nation_name).
+    """
+    planned = []
+    seen: set[str] = set()
+    for record in rows:
+        labels: set[str] = set()
+        if record.get("nation_name"):
+            labels |= _name_labels(record["nation_name"])
+        if record.get("sheet_id"):
+            labels |= _name_labels(record["sheet_id"])
+        if labels & excluded:
+            continue
+        raw = str(record.get(key) or "").strip()
+        token = raw or str(record.get("nation_name") or "").strip() or str(record.get("sheet_id") or "").strip()
+        if not token:
+            continue
+        fold = token.casefold()
+        if fold in seen:
+            continue
+        seen.add(fold)
+        missing = next((filename for filename, keys in required if not (labels & keys)), None)
+        if missing:
+            planned.append({"name": token, "skip": f"skipped: no {missing} row"})
+        elif not raw:
+            planned.append({"name": token, "skip": f"skipped: no {key}"})
+        else:
+            planned.append({"name": raw, "skip": None})
+    return planned
+
+
 def _execute_foreach(stage: dict, state: dict, row: dict, root: Path, argv_template: list, dry_run: bool) -> None:
     """Run argv once per name. Failures are collected. Resume repeats failed and unrun names."""
     spec = stage["foreach"]
     values = _values(state, "")
     source = _seed_source_path(state, _render(spec["path"], values))
     refuse_outside(source, root, "foreach path")
-    try:
-        names = _csv_column(source, spec["column"])
-    except ValueError as err:
-        row["status"] = "failed"
-        row["started"] = row["started"] or _now()
-        row["finished"] = _now()
-        row["message"] = str(err)
-        print(f"stage {stage['name']}: failed")
-        print(row["message"])
-        raise _Stop("failed") from err
     excluded: set[str] = set()
     for item in spec["exclude"]:
         excluded |= _name_labels(item)
     required = []
-    for item in spec["require_in"]:
-        path = _seed_source_path(state, _render(item["path"], values))
-        refuse_outside(path, root, "foreach path")
-        try:
-            column = _csv_column(path, item["column"])
-        except ValueError as err:
-            row["status"] = "failed"
-            row["started"] = row["started"] or _now()
-            row["finished"] = _now()
-            row["message"] = str(err)
-            print(f"stage {stage['name']}: failed")
-            print(row["message"])
-            raise _Stop("failed") from err
-        keys: set[str] = set()
-        for cell in column:
-            keys |= _name_labels(cell)
-        required.append((path.name, keys))
+    try:
+        if spec.get("source") == "nation_id_map":
+            armies = Path(state.get("specials_ledger") or state["ledger"]) / "starting_armies.csv"
+            refuse_outside(armies, root, "foreach path")
+            required.append((armies.name, _column_keys(armies, "nation")))
+        else:
+            for item in spec["require_in"]:
+                path = _seed_source_path(state, _render(item["path"], values))
+                refuse_outside(path, root, "foreach path")
+                required.append((path.name, _column_keys(path, item["column"])))
+        use_map = spec.get("source") == "nation_id_map" or bool(spec.get("require_in") and _csv_is_nation_map(source))
+        if use_map:
+            key = spec.get("key") or spec.get("column") or "sheet_id"
+            planned = _plan_map_nations(_table_dicts(source), key, required, excluded)
+            if dry_run:
+                matched = sum(1 for item in planned if not item["skip"])
+                print(f"dry-run: {matched} nations matched")
+            names = [item["name"] for item in planned]
+            skip_for = {item["name"]: item["skip"] for item in planned if item["skip"]}
+        else:
+            names = _csv_column(source, spec["column"])
+            skip_for = {}
+    except ValueError as err:
+        _fail_foreach(stage, row, err)
     records = row.get("names") if isinstance(row.get("names"), dict) else {}
     folder = Path(state["run_dir"]) / "reports" / stage["name"]
     folder.mkdir(parents=True, exist_ok=True)
@@ -1059,12 +1192,15 @@ def _execute_foreach(stage: dict, state: dict, row: dict, root: Path, argv_templ
     failed: list[str] = []
     considered: list[str] = []
     for index, nation in enumerate(names):
-        if _name_labels(nation) & excluded:
+        if not use_map and _name_labels(nation) & excluded:
             continue
         considered.append(nation)
-        missing = next((filename for filename, keys in required if not (_name_labels(nation) & keys)), None)
-        if missing:
-            message = f"skipped: no {missing} row"
+        if use_map:
+            message = skip_for.get(nation)
+        else:
+            missing = next((filename for filename, keys in required if not (_name_labels(nation) & keys)), None)
+            message = f"skipped: no {missing} row" if missing else None
+        if message:
             records[nation] = {"exit_code": None, "message": message, "status": "skipped", "stderr_log": None, "stdout_log": None}
             print(f"{stage['name']} {nation}: {message}")
             continue
@@ -1312,6 +1448,19 @@ def _optional_file(ledger: Path, name: str) -> Path | None:
     return None
 
 
+def _files_in(directory: Path, specs: tuple[tuple[str, str], ...]) -> tuple[dict[str, Path | None], list[str]]:
+    paths: dict[str, Path | None] = {}
+    missing: list[str] = []
+    for key, filename in specs:
+        candidate = directory / filename
+        if candidate.is_file():
+            paths[key] = candidate
+        else:
+            paths[key] = None
+            missing.append(filename)
+    return paths, missing
+
+
 def evaluate_gates(
     ledger: Path,
     data_dir: Path,
@@ -1320,6 +1469,7 @@ def evaluate_gates(
     season: str,
     allowlist: list[str],
     reconcile: dict | None = None,
+    specials_dir: Path | None = None,
 ) -> dict:
     import npc_ledger
     import npc_relations
@@ -1335,34 +1485,23 @@ def evaluate_gates(
         buildings=_optional_file(ledger, "buildings-current.csv"),
         wars=_optional_file(ledger, "wars.csv"),
     )
-    specs = (
-        ("personalities", npc_relations.PERSONALITY_NAME),
-        ("growth", npc_relations.GROWTH_NAME),
-        ("armies", npc_relations.ARMIES_NAME),
-        ("tech", npc_relations.TECH_NAME),
-        ("traits", npc_relations.TRAITS_NAME),
-    )
-    paths: dict[str, Path | None] = {}
-    missing: list[str] = []
-    for key, filename in specs:
-        candidate = ledger / filename
-        if candidate.is_file():
-            paths[key] = candidate
-        else:
-            paths[key] = None
-            missing.append(filename)
+    specials_root = specials_dir or ledger
+    personalities, missing = _files_in(ledger, (("personalities", npc_relations.PERSONALITY_NAME),))
+    specials_paths, specials_missing = _files_in(specials_root, SPECIALS_FILES)
+    missing.extend(specials_missing)
     specials = npc_relations.build_specials_report(
         ledger,
         data_dir,
         root,
         cycle,
         season,
-        personalities=paths["personalities"],
-        growth=paths["growth"],
-        armies=paths["armies"],
-        tech=paths["tech"],
-        traits=paths["traits"],
+        personalities=personalities["personalities"],
+        growth=specials_paths["growth"],
+        armies=specials_paths["armies"],
+        tech=specials_paths["tech"],
+        traits=specials_paths["traits"],
         missing_files=missing,
+        specials_ledger=str(specials_root),
     )
     income_only = list(summary["summary"]["income_only"])
     blocked = [name for name in income_only if not _allowlisted(name, allowlist)]
@@ -1434,7 +1573,17 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
         )
     allowlist = _read_allowlist(state, root)
     reconcile = _read_reconcile(state, root)
-    result = evaluate_gates(ledger, data_dir, root, int(state["cycle"]), state["season"], allowlist, reconcile)
+    specials_dir = Path(state["specials_ledger"]) if state.get("specials_ledger") else ledger
+    result = evaluate_gates(
+        ledger,
+        data_dir,
+        root,
+        int(state["cycle"]),
+        state["season"],
+        allowlist,
+        reconcile,
+        specials_dir,
+    )
     previous = state.get("gates") or {}
     confirmed = bool(previous.get("confirmed")) and previous.get("specials_findings") == result["specials_findings"]
     if confirm == GATES_NAME:
@@ -1466,6 +1615,7 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
     (log_dir / "gates-specials.txt").write_text(result["specials_text"] + "\n", encoding="utf-8")
     (log_dir / "gates-reconcile.txt").write_text(result["reconcile_text"] + "\n", encoding="utf-8")
     print("Closing gates")
+    print(f"Specials ledger: {specials_dir}")
     print(result["summary_text"])
     print(result["reconcile_text"])
     if reconcile_blocked:
@@ -1560,10 +1710,22 @@ def _check_definitions(state: dict, root: Path) -> None:
             extras.append(_seed_source_path(state, _render(foreach["path"], values)))
             for item in foreach["require_in"]:
                 extras.append(_seed_source_path(state, _render(item["path"], values)))
+            if foreach.get("source") == "nation_id_map":
+                extras.append(Path(state.get("specials_ledger") or state["ledger"]) / "starting_armies.csv")
         _check_paths(root, cwd, argv, writes, extras)
 
 
-def execute(state: dict, ledger: Path, data_dir: Path, root: Path, confirm: str | None) -> int:
+def execute(
+    state: dict,
+    ledger: Path,
+    data_dir: Path,
+    root: Path,
+    confirm: str | None,
+    specials_flag: str | None = None,
+) -> int:
+    state["specials_ledger"] = str(
+        resolve_specials_ledger(specials_flag, ledger, root, _specials_setting(state, root))
+    )
     if confirm and confirm != GATES_NAME:
         row = _stage_row(state, confirm)
         if row["status"] != "waiting_manual":
@@ -1596,6 +1758,7 @@ def start_run(
     cycle: int,
     season: str,
     dry_run: bool,
+    specials_flag: str | None = None,
 ) -> int:
     config = load_config(config_path)
     cycle_n, season_name = _canonical(data_dir, cycle, season)
@@ -1623,6 +1786,7 @@ def start_run(
         "run_dir": str(run_dir),
         "run_id": run_id,
         "season": season_name,
+        "specials_ledger": str(resolve_specials_ledger(specials_flag, ledger, root, config.get("specials_ledger_dir"))),
         "stages": [_blank_stage(stage["name"]) for stage in definitions],
         "updated": _now(),
         "version": 1,
@@ -1633,10 +1797,18 @@ def start_run(
     print(f"run {run_id}" + (" dry-run" if dry_run else ""))
     print(f"{mode} cycle {cycle_n} {season_name}")
     save_state(ledger, state)
-    return execute(state, ledger, data_dir, root, None)
+    return execute(state, ledger, data_dir, root, None, specials_flag)
 
 
-def resume_run(ledger: Path, root: Path, data_dir: Path, run_id: str, confirm: str | None, dry_run: bool) -> int:
+def resume_run(
+    ledger: Path,
+    root: Path,
+    data_dir: Path,
+    run_id: str,
+    confirm: str | None,
+    dry_run: bool,
+    specials_flag: str | None = None,
+) -> int:
     state = load_state(ledger, run_id)
     if dry_run and not state.get("dry_run"):
         raise ValueError(f"{run_id} is not a dry run. Start a new run with --dry-run.")
@@ -1646,7 +1818,7 @@ def resume_run(ledger: Path, root: Path, data_dir: Path, run_id: str, confirm: s
     else:
         print(f"run {run_id}")
     state["root"] = str(Path(root).resolve())
-    return execute(state, ledger, data_dir, root, confirm)
+    return execute(state, ledger, data_dir, root, confirm, specials_flag)
 
 
 def rollback(ledger: Path, run_id: str, stage_name: str) -> str:
@@ -1736,7 +1908,15 @@ def run_from_args(args, root: Path, data_dir: Path) -> int:
     if getattr(args, "stage", None):
         raise ValueError("--stage is used with --rollback")
     if getattr(args, "resume", None):
-        return resume_run(ledger, root, data_dir, args.resume, getattr(args, "confirm", None), dry_run)
+        return resume_run(
+            ledger,
+            root,
+            data_dir,
+            args.resume,
+            getattr(args, "confirm", None),
+            dry_run,
+            getattr(args, "specials_ledger", None),
+        )
     if getattr(args, "confirm", None):
         raise ValueError("--confirm is used with --resume")
     mode = getattr(args, "mode", None)
@@ -1745,7 +1925,62 @@ def run_from_args(args, root: Path, data_dir: Path) -> int:
     if not mode or cycle is None or not season:
         raise ValueError("npc run needs --mode, --cycle, and --season")
     config_path = resolve_config(getattr(args, "config", None), ledger, root)
-    return start_run(ledger, root, data_dir, config_path, mode, int(cycle), season, dry_run)
+    return start_run(
+        ledger,
+        root,
+        data_dir,
+        config_path,
+        mode,
+        int(cycle),
+        season,
+        dry_run,
+        getattr(args, "specials_ledger", None),
+    )
+
+
+def configured_specials_ledger(ledger: Path, config_path: Path | None = None) -> str | None:
+    """The specials_ledger_dir string from npc_runner.json, or None when the file or key is absent."""
+    path = config_path if config_path is not None else ledger / CONFIG_NAME
+    if not path.is_file():
+        if config_path is not None:
+            raise ValueError(f"runner config not found: {path}")
+        return None
+    return _specials_ledger_setting(_load_json(path))
+
+
+def _specials_setting(state: dict, root: Path) -> str | None:
+    raw = state.get("config_path")
+    if not raw:
+        return None
+    path = Path(raw)
+    if not path.is_file():
+        return None
+    refuse_outside(path, root, "config path")
+    return configured_specials_ledger(Path(state["ledger"]), path)
+
+
+def resolve_specials_ledger(explicit: str | None, ledger: Path, root: Path, config_value: str | None = None) -> Path:
+    """Directory for growth, traits, armies, and tech.
+
+    Lookup is the flag, then NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir, then the ledger directory.
+    """
+    env = os.environ.get(SPECIALS_ENV, "").strip()
+    if explicit not in (None, ""):
+        raw = str(explicit).strip()
+    elif env:
+        raw = env
+    elif config_value:
+        raw = str(config_value).strip()
+    else:
+        raw = str(ledger)
+    rendered = raw.replace("{ledger}", str(ledger))
+    path = Path(rendered).expanduser()
+    if not path.is_absolute():
+        path = Path(ledger) / path
+    resolved = refuse_outside(path, root, "specials ledger")
+    if resolved.exists() and not resolved.is_dir():
+        raise ValueError(f"specials ledger is not a directory: {resolved}")
+    return resolved
 
 
 def _config_rolls_template(ledger: Path) -> str | None:

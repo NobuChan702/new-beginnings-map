@@ -72,8 +72,10 @@ class RunnerCase(unittest.TestCase):
         self.scripts.mkdir()
         self.env = os.environ.get("NB_LEDGER_DIR")
         self.rolls_env = os.environ.get("NB_ROLLS_LOG")
+        self.specials_env = os.environ.get("NB_SPECIALS_LEDGER_DIR")
         os.environ["NB_LEDGER_DIR"] = str(self.ledger)
         os.environ.pop("NB_ROLLS_LOG", None)
+        os.environ.pop("NB_SPECIALS_LEDGER_DIR", None)
         self.err = ""
         self.code = 0
 
@@ -86,6 +88,10 @@ class RunnerCase(unittest.TestCase):
             os.environ.pop("NB_ROLLS_LOG", None)
         else:
             os.environ["NB_ROLLS_LOG"] = self.rolls_env
+        if self.specials_env is None:
+            os.environ.pop("NB_SPECIALS_LEDGER_DIR", None)
+        else:
+            os.environ["NB_SPECIALS_LEDGER_DIR"] = self.specials_env
         shutil.rmtree(self.tmp)
 
     def invoke(self, argv: list[str]) -> str:
@@ -186,8 +192,13 @@ class ExampleTests(unittest.TestCase):
         self.assertIn("no candidates to roll", by_name["coalitions"]["skip_exit_patterns"])
         self.assertIn("unplaced", by_name["income"]["exit_branches"]["2"])
         self.assertIn("KeyError", by_name["income"]["exit_branches"]["1"])
-        self.assertEqual(by_name["income"]["foreach"]["column"], "sheet_id")
-        self.assertEqual(by_name["income"]["foreach"]["require_in"][0]["column"], "nation")
+        self.assertEqual(by_name["income"]["foreach"]["source"], "nation_id_map")
+        self.assertEqual(by_name["income"]["foreach"]["key"], "sheet_id")
+        self.assertEqual(by_name["income"]["foreach"]["filter"], "starting_armies")
+        income = next(row for row in loaded["stages"] if row["name"] == "income")
+        self.assertEqual(income["foreach"]["key"], "sheet_id")
+        self.assertEqual(income["foreach"]["filter"], "starting_armies")
+        self.assertEqual(loaded["specials_ledger_dir"], "/PLACEHOLDER/specials-ledger")
         self.assertIn("{nation}", by_name["income"]["argv"])
         self.assertIsNone(by_name["trade_income"].get("foreach"))
         self.assertIsNone(by_name["audit_check"]["argv"][-1])
@@ -919,6 +930,193 @@ class RunTests(RunnerCase):
         self.assertEqual(self.code, 2)
         self.assertIn("rolls log not found", self.err)
         self.assertFalse(missing.exists())
+
+    def test_foreach_joins_sheet_codes_to_army_names(self) -> None:
+        calls = self.tmp / "calls.txt"
+        script = self.script(
+            "income.py",
+            "import pathlib, sys\n"
+            f"path = pathlib.Path({str(calls)!r})\n"
+            "with path.open('a', encoding='utf-8') as handle:\n"
+            "    handle.write(sys.argv[1] + '\\n')\n",
+        )
+        self.quiet_gates()
+        (self.ledger / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Pelmora,701,S701,1,NPC,1\n"
+            "Tarmeld,702,S702,1,NPC,1\n"
+            "  Quelmor ,703,S703,1,NPC,1\n"
+            "NoArmy,704,S704,1,NPC,1\n"
+            "Out,705,S705,1,NPC,1\n",
+            encoding="utf-8",
+        )
+        blank = [""] * (len(npc_relations.ARMY_COLUMNS) - 2)
+
+        def army_row(name: str) -> str:
+            return ",".join([name, "NPC", *blank])
+
+        (self.ledger / "starting_armies.csv").write_text(
+            ",".join(npc_relations.ARMY_COLUMNS)
+            + "\n"
+            + "\n".join(army_row(name) for name in ("Pelmora (Ada)", "s702", "the quelmor"))
+            + "\n",
+            encoding="utf-8",
+        )
+        (self.ledger / "aliases.csv").write_text("alias,canonical\ns702,Tarmeld\n", encoding="utf-8")
+
+        def use(foreach: dict) -> None:
+            self.write_config(
+                [
+                    stage(
+                        "income",
+                        kind="report",
+                        argv=[PY, str(script), "{nation}"],
+                        cwd=str(self.scripts),
+                        dry_argv=[PY, str(script), "{nation}"],
+                        foreach=foreach,
+                    )
+                ]
+            )
+
+        use(
+            {
+                "source": "nation_id_map",
+                "key": "sheet_id",
+                "filter": "starting_armies",
+                "exclude": ["Out"],
+            }
+        )
+        dry = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, dry + self.err)
+        self.assertIn("dry-run: 3 nations matched", dry)
+        self.assertIn("income S704: skipped: no starting_armies.csv row", dry)
+        self.assertNotIn("Out:", dry)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["S701", "S702", "S703"])
+        calls.write_text("", encoding="utf-8")
+        use(
+            {
+                "source": "nation_id_map",
+                "filter": "starting_armies",
+                "exclude": ["Out"],
+            }
+        )
+        omitted = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, omitted + self.err)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["S701", "S702", "S703"])
+        calls.write_text("", encoding="utf-8")
+        use(
+            {
+                "source": "csv",
+                "path": str(self.ledger / "nation_id_map.csv"),
+                "column": "sheet_id",
+                "require_in": [{"path": str(self.ledger / "starting_armies.csv"), "column": "nation"}],
+                "exclude": ["Out"],
+            }
+        )
+        legacy = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, legacy + self.err)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["S701", "S702", "S703"])
+        calls.write_text("", encoding="utf-8")
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        for name in ("specials_growth.csv", "npc_tech.csv", "special-npc-traits-GM-ONLY.md"):
+            (specials / name).write_text((self.ledger / name).read_text(encoding="utf-8"), encoding="utf-8")
+        (self.ledger / "starting_armies.csv").rename(specials / "starting_armies.csv")
+        body = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        body["specials_ledger_dir"] = str(specials)
+        body["stages"][0]["foreach"] = {
+            "source": "nation_id_map",
+            "key": "nation_name",
+            "filter": "starting_armies",
+            "exclude": ["Out"],
+        }
+        (self.ledger / "npc_runner.json").write_text(json.dumps(body), encoding="utf-8")
+        named = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, named + self.err)
+        self.assertEqual(calls.read_text(encoding="utf-8").splitlines(), ["Pelmora", "Tarmeld", "Quelmor"])
+        self.write_config(
+            [
+                stage(
+                    "income",
+                    argv=[PY, str(script)],
+                    cwd=str(self.scripts),
+                    foreach={"source": "nation_id_map", "key": "nation_id", "filter": "starting_armies"},
+                )
+            ]
+        )
+        self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("sheet_id or nation_name", self.err)
+
+    def test_specials_ledger_order_and_gate_names_the_directory(self) -> None:
+        self.quiet_gates()
+        script = self.script("noop.py", "raise SystemExit(0)\n")
+        wrong = self.tmp / "wrong"
+        wrong.mkdir()
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        names = (
+            "specials_growth.csv",
+            "starting_armies.csv",
+            "npc_tech.csv",
+            "special-npc-traits-GM-ONLY.md",
+        )
+        for name in names:
+            (self.ledger / name).rename(specials / name)
+        self.write_config(
+            [stage("noop", argv=[PY, str(script)], cwd=str(self.scripts), dry_argv=[PY, str(script)])],
+            specials_ledger_dir=str(wrong),
+        )
+        missed = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn(f"Specials ledger: {wrong.resolve()}", missed)
+        self.assertIn("missing file: specials_growth.csv", missed)
+        self.assertIn("missing file: starting_armies.csv", missed)
+        self.assertIn("missing file: npc_tech.csv", missed)
+        self.assertIn("missing file: special-npc-traits-GM-ONLY.md", missed)
+        self.assertNotIn("missing file: npc_personality.csv", missed)
+        os.environ["NB_SPECIALS_LEDGER_DIR"] = str(specials)
+        found = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, found + self.err)
+        self.assertIn(f"Specials ledger: {specials.resolve()}", found)
+        self.assertNotIn("missing file:", found)
+        flagged = self.tmp / "flagged"
+        flagged.mkdir()
+        for name in names:
+            (specials / name).rename(flagged / name)
+        chosen = self.invoke(
+            [
+                "npc",
+                "run",
+                "--mode",
+                "settlement",
+                "--cycle",
+                "6",
+                "--season",
+                "Winter",
+                "--specials-ledger",
+                str(flagged),
+            ]
+        )
+        self.assertEqual(self.code, 0, chosen + self.err)
+        self.assertIn(f"Specials ledger: {flagged.resolve()}", chosen)
+        self.assertNotIn(f"Specials ledger: {specials.resolve()}", chosen)
+        self.invoke(
+            [
+                "npc",
+                "run",
+                "--mode",
+                "settlement",
+                "--cycle",
+                "6",
+                "--season",
+                "Winter",
+                "--specials-ledger",
+                str(ROOT),
+            ]
+        )
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
 
 
 if __name__ == "__main__":

@@ -199,13 +199,13 @@ With no `--resources`, `--tech`, `--economy`, `--buildings`, or `--wars`, the co
 
 The report uses the same header and the same due / pending / overdue block as `nb.py state`. It adds income, upkeep, net, tech, active buildings, in-progress buildings, and ongoing wars. Stocks prefer the Resources export. Stocks taken from `economy_state.csv` are marked `STALE source`. When both files have the nation and gold, food, timber, or iron disagree, the line is `DIVERGES from economy_state by gold +30, iron -5`. The number is the Resources export minus `economy_state.csv`. Manpower is not part of that note.
 
-Every NPC in the nation map or the economy export is listed. A nation with no spend, no research, and no builds in that cycle prints:
+Every NPC in the nation map or the economy export is listed. `npc state --summary` classifies every row of `nation_id_map.csv`, plus any economy row that is not already in that map. A nation is an NPC when its tier is NPC, a player when its tier is minor, regional, or major (the same tiers `npc reconcile` skips), and `unclassified` when the tier is missing or not one of those. The summary prints the total for each class. Unclassified names are listed. They are not dropped. A nation with no spend, no research, and no builds in that cycle prints:
 
 ```text
 No spend / No research / No builds this cycle
 ```
 
-It is not dropped. Spend and research come from `ledger.jsonl` lines in that cycle (a spend line, or any non-opening research line). Builds come from queue orders placed in that cycle and from buildings rows whose parsed order is that cycle. `npc state --summary` counts the NPC nations that have income and none of those three. That count is the cycle failure detector: income was recorded, and nothing was spent, researched, or built.
+It is not dropped. Spend and research come from `ledger.jsonl` lines in that cycle (a spend line, or any non-opening research line). Builds come from queue orders placed in that cycle and from buildings rows whose parsed order is that cycle. The summary also counts the NPC nations that have income and none of those three. That count is the cycle failure detector: income was recorded, and nothing was spent, researched, or built. Player and unclassified nations are not part of that count.
 
 `--all` also lists nations whose tier is not NPC. The failure count stays the NPC nations. `--nation` prints one nation of any tier.
 
@@ -280,6 +280,7 @@ With no `--vassals`, `--unions`, or `--coalitions`, the command reads those file
 python3 tools/nb.py npc specials-due --cycle 6 --season Autumn
 python3 tools/nb.py npc specials-due --cycle 6 --out /path/outside/this/clone/specials-due.md
 python3 tools/nb.py npc specials-due --cycle 6 \
+  --specials-ledger /path/outside/specials-ledger \
   --personality /path/outside/npc_personality.csv \
   --growth /path/outside/specials_growth.csv \
   --armies /path/outside/starting_armies.csv \
@@ -288,6 +289,8 @@ python3 tools/nb.py npc specials-due --cycle 6 \
 ```
 
 This is a private GM checklist. The text report starts with `GM ONLY`. It goes to stdout. `--out` also writes that text, and a path inside the repo is refused. `--json` carries the same header field.
+
+`specials_growth.csv`, `special-npc-traits-GM-ONLY.md`, `starting_armies.csv`, and `npc_tech.csv` are read from the specials ledger. `npc_personality.csv` stays in the main ledger directory. The specials ledger is `--specials-ledger`, then `NB_SPECIALS_LEDGER_DIR`, then `specials_ledger_dir` in `<ledger>/npc_runner.json`, then the main ledger directory. The report names that directory on the line `Specials ledger:`. The closing gate of `npc run` uses the same order and names the same directory. `--specials-ledger` on `npc run` is the flag for that gate. A path inside this repo is refused. The example config sets `specials_ledger_dir` to `/PLACEHOLDER/specials-ledger`. Put the real directory in the ledger copy.
 
 The nations are the `expansionist`, `colonizer`, and `underdog` rows in `npc_personality.csv`. Any other personality is listed under `Other personalities` and is not checked. For each special nation the report says:
 
@@ -363,7 +366,7 @@ export NB_LEDGER_DIR=/path/outside/this/clone
 cp docs/npc_runner.example.json "$NB_LEDGER_DIR/npc_runner.json"
 ```
 
-`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, `{run_dir}`, and `{nation}`. A stage may set `foreach` to run `argv` once per CSV cell: `source` is `csv`, `path` and `column` pick the names, `require_in` is a list of `{path, column}` that the name must also appear in, and `exclude` drops names without counting them as failures.
+`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, `{run_dir}`, and `{nation}`. A stage may set `foreach` to run `argv` once per name. `source` `csv` uses `path` and `column`, and `require_in` is a list of `{path, column}` the cell must also appear in. `source` `nation_id_map` reads `nation_id_map.csv` in the ledger directory. `key` is `sheet_id` (the default) or `nation_name`, and that cell is what `{nation}` passes to the script. `filter` `starting_armies` keeps a row when its `nation_name` or its `sheet_id` appears in `starting_armies.csv` column `nation`. Matching uses the same name normaliser as the other NPC commands: case, extra spaces, a leading `The`, a trailing `(Name)`, and `— ANNEXED` do not keep two spellings apart. That file is read from the specials ledger when one is set, otherwise from the ledger directory. `exclude` drops names without counting them as failures.
 
 `income.py` exit 2 is an unplaced-building error. The example gives that exit its own message. Exit 1 is a `KeyError`. `coalitions.py` exit 1 with `no candidates to roll` is an OK skip. `reconcile_npc_resources.py` is import-only and is not a stage. `battle/resolve.py` is a hand-built battle with an entropy seed. Add a stage for it in the ledger copy when a sitting has a battle.
 
@@ -400,7 +403,7 @@ Running season and settlement both applies growth twice. Run the mode for the si
 
 1. `audit_check.py`. Exit 1 when a check fails. The example runs the same command on a dry-run, because the check does not write. `--forms` is optional. A null value, or a value that still says `PLACEHOLDER`, is omitted instead of being passed as a path. Put a real forms file in the ledger copy when you have one.
 2. Manual. Book union rows and update `INTEGRATION_SHARES`.
-3. `income.py` once per nation, then `trade_income.py` once. Income takes one sheet name. The example's `foreach` reads `sheet_id` from `nation_id_map.csv` (that column is the sheet name) and keeps a row only when the same name is in `starting_armies.csv` column `nation`. A name with no armies row is `skipped: no starting_armies.csv row` and is not a failure. `exclude` drops names on purpose. Exit 1 (`KeyError`, unknown sheet or no armies row that still got through) and exit 2 (unplaced building) are collected, the other nations still run, and the stage fails with those names listed. Resume repeats failed and not-yet-run names. Each nation's stdout is in the run directory, and one combined report is written beside them. `trade_income.py` stays a single run. Then a manual step applies those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example.
+3. `income.py` once per nation, then `trade_income.py` once. Income takes one sheet name. The example's `foreach` is `{"source": "nation_id_map", "key": "sheet_id", "filter": "starting_armies"}`. `key` defaults to `sheet_id`. Set it to `nation_name` when the script wants the nation name instead of the sheet id. A row is included when its `nation_name` or its `sheet_id` is in `starting_armies.csv`, so a sheet code still matches an armies file that uses the nation name. A name with no armies row is `skipped: no starting_armies.csv row` and is not a failure. `exclude` drops names on purpose. A dry-run prints how many nations matched. Exit 1 (`KeyError`, unknown sheet or no armies row that still got through) and exit 2 (unplaced building) are collected, the other nations still run, and the stage fails with those names listed. Resume repeats failed and not-yet-run names. Each nation's stdout is in the run directory, and one combined report is written beside them. `trade_income.py` stays a single run. Then a manual step applies those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example. An older `foreach` that still says `source` `csv`, `column` `sheet_id`, and `require_in` on `starting_armies.csv` uses the same join and still passes `sheet_id`.
 4. `diffusion.py`. No arguments. It rewrites `tech_diffusion.csv` and has no dry-run, so a dry-run skips it. It is before `npc_economy_step.py`.
 5. `apply_research.py --apply-pending`. No dry-run. The runner snapshots `writes` before it runs. Then a manual research-discount step.
 6. `npc_economy_step.py --apply` and `specials_growth.py --apply`. Dry-run uses the script default, which does not apply. `--out` in the example points at the run directory.
@@ -456,7 +459,7 @@ Both modes finish with the same gates, in-process: `npc state --summary` and `np
 
 - a nation has income and no spend, research, or builds, unless `income_only_allowlist` names it (the same name normaliser as the other NPC commands; listed vassals and a C5-makeup exclusion go here)
 - a stage failed, or a manual stage was not confirmed
-- `specials-due` has a finding, including a missing file
+- `specials-due` has a finding, including a missing file. Growth, traits, armies, and tech are read from the specials ledger. The gate output names that directory.
 - `reconcile` is enabled and `npc reconcile` would exit 1
 
 `reconcile` in the config is optional and off in `docs/npc_runner.example.json`:

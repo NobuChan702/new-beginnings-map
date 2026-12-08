@@ -2210,6 +2210,11 @@ def cmd_npc_state(args: argparse.Namespace) -> None:
             "season": report["season"],
             "year": report["year"],
             "npc_nations": report["summary"]["npc_nations"],
+            "player_nations": report["summary"]["player_nations"],
+            "unclassified": report["summary"]["unclassified"],
+            "unclassified_nations": report["summary"]["unclassified_nations"],
+            "classes": report["summary"]["classes"],
+            "by_class": report["summary"]["by_class"],
             "with_activity": report["summary"]["with_activity"],
             "income_only_count": report["summary"]["income_only_count"],
             "income_only": report["summary"]["income_only"],
@@ -2255,6 +2260,17 @@ def cmd_npc_subjects(args: argparse.Namespace) -> None:
     _emit_report(text, dest)
 
 
+def _specials_dir(args: argparse.Namespace, ledger: Path) -> Path:
+    import npc_runner
+
+    config_path = getattr(args, "config", None)
+    if config_path:
+        setting = npc_runner.configured_specials_ledger(ledger, Path(config_path))
+    else:
+        setting = npc_runner.configured_specials_ledger(ledger)
+    return npc_runner.resolve_specials_ledger(getattr(args, "specials_ledger", None), ledger, ROOT, setting)
+
+
 def cmd_npc_specials(args: argparse.Namespace) -> None:
     import json
 
@@ -2263,17 +2279,23 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
 
     ledger = _ledger_dir(args)
     dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
-    paths, missing = _collect_exports(
+    specials_dir = _specials_dir(args, ledger)
+    personalities, missing = _collect_exports(
         args,
         ledger,
+        (("personalities", npc_relations.PERSONALITY_NAME),),
+    )
+    specials_paths, specials_missing = _collect_exports(
+        args,
+        specials_dir,
         (
-            ("personalities", npc_relations.PERSONALITY_NAME),
             ("growth", npc_relations.GROWTH_NAME),
             ("armies", npc_relations.ARMIES_NAME),
             ("tech", npc_relations.TECH_NAME),
             ("traits", npc_relations.TRAITS_NAME),
         ),
     )
+    missing.extend(specials_missing)
     report = npc_relations.build_specials_report(
         ledger,
         DATA,
@@ -2281,12 +2303,13 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
         args.cycle,
         args.season,
         world=args.world,
-        personalities=paths["personalities"],
-        growth=paths["growth"],
-        armies=paths["armies"],
-        tech=paths["tech"],
-        traits=paths["traits"],
+        personalities=personalities["personalities"],
+        growth=specials_paths["growth"],
+        armies=specials_paths["armies"],
+        tech=specials_paths["tech"],
+        traits=specials_paths["traits"],
         missing_files=missing,
+        specials_ledger=str(specials_dir),
     )
     text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_relations.format_specials(report)
     _emit_report(text, dest)
@@ -2696,7 +2719,11 @@ def build_parser() -> argparse.ArgumentParser:
     npc_state.add_argument("--wars", default=None, help="Wars tab CSV. Outside the repo. Default: wars.csv in the ledger directory.")
     npc_state.add_argument("--cycle", type=int, default=None, help="Report this cycle. Pass --season too. Default: now.")
     npc_state.add_argument("--season", default=None, help="Report this season, with --cycle.")
-    npc_state.add_argument("--summary", action="store_true", help="Counts of NPC nations with income and no spend, research, or builds this cycle.")
+    npc_state.add_argument(
+        "--summary",
+        action="store_true",
+        help="Totals for every nation in nation_id_map.csv and economy_state.csv, plus NPC nations with income and no spend, research, or builds this cycle.",
+    )
     npc_state.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_state.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
     npc_state.set_defaults(func=cmd_npc_state)
@@ -2732,10 +2759,16 @@ def build_parser() -> argparse.ArgumentParser:
     npc_specials.add_argument("--cycle", type=int, required=True, help="Cycle whose growth pass, if any, is already logged.")
     npc_specials.add_argument("--season", default=None, help="Optional season, recorded on the report. The check is the cycle.")
     npc_specials.add_argument("--personality", dest="personalities", default=None, help="npc_personality.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_specials.add_argument("--growth", default=None, help="specials_growth.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_specials.add_argument("--armies", default=None, help="starting_armies.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_specials.add_argument("--tech", default=None, help="npc_tech.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_specials.add_argument("--traits", default=None, help="special-npc-traits-GM-ONLY.md. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--growth", default=None, help="specials_growth.csv. Outside the repo. Default: that file in the specials ledger.")
+    npc_specials.add_argument("--armies", default=None, help="starting_armies.csv. Outside the repo. Default: that file in the specials ledger.")
+    npc_specials.add_argument("--tech", default=None, help="npc_tech.csv. Outside the repo. Default: that file in the specials ledger.")
+    npc_specials.add_argument("--traits", default=None, help="special-npc-traits-GM-ONLY.md. Outside the repo. Default: that file in the specials ledger.")
+    npc_specials.add_argument(
+        "--specials-ledger",
+        default=None,
+        help="Directory for specials_growth.csv, traits, starting_armies.csv, and npc_tech.csv. "
+        "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in npc_runner.json, then the ledger directory.",
+    )
     npc_specials.add_argument("--world", default=None, help="world.json, or a directory with world.json and history/. Default: this repo's data/.")
     npc_specials.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_specials.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
@@ -2748,6 +2781,12 @@ def build_parser() -> argparse.ArgumentParser:
     npc_run.add_argument("--cycle", type=int, default=None, help="Cycle passed to every stage as {cycle}.")
     npc_run.add_argument("--season", default=None, help="Season passed to every stage as {season}.")
     npc_run.add_argument("--config", default=None, help="Runner config JSON outside the repo. Default: npc_runner.json in the ledger directory.")
+    npc_run.add_argument(
+        "--specials-ledger",
+        default=None,
+        help="Directory the closing specials-due gate reads for growth, traits, armies, and tech. "
+        "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in the config, then the ledger directory.",
+    )
     npc_run.add_argument("--resume", default=None, metavar="RUN_ID", help="Continue a run. Skips stages whose output fingerprints still match.")
     npc_run.add_argument("--confirm", default=None, metavar="STAGE", help="With --resume, mark a waiting manual stage done, or confirm gates.")
     npc_run.add_argument("--rollback", default=None, metavar="RUN_ID", help="Restore a stage snapshot. rolls.jsonl is never restored.")
