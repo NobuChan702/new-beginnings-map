@@ -122,11 +122,19 @@ ARMY_INTS = (
     "warship",
     "transport",
     "land_units",
-    "army_size",
-    "fleet_size",
     "upkeep_gold",
     "upkeep_food",
 )
+ARMY_SIZES = ("army_size", "fleet_size")
+# none is no force. The rank is what a count uses when the cell is not an integer.
+SIZE_RANKS = {
+    "none": 0,
+    "tiny": 1,
+    "small": 2,
+    "medium": 3,
+    "large": 4,
+    "huge": 5,
+}
 COMPLETE_STATUS = {"complete", "completed"}
 CLASS_WORDS = {
     "expansionist": "expansionist",
@@ -267,6 +275,39 @@ def _level_token(part: str) -> bool:
     return bool(token) and token.isdigit()
 
 
+def parse_force_size(cell: str, where: str) -> dict:
+    """One army or fleet size cell.
+
+    An integer is kept. A size word stores that word, as written aside from
+    surrounding spaces, and its rank: none 0, tiny 1, small 2, medium 3,
+    large 4, huge 5. Blank and the word none are no force. ``text`` is what
+    a report prints. ``force_number`` is the integer when the cell gave one,
+    and the rank otherwise.
+    """
+    text = str(cell).strip()
+    if text == "":
+        return {"text": "", "class": None, "rank": 0, "integer": None}
+    folded = text.casefold()
+    if folded in SIZE_RANKS:
+        return {"text": text, "class": text, "rank": SIZE_RANKS[folded], "integer": None}
+    if _level_token(text):
+        return {"text": text, "class": None, "rank": None, "integer": npc_ledger.parse_int(text, where)}
+    names = "tiny, small, medium, large, huge, none"
+    raise ValueError(f"{where} must be an integer or a size class ({names}), got {text!r}")
+
+
+def force_number(size: dict) -> int:
+    """The integer when the cell gave one, otherwise the size-class rank."""
+    if size.get("integer") is not None:
+        return int(size["integer"])
+    return int(size["rank"])
+
+
+def force_text(size: dict) -> str:
+    """The cell as written. A blank cell is (blank)."""
+    return shown(size.get("text"))
+
+
 def parse_level_list(cell: str, where: str) -> tuple[list[int] | None, str]:
     """One integer, or integers separated by '/'. Stored as a list. Blank is absent.
 
@@ -397,6 +438,8 @@ def parse_armies(path: Path) -> list[dict]:
         seen.add(marker)
         for name in ARMY_INTS:
             item[name] = _optional_int(item[name], f"{where} {name}")
+        for name in ARMY_SIZES:
+            item[name] = parse_force_size(item[name], f"{where} {name}")
         item["line"] = number
         item["where"] = where
         found.append(item)
@@ -954,7 +997,7 @@ def _armies_line(row: dict | None, file_missing: bool) -> str:
         return "Missing starting armies baseline."
     return (
         f"Starting armies: present (tier {shown(row['tier'])}, provinces {shown(row['provinces'])}, "
-        f"army {shown(row['army_size'])}, fleet {shown(row['fleet_size'])})."
+        f"army {force_text(row['army_size'])}, fleet {force_text(row['fleet_size'])})."
     )
 
 

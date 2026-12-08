@@ -1212,6 +1212,42 @@ class RunTests(RunnerCase):
         self.assertEqual(self.code, 2)
         self.assertIn("inside the repo", self.err)
 
+    def test_closing_gate_reads_size_words_and_integers(self) -> None:
+        script = self.script("noop.py", "raise SystemExit(0)\n")
+        for name in (
+            "npc_personality.csv",
+            "specials_growth.csv",
+            "starting_armies.csv",
+            "npc_tech.csv",
+            "special-npc-traits-GM-ONLY.md",
+            "nation_id_map.csv",
+            "claims.csv",
+            "aliases.csv",
+        ):
+            shutil.copy(FIXTURES / name, self.ledger / name)
+        self.write_config(
+            [stage("noop", argv=[PY, str(script)], cwd=str(self.scripts), dry_argv=[PY, str(script)])]
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertNotEqual(self.code, 2, text + self.err)
+        self.assertNotIn("must be an integer", self.err)
+        self.assertNotIn("Yarveth: Missing starting armies", text)
+        self.assertIn("Tarmeld: Missing starting armies baseline.", text)
+        run = self.run_id(text)
+        report = (self.ledger / "runs" / run / "logs" / "gates-specials.txt").read_text(encoding="utf-8")
+        self.assertIn("army Small, fleet Large", report)
+        self.assertIn("army 10, fleet 2", report)
+        self.assertIn("army 4, fleet 0", report)
+        header = ",".join(npc_relations.ARMY_COLUMNS)
+        (self.ledger / "starting_armies.csv").write_text(
+            header + "\nPelmora,NPC,4,yes,2,6,1,0,1,1,9,Giant,Small,Capital,3,4\n",
+            encoding="utf-8",
+        )
+        refused = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2, refused + self.err)
+        self.assertIn("starting_armies.csv:2", self.err)
+        self.assertIn("army_size", self.err)
+
 
 if __name__ == "__main__":
     unittest.main()
