@@ -4,9 +4,11 @@
 Every mutating command validates inputs, shows a diff summary, supports --dry-run,
 backs up the target file, runs scripts/check_history.py, then saves (or restores on failure).
 
-builds, ledger, state, and settle-check do not write map files. They read and append
-a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and refuse a path
-inside the working tree.
+builds, ledger, state, settle-check, npc, and xp do not write map files. They read
+and append a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and
+refuse a path inside the working tree. Game-sheet CSV paths are refused the
+same way. NPC stocks, building imports, and experience checks read those
+exports; they do not copy them into this repository.
 
 Build finishes are computed on every read from data/build_classes.json. Standard
 work finishes at the end of the same season it was ordered in. Heavy work finishes
@@ -2018,6 +2020,130 @@ def cmd_settle_check(args: argparse.Namespace) -> None:
     print(asset_ledger.format_settle(rows, cycle, clock))
 
 
+def _outside_file(path: str) -> Path:
+    import private_ledger
+
+    return private_ledger.refuse_repo_input(Path(path), ROOT)
+
+
+def _optional_export(explicit: str | None, ledger: Path, name: str) -> Path | None:
+    if explicit:
+        return _outside_file(explicit)
+    candidate = ledger / name
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def _cycle_season(args: argparse.Namespace, clock: dict, *, season_required: bool) -> tuple[int, str | None]:
+    import season_clock
+
+    import build_queue
+
+    cycle = getattr(args, "cycle", None)
+    season = getattr(args, "season", None)
+    has_season = season not in (None, "")
+    if season_required and (cycle is None) != (not has_season):
+        raise ValueError("pass both --cycle and --season")
+    if not season_required and cycle is None and has_season:
+        raise ValueError("pass --cycle with --season")
+    if cycle is None:
+        fields = build_queue.moment_fields(season_clock.parse_when(None, clock), clock)
+        return fields["cycle"], fields["season"] if season_required else None
+    if int(cycle) < 1:
+        raise ValueError(f"cycle {cycle} is before cycle 1")
+    if has_season:
+        return int(cycle), season_clock.canonical_season(clock, season)
+    return int(cycle), None
+
+
+def cmd_builds_import(args: argparse.Namespace) -> None:
+    import npc_ledger
+
+    text = npc_ledger.import_buildings(
+        _ledger_dir(args),
+        DATA,
+        _outside_file(args.file),
+        dry_run=args.dry_run,
+        only_status=args.only_status,
+        nation=args.nation,
+        supersede_lump=args.supersede_lump,
+    )
+    print(text)
+
+
+def cmd_npc_state(args: argparse.Namespace) -> None:
+    import json
+
+    import season_clock
+
+    import npc_ledger
+    import private_ledger
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    cycle, season = _cycle_season(args, clock, season_required=True)
+    ledger = _ledger_dir(args)
+    dest = None
+    if args.out:
+        dest = private_ledger.refuse_repo_output(Path(args.out), ROOT)
+    report = npc_ledger.build_npc_report(
+        ledger,
+        DATA,
+        cycle,
+        season or "Spring",
+        resources=_optional_export(args.resources, ledger, "resources.csv"),
+        tech=_optional_export(args.tech, ledger, "npc_tech.csv"),
+        economy=_optional_export(args.economy, ledger, "economy_state.csv"),
+        buildings=_optional_export(args.buildings, ledger, "buildings-current.csv"),
+        wars=_optional_export(args.wars, ledger, "wars.csv"),
+        nation=args.nation,
+        all_nations=args.all_nations,
+    )
+    if args.summary:
+        payload = {
+            "command": "npc state --summary",
+            "cycle": report["cycle"],
+            "season": report["season"],
+            "year": report["year"],
+            "npc_nations": report["summary"]["npc_nations"],
+            "with_activity": report["summary"]["with_activity"],
+            "income_only_count": report["summary"]["income_only_count"],
+            "income_only": report["summary"]["income_only"],
+            "unresolved": report["unresolved"],
+        }
+        text = json.dumps(payload, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_npc_summary(report)
+    else:
+        text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_npc_state(report)
+    print(text)
+    if dest is not None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(text + "\n", encoding="utf-8")
+        print(f"Wrote {dest}")
+
+
+def cmd_xp_check(args: argparse.Namespace) -> None:
+    import json
+
+    import season_clock
+
+    import npc_ledger
+
+    clock = season_clock.load_clock(DATA / "season_clock.json")
+    cycle, season = _cycle_season(args, clock, season_required=False)
+    if args.cycle is None:
+        raise ValueError("xp check needs --cycle")
+    report = npc_ledger.check_experience(
+        _ledger_dir(args),
+        DATA,
+        _outside_file(args.ledger_csv),
+        _outside_file(args.wars),
+        cycle,
+        season,
+    )
+    text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_xp(report)
+    print(text)
+
+
 def _extract_ledger(argv: list[str]) -> tuple[list[str], str | None]:
     """Allow --ledger before or after the subcommand."""
     cleaned: list[str] = []
@@ -2278,6 +2404,20 @@ def build_parser() -> argparse.ArgumentParser:
     builds_cancel.add_argument("--note", default="", help="Why it was cancelled.")
     builds_cancel.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the mark and do not write it.")
     builds_cancel.set_defaults(func=cmd_builds_mark, mark="cancel")
+    builds_import = builds_sub.add_parser(
+        "import-buildings",
+        help="Append buildings-current.csv rows to the private queue. Identical rows are skipped. Impossible completions are flagged and left as written.",
+    )
+    builds_import.add_argument("file", help="buildings-current.csv. The path must be outside this repo.")
+    builds_import.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the lines and do not write them.")
+    builds_import.add_argument("--only-status", default=None, help="Import only rows whose status starts with this word, usually building.")
+    builds_import.add_argument("--nation", default=None, help="Only this nation. A name or an id.")
+    builds_import.add_argument(
+        "--supersede-lump",
+        default=None,
+        help="Append cancel lines for open queue entries whose id starts with this prefix or whose source is this tag. Old lines stay.",
+    )
+    builds_import.set_defaults(func=cmd_builds_import)
 
     ledger = sub.add_parser(
         "ledger",
@@ -2326,6 +2466,44 @@ def build_parser() -> argparse.ArgumentParser:
     settle.add_argument("--cycle", type=int, default=None, help="Cycle whose Winter is the settlement. Default: the cycle of --date or now.")
     settle.add_argument("--date", dest="on_date", default=None, help="Use the cycle that contains this time. Not with --cycle.")
     settle.set_defaults(func=cmd_settle_check)
+
+    npc_help = (
+        "NPC stocks, tech, buildings, and wars from private exports. "
+        "An NPC with no spend, research, or builds this cycle is still listed."
+    )
+    npc = sub.add_parser("npc", help=npc_help, description=npc_help)
+    npc_sub = npc.add_subparsers(dest="npc_cmd", required=True)
+    npc_state = npc_sub.add_parser(
+        "state",
+        help="State of play for NPC nations. Stocks prefer the Resources export. economy_state stocks are marked STALE source.",
+    )
+    npc_state.add_argument("--nation", default=None, help="One nation, by name or id. Other tiers are included when named.")
+    npc_state.add_argument("--all", dest="all_nations", action="store_true", help="Include nations whose tier is not NPC.")
+    npc_state.add_argument("--resources", default=None, help="Resources tab CSV. Outside the repo. Default: resources.csv in the ledger directory.")
+    npc_state.add_argument("--tech", default=None, help="Tech tab or npc_tech.csv. Outside the repo. Default: npc_tech.csv in the ledger directory.")
+    npc_state.add_argument("--economy", default=None, help="economy_state.csv. Outside the repo. Default: economy_state.csv in the ledger directory.")
+    npc_state.add_argument("--buildings", default=None, help="buildings-current.csv. Outside the repo. Default: buildings-current.csv in the ledger directory.")
+    npc_state.add_argument("--wars", default=None, help="Wars tab CSV. Outside the repo. Default: wars.csv in the ledger directory.")
+    npc_state.add_argument("--cycle", type=int, default=None, help="Report this cycle. Pass --season too. Default: now.")
+    npc_state.add_argument("--season", default=None, help="Report this season, with --cycle.")
+    npc_state.add_argument("--summary", action="store_true", help="Counts of NPC nations with income and no spend, research, or builds this cycle.")
+    npc_state.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
+    npc_state.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
+    npc_state.set_defaults(func=cmd_npc_state)
+
+    xp_help = (
+        "Experience Ledger checks. Confirms a cycle entry exists. Does not compute XP amounts. "
+        "The war sheet has no fought, won, or decisive columns."
+    )
+    xp = sub.add_parser("xp", help=xp_help, description=xp_help)
+    xp_sub = xp.add_subparsers(dest="xp_cmd", required=True)
+    xp_check = xp_sub.add_parser("check", help="List nations owed a battle-XP entry, and training gaps.")
+    xp_check.add_argument("--ledger-csv", required=True, help="Experience Ledger CSV. The path must be outside this repo.")
+    xp_check.add_argument("--wars", required=True, help="Wars tab CSV. The path must be outside this repo.")
+    xp_check.add_argument("--cycle", type=int, required=True, help="Cycle to check.")
+    xp_check.add_argument("--season", default=None, help="Optional season, recorded on the report. The check is the whole cycle.")
+    xp_check.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
+    xp_check.set_defaults(func=cmd_xp_check)
 
     return parser
 

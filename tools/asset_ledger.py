@@ -19,6 +19,7 @@ from pathlib import Path
 import season_clock
 
 import build_queue
+import name_key
 import private_ledger
 import province_counts
 
@@ -529,6 +530,7 @@ def render_state(
 ) -> str:
     world = private_ledger.load_world(data_dir)
     index = private_ledger.nation_index(world)
+    resolver = name_key.load_resolver(ledger, data_dir, world=world)
     clock = season_clock.load_clock(data_dir / "season_clock.json")
     resources = load_resources(data_dir)
     fields = build_queue.moment_fields(moment, clock)
@@ -585,7 +587,13 @@ def render_state(
         lines.append("Stocks:")
         resources_here = _sort_resources([resource for nkey, resource in totals if nkey == key], resources)
         if not resources_here:
-            lines.append("None.")
+            hit = resolver.resolve(names[key])
+            if not name_key.hit_is_npc(hit):
+                hit = resolver.resolve(key)
+            if name_key.hit_is_npc(hit):
+                lines.append("See `npc state`.")
+            else:
+                lines.append("None.")
         else:
             for resource in resources_here:
                 lines.append(f"{resource}\t{totals[(key, resource)]}")

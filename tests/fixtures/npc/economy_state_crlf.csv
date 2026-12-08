@@ -1,0 +1,7 @@
+﻿nation,tier,provinces,inc_gold,inc_food,inc_timber,inc_iron,inc_manpower,upk_gold,upk_food,starting_force_manpower,stock_gold,stock_food,stock_timber,stock_iron,stock_manpower,upk_timber,upk_iron,upk_manpower,net_gold,net_food,net_timber,net_iron,net_manpower,manpower_cap,prelaunch_gold,prelaunch_food,prelaunch_timber,prelaunch_iron,prelaunch_manpower
+Pelmora,NPC,4,5,4,3,2,6,1,1,10,10,9,8,7,20,0,0,2,4,3,3,2,4,30,1,1,1,1,1
+The Tarmeld,NPC,3,3,0,0,0,0,1,0,4,9,9,9,9,9,0,0,0,2,0,0,0,0,12,0,0,0,0,0
+Quelmor (Bran),NPC,2,2,2,2,2,2,0,0,6,4,4,4,4,4,0,0,1,2,2,2,2,1,15,0,0,0,0,0
+Vesper Hold (Player),minor,6,9,0,0,0,0,1,0,8,50,1,1,1,9,0,0,0,8,0,0,0,0,40,2,0,0,0,0
+Iskel,NPC,1,0,0,0,0,0,0,0,1,2,2,2,2,2,0,0,0,0,0,0,0,0,5,0,0,0,0,0
+Yarveth,NPC,2,2,0,0,0,0,0,0,2,3,0,0,0,1,0,0,0,2,0,0,0,0,8,0,0,0,0,0

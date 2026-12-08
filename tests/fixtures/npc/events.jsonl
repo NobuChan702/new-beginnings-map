@@ -1,0 +1,2 @@
+{"id":"e-npc-1","kind":"spend","nation":"Quelmor","resource":"gold","amount":3,"cycle":5,"season":"Autumn","reason":"FAKE muster","source":"test"}
+{"id":"e-npc-2","kind":"income","nation":"Quelmor","resource":"research","amount":1,"cycle":5,"season":"Autumn","reason":"FAKE study","source":"test"}

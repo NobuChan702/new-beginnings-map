@@ -36,6 +36,20 @@ def resolve_ledger_dir(explicit: str | None, root: Path) -> Path:
     return resolved
 
 
+def refuse_repo_input(path: Path, root: Path) -> Path:
+    """A game export is private. Refuse a path that resolves inside the repo."""
+    resolved = Path(path).expanduser().resolve()
+    root_r = Path(root).resolve()
+    if resolved == root_r or root_r in resolved.parents:
+        raise ValueError(
+            f"refusing input path {resolved}: it is inside the repo working tree {root_r}. "
+            "Game exports stay outside the clone."
+        )
+    if not resolved.is_file():
+        raise ValueError(f"input file not found: {resolved}")
+    return resolved
+
+
 def refuse_repo_output(path: Path, root: Path) -> Path:
     """Generated state of play is player data. It cannot be written inside the repo."""
     resolved = Path(path).expanduser().resolve()

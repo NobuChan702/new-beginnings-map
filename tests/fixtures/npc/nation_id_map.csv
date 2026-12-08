@@ -1,0 +1,7 @@
+nation_name,nation_id,sheet_id,capital_province,tier,provinces
+Pelmora,701,S701,4101,NPC,4
+Tarmeld,702,S702,4102,NPC,3
+Quelmor,703,S703,4103,NPC,2
+Vesper Hold,704,S704,4104,minor,6
+Iskel,705,S705,4105,NPC,1
+Yarveth,706,S706,4106,NPC,2

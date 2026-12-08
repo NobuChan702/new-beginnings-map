@@ -37,7 +37,7 @@ jobs:
           python3 scripts/check_history.py
           python3 scripts/check_settlement_markers.py --min-px 0
           python3 -m unittest discover -s scripts/tests
-          python3 -m unittest tests.test_sheets_writer tests.test_season_clock tests.test_province_counts tests.test_changelog tests.test_ledger
+          python3 -m unittest tests.test_sheets_writer tests.test_season_clock tests.test_province_counts tests.test_changelog tests.test_ledger tests.test_npc
 
       - name: Gate baselines
         run: |
