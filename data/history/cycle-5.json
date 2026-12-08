@@ -234,6 +234,38 @@
   {
    "owner": 30,
    "province": 84
+  },
+  {
+   "owner": 21,
+   "province": 3011
+  },
+  {
+   "owner": 21,
+   "province": 3014
+  },
+  {
+   "owner": 21,
+   "province": 3015
+  },
+  {
+   "owner": 21,
+   "province": 3022
+  },
+  {
+   "owner": 21,
+   "province": 3023
+  },
+  {
+   "owner": 21,
+   "province": 3024
+  },
+  {
+   "owner": 21,
+   "province": 3026
+  },
+  {
+   "owner": 21,
+   "province": 3032
   }
  ],
  "occupations": [
@@ -250,6 +282,26 @@
   {
    "occupier": 156,
    "province": 895,
+   "war": "Yuan-Galmar"
+  },
+  {
+   "occupier": 217,
+   "province": 2136,
+   "war": "Rynith-Terselar"
+  },
+  {
+   "occupier": 207,
+   "province": 2160,
+   "war": "Onvara-Onmorela"
+  },
+  {
+   "occupier": 37,
+   "province": 3055,
+   "war": "Valenia-Halryn"
+  },
+  {
+   "occupier": 156,
+   "province": 896,
    "war": "Yuan-Galmar"
   }
  ],
