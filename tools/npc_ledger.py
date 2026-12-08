@@ -184,6 +184,20 @@ def _find_header(rows: list[list[str]], first_key: str, label: str) -> tuple[lis
     raise ValueError(f"{label} header was not found")
 
 
+def activity_flag(cell: str) -> bool:
+    """True for 1, yes, or true. Blank, 0, and no are false."""
+    return str(cell).strip().casefold() in {"1", "y", "yes", "true", "t"}
+
+
+def _optional_cell(header: list[str], row: list[str], name: str) -> str:
+    if name not in header:
+        return ""
+    index = header.index(name)
+    if index >= len(row):
+        return ""
+    return row[index].strip()
+
+
 def parse_economy(path: Path) -> list[dict]:
     rows = name_key.read_table(path)
     header = [name_key.header_key(cell) for cell in rows[0]]
@@ -209,6 +223,14 @@ def parse_economy(path: Path) -> list[dict]:
             if name in {"nation", "tier"}:
                 continue
             record[name] = parse_int(row[at[name]], f"{path.name}:{number} {name}")
+        cycle_cell = _optional_cell(header, row, "cycle")
+        record["cycle"] = None if cycle_cell == "" else parse_int(cycle_cell, f"{path.name}:{number} cycle")
+        record["status"] = _optional_cell(header, row, "status")
+        record["activity"] = {
+            "spend": activity_flag(_optional_cell(header, row, "spend")),
+            "research": activity_flag(_optional_cell(header, row, "research")),
+            "builds": activity_flag(_optional_cell(header, row, "builds")),
+        }
         found.append(record)
     return found
 

@@ -2282,6 +2282,7 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
     import json
 
     import npc_relations
+    import npc_runner
     import private_ledger
 
     ledger = _ledger_dir(args)
@@ -2299,10 +2300,18 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
             ("growth", npc_relations.GROWTH_NAME),
             ("armies", npc_relations.ARMIES_NAME),
             ("tech", npc_relations.TECH_NAME),
-            ("traits", npc_relations.TRAITS_NAME),
         ),
     )
     missing.extend(specials_missing)
+    traits_path = npc_runner.resolve_traits_path(
+        getattr(args, "traits", None),
+        specials_dir,
+        ledger,
+        ROOT,
+        npc_runner.configured_traits_path(ledger),
+    )
+    if traits_path is None:
+        missing.append(npc_relations.TRAITS_NAME)
     report = npc_relations.build_specials_report(
         ledger,
         DATA,
@@ -2314,7 +2323,7 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
         growth=specials_paths["growth"],
         armies=specials_paths["armies"],
         tech=specials_paths["tech"],
-        traits=specials_paths["traits"],
+        traits=traits_path,
         missing_files=missing,
         specials_ledger=str(specials_dir),
         personality_note=personality_note,
@@ -2784,7 +2793,13 @@ def build_parser() -> argparse.ArgumentParser:
     npc_specials.add_argument("--growth", default=None, help="specials_growth.csv. Outside the repo. Default: that file in the specials ledger.")
     npc_specials.add_argument("--armies", default=None, help="starting_armies.csv. Outside the repo. Default: that file in the specials ledger.")
     npc_specials.add_argument("--tech", default=None, help="npc_tech.csv. Outside the repo. Default: that file in the specials ledger.")
-    npc_specials.add_argument("--traits", default=None, help="special-npc-traits-GM-ONLY.md. Outside the repo. Default: that file in the specials ledger.")
+    npc_specials.add_argument(
+        "--traits",
+        default=None,
+        help="special-npc-traits-GM-ONLY.md. Outside the repo. "
+        "Lookup is this flag, then NB_SPECIALS_TRAITS_PATH, then specials_traits_path in npc_runner.json, "
+        "then that file in the specials ledger, then the main ledger.",
+    )
     npc_specials.add_argument(
         "--specials-ledger",
         default=None,
@@ -2822,8 +2837,15 @@ def build_parser() -> argparse.ArgumentParser:
     npc_run.add_argument(
         "--specials-ledger",
         default=None,
-        help="Directory the closing specials-due gate reads for growth, traits, armies, and tech. "
-        "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in the config, then the ledger directory.",
+        help="Directory the closing specials-due gate reads for growth, armies, and tech. "
+        "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in the config, then the ledger directory. "
+        "The traits file falls back to this directory, then the main ledger.",
+    )
+    npc_run.add_argument(
+        "--traits",
+        default=None,
+        help="Traits file for the closing specials gate. Same lookup as npc specials-due: "
+        "this flag, NB_SPECIALS_TRAITS_PATH, specials_traits_path, the specials ledger, then the main ledger.",
     )
     npc_run.add_argument("--resume", default=None, metavar="RUN_ID", help="Continue a run. Skips stages whose output fingerprints still match.")
     npc_run.add_argument("--confirm", default=None, metavar="STAGE", help="With --resume, mark a waiting manual stage done, or confirm gates.")

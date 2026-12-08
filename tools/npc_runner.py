@@ -43,13 +43,16 @@ RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
 TEMPLATE_KEYS = ("cycle", "season", "seed_base", "ledger", "run_dir", "nation")
 ROLLS_ENV = "NB_ROLLS_LOG"
 SPECIALS_ENV = "NB_SPECIALS_LEDGER_DIR"
-# Growth, traits, starting armies, and tech live in this directory when it is set.
+TRAITS_ENV = "NB_SPECIALS_TRAITS_PATH"
+# Growth, starting armies, and tech live in the specials directory when it is set.
+# The traits file has its own path lookup.
 SPECIALS_FILES = (
     ("growth", "specials_growth.csv"),
     ("armies", "starting_armies.csv"),
     ("tech", "npc_tech.csv"),
-    ("traits", "special-npc-traits-GM-ONLY.md"),
 )
+WAIVE_CLASSES = ("subject", "integrating")
+GROWTH_STAGE_NAMES = ("specials_growth", "specials_growth_tick")
 STAGE_FIELDS = (
     "name",
     "modes",
@@ -224,14 +227,42 @@ def load_config(path: Path) -> dict:
         )
     return {
         "income_only_allowlist": list(allow),
+        "gate_waive_classes": _waive_classes_setting(data),
         "reconcile": _reconcile_settings(data),
         "rolls_log": rolls,
         "specials_ledger_dir": _specials_ledger_setting(data),
+        "specials_traits_path": _traits_setting(data),
         "name_aliases_csv": _name_aliases_setting(data),
         "player_nations": _player_nations_setting(data),
         "stages": cleaned,
         "note": data.get("note") if isinstance(data.get("note"), str) else "",
     }
+
+
+def _waive_classes_setting(data: dict) -> list[str]:
+    """Absent or null keeps both classes. An empty list turns both off."""
+    if "gate_waive_classes" not in data or data.get("gate_waive_classes") is None:
+        return list(WAIVE_CLASSES)
+    raw = data["gate_waive_classes"]
+    if not isinstance(raw, list) or any(not isinstance(item, str) for item in raw):
+        raise ValueError("gate_waive_classes must be a list of class names")
+    found: list[str] = []
+    for item in raw:
+        name = item.strip().casefold()
+        if name not in WAIVE_CLASSES:
+            raise ValueError(f"gate_waive_classes entry {item!r} must be subject or integrating")
+        if name not in found:
+            found.append(name)
+    return [name for name in WAIVE_CLASSES if name in found]
+
+
+def _traits_setting(data: dict) -> str | None:
+    raw = data.get("specials_traits_path", None)
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("specials_traits_path must be a path")
+    return raw.strip()
 
 
 def _name_aliases_setting(data: dict) -> str | None:
@@ -1384,6 +1415,7 @@ def _execute_foreach(stage: dict, state: dict, row: dict, root: Path, argv_templ
     row["exit_code"] = 0
     skipped = [nation for nation in considered if (records.get(nation) or {}).get("status") == "skipped"]
     row["message"] = "" if not skipped else "skipped nations: " + ", ".join(skipped)
+    _record_stage_output(row, combined.read_text(encoding="utf-8"), [], state["run_dir"], int(state["cycle"]))
     print(f"stage {stage['name']}: done")
     if row["message"]:
         print(row["message"])
@@ -1504,6 +1536,7 @@ def _execute_stage(stage: dict, state: dict, ledger: Path, root: Path, confirm: 
     row["status"] = status
     row["finished"] = _now()
     row["fingerprints"] = _fingerprints([str(path) for path in writes])
+    _record_stage_output(row, stdout_path.read_text(encoding="utf-8"), argv, state["run_dir"], int(state["cycle"]))
     print(f"stage {stage['name']}: {status}" + (f" (exit {code})" if code is not None else ""))
     if message:
         print(message)
@@ -1516,6 +1549,220 @@ def _execute_stage(stage: dict, state: dict, ledger: Path, root: Path, confirm: 
         if tail and tail not in message:
             print(tail)
         raise _Stop("failed")
+
+
+def _is_economy_stage(name: str) -> bool:
+    folded = str(name).casefold()
+    return folded in {"npc_economy_step", "economy"} or folded.endswith("_economy_step") or "economy_step" in folded
+
+
+def _is_growth_stage(name: str) -> bool:
+    folded = str(name).casefold()
+    return folded in GROWTH_STAGE_NAMES or folded.endswith("_growth")
+
+
+def _blank_output() -> dict:
+    return {"activity": [], "growth": [], "growth_mentioned": False}
+
+
+def _truthy_flag(value) -> bool:
+    if value is True or value == 1:
+        return True
+    if isinstance(value, str):
+        return value.strip().casefold() in {"1", "y", "yes", "true", "t"}
+    return False
+
+
+def _activity_flags(value) -> dict[str, bool]:
+    flags = {"spend": False, "research": False, "builds": False}
+    if value is True or value == 1 or (isinstance(value, str) and value.strip().casefold() in {"1", "true", "yes", "y", "active"}):
+        flags["spend"] = True
+        return flags
+    parts: list[str] = []
+    if isinstance(value, str):
+        parts = [part.strip().casefold() for part in re.split(r"[,/\s]+", value) if part.strip()]
+    elif isinstance(value, list):
+        parts = [str(part).strip().casefold() for part in value]
+    for part in parts:
+        if part == "active":
+            flags["spend"] = True
+        elif part in flags:
+            flags[part] = True
+    return flags
+
+
+def _named_activity(obj: dict) -> dict | None:
+    name = obj.get("name") if isinstance(obj.get("name"), str) else obj.get("nation")
+    if not isinstance(name, str) or not name.strip():
+        return None
+    flags = {"spend": False, "research": False, "builds": False}
+    for key in flags:
+        if key in obj and _truthy_flag(obj[key]):
+            flags[key] = True
+    if "activity" in obj:
+        extra = _activity_flags(obj["activity"])
+        for key in flags:
+            flags[key] = flags[key] or extra[key]
+    if _truthy_flag(obj.get("active")):
+        flags["spend"] = True
+    if not any(flags.values()):
+        return None
+    return {"name": name.strip(), "spend": flags["spend"], "research": flags["research"], "builds": flags["builds"]}
+
+
+def _absorb_object(payload: dict, obj: dict, cycle: int) -> None:
+    if not isinstance(obj, dict):
+        return
+    if "cycle" in obj and obj["cycle"] not in (None, ""):
+        try:
+            if int(obj["cycle"]) != int(cycle):
+                return
+        except (TypeError, ValueError):
+            return
+    if "nations" in obj and isinstance(obj["nations"], list):
+        for item in obj["nations"]:
+            if not isinstance(item, dict):
+                continue
+            activity = _named_activity(item)
+            if activity:
+                payload["activity"].append(activity)
+            if _truthy_flag(item.get("growth")):
+                name = item.get("name") if isinstance(item.get("name"), str) else item.get("nation")
+                if isinstance(name, str) and name.strip():
+                    payload["growth"].append(name.strip())
+                    payload["growth_mentioned"] = True
+    activity = _named_activity(obj)
+    if activity and "nations" not in obj:
+        payload["activity"].append(activity)
+    if "growth" in obj:
+        payload["growth_mentioned"] = True
+        growth = obj["growth"]
+        if isinstance(growth, str) and growth.strip():
+            payload["growth"].append(growth.strip())
+        elif isinstance(growth, list):
+            for item in growth:
+                if isinstance(item, str) and item.strip():
+                    payload["growth"].append(item.strip())
+                elif isinstance(item, dict):
+                    name = item.get("name") if isinstance(item.get("name"), str) else item.get("nation")
+                    if isinstance(name, str) and name.strip():
+                        payload["growth"].append(name.strip())
+
+
+def _json_objects(text: str) -> list[dict]:
+    stripped = text.strip()
+    if stripped:
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            obj = None
+        if isinstance(obj, dict):
+            return [obj]
+    found = []
+    for line in text.splitlines():
+        piece = line.strip()
+        if not (piece.startswith("{") and piece.endswith("}")):
+            continue
+        try:
+            obj = json.loads(piece)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            found.append(obj)
+    if found:
+        return found
+    start = text.find("{")
+    end = text.rfind("}")
+    if 0 <= start < end:
+        try:
+            obj = json.loads(text[start : end + 1])
+        except json.JSONDecodeError:
+            obj = None
+        if isinstance(obj, dict):
+            return [obj]
+    return []
+
+
+def _split_activity_line(body: str) -> tuple[str, dict[str, bool]] | None:
+    parts = body.strip().split()
+    kinds: list[str] = []
+    while parts:
+        token = parts[-1].strip(",").casefold()
+        if token in {"spend", "research", "builds", "active"}:
+            kinds.append(token)
+            parts.pop()
+            continue
+        break
+    if not kinds or not parts:
+        return None
+    name = " ".join(parts).strip().strip(",")
+    if not name:
+        return None
+    flags = {"spend": False, "research": False, "builds": False}
+    for kind in kinds:
+        if kind == "active":
+            flags["spend"] = True
+        else:
+            flags[kind] = True
+    return name, flags
+
+
+def _absorb_text(payload: dict, text: str, cycle: int) -> None:
+    for obj in _json_objects(text):
+        _absorb_object(payload, obj, cycle)
+    for line in text.splitlines():
+        piece = line.strip()
+        activity = re.match(r"(?i)^activity\s*:\s*(.+)$", piece)
+        if activity:
+            parsed = _split_activity_line(activity.group(1))
+            if parsed:
+                name, flags = parsed
+                payload["activity"].append({"name": name, **flags})
+            continue
+        growth = re.match(r"(?i)^growth(?:\s+(?:planned|applied))?\s*:\s*(.*)$", piece)
+        if growth:
+            payload["growth_mentioned"] = True
+            name = growth.group(1).strip()
+            if name:
+                payload["growth"].append(name)
+
+
+def _record_stage_output(row: dict, text: str, argv: list[str], run_dir: str, cycle: int) -> None:
+    """Keep the stage's planned or applied activity for the closing gates."""
+    payload = _blank_output()
+    _absorb_text(payload, text or "", cycle)
+    run_root = Path(run_dir).resolve()
+    seen: set[Path] = set()
+    for arg in argv:
+        path = Path(str(arg)).expanduser()
+        if path.suffix.lower() != ".json":
+            continue
+        try:
+            resolved = path.resolve()
+            resolved.relative_to(run_root)
+        except ValueError:
+            continue
+        if resolved in seen or not resolved.is_file():
+            continue
+        seen.add(resolved)
+        try:
+            obj = json.loads(resolved.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        _absorb_object(payload, obj, cycle)
+    row["recorded_output"] = payload
+
+
+def _names_match(left: str, right: str) -> bool:
+    import name_key
+
+    if left.casefold().strip() == right.casefold().strip():
+        return True
+    return name_key.normalize_name(left) == name_key.normalize_name(right)
+
+
+def _covered(name: str, others: list[str]) -> bool:
+    return any(_names_match(name, other) for other in others)
 
 
 def _allowlisted(name: str, allowlist: list[str]) -> bool:
@@ -1582,6 +1829,99 @@ def _files_in(directory: Path, specs: tuple[tuple[str, str], ...]) -> tuple[dict
     return paths, missing
 
 
+def _governing_economy(ledger: Path, state: dict | None) -> Path | None:
+    """economy_state.csv opened at gate time.
+
+    A finished live economy stage's writes path is the governing file. A dry
+    run keeps the ledger copy and uses recorded stage output instead.
+    """
+    if state and not state.get("dry_run"):
+        for definition in state.get("definitions") or []:
+            if not _is_economy_stage(definition["name"]):
+                continue
+            try:
+                row = _stage_row(state, definition["name"])
+            except ValueError:
+                continue
+            if row.get("status") != "done":
+                continue
+            values = _values(state, "")
+            cwd = None
+            if definition.get("cwd"):
+                cwd = Path(_render(str(definition["cwd"]), values)).expanduser()
+                if not cwd.is_absolute():
+                    cwd = Path(state["ledger"]) / cwd
+            for item in definition.get("writes") or []:
+                path = _resolve_write(str(item), values, cwd)
+                if path.name == "economy_state.csv" and path.is_file():
+                    return path
+    candidate = Path(ledger) / "economy_state.csv"
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def _recorded_activity(state: dict | None) -> list[str]:
+    if not state:
+        return []
+    names: list[str] = []
+    for row in state.get("stages") or []:
+        if row.get("status") != "done" or not _is_economy_stage(row.get("name") or ""):
+            continue
+        for item in (row.get("recorded_output") or {}).get("activity") or []:
+            if item.get("spend") or item.get("research") or item.get("builds"):
+                names.append(str(item["name"]))
+    return names
+
+
+def _growth_confirmation(state: dict | None) -> tuple[bool, list[str]]:
+    """(confirm every due pass, named passes). A done growth stage is the plan."""
+    if not state:
+        return False, []
+    done = [
+        row
+        for row in state.get("stages") or []
+        if row.get("status") == "done" and _is_growth_stage(row.get("name") or "")
+    ]
+    if not done:
+        return False, []
+    if any(not (row.get("recorded_output") or {}).get("growth_mentioned") for row in done):
+        return True, []
+    names: list[str] = []
+    for row in done:
+        for item in (row.get("recorded_output") or {}).get("growth") or []:
+            if isinstance(item, str) and item.strip():
+                names.append(item.strip())
+            elif isinstance(item, dict) and str(item.get("name") or "").strip():
+                names.append(str(item["name"]).strip())
+    return False, names
+
+
+def _without_confirmed_growth(findings: list[str], confirm_all: bool, names: list[str]) -> tuple[list[str], list[str]]:
+    confirmed: list[str] = []
+    kept: list[str] = []
+    for item in findings:
+        if item.endswith(": growth pass due"):
+            label = item[: -len(": growth pass due")]
+            if confirm_all or _covered(label, names):
+                confirmed.append(label)
+                continue
+        kept.append(item)
+    return kept, confirmed
+
+
+def _economy_activity_names(rows: list[dict], cycle: int) -> list[str]:
+    names: list[str] = []
+    for row in rows:
+        row_cycle = row.get("cycle")
+        if row_cycle is not None and int(row_cycle) != int(cycle):
+            continue
+        activity = row.get("activity") or {}
+        if activity.get("spend") or activity.get("research") or activity.get("builds"):
+            names.append(str(row["nation"]))
+    return names
+
+
 def evaluate_gates(
     ledger: Path,
     data_dir: Path,
@@ -1592,11 +1932,17 @@ def evaluate_gates(
     reconcile: dict | None = None,
     specials_dir: Path | None = None,
     config_path: Path | None = None,
+    state: dict | None = None,
+    traits_flag: str | None = None,
+    waive_classes: list[str] | None = None,
 ) -> dict:
+    import name_key
     import npc_ledger
     import npc_relations
+    import private_ledger
 
     specials_root = specials_dir or ledger
+    economy = _governing_economy(ledger, state)
     summary = npc_ledger.build_npc_report(
         ledger,
         data_dir,
@@ -1604,47 +1950,71 @@ def evaluate_gates(
         season,
         resources=_optional_file(ledger, "resources.csv"),
         tech=_optional_file(ledger, "npc_tech.csv"),
-        economy=_optional_file(ledger, "economy_state.csv"),
+        economy=economy,
         buildings=_optional_file(ledger, "buildings-current.csv"),
         wars=_optional_file(ledger, "wars.csv"),
         root=root,
         specials=specials_root,
         config=config_path,
     )
+    economy_rows = npc_ledger.parse_economy(economy) if economy is not None else []
+    world = private_ledger.load_world(data_dir)
+    resolver = name_key.load_resolver(ledger, data_dir, world=world, economy=economy)
+    npc_ledger._attach_name_aliases(resolver, ledger, root, specials_root, config_path)
+    classes = list(WAIVE_CLASSES if waive_classes is None else waive_classes)
+    waiver_names = npc_relations.waiver_class_names(ledger, resolver, economy_rows)
+    active = _economy_activity_names(economy_rows, int(cycle)) + _recorded_activity(state)
+    detected = list(summary["summary"]["income_only"])
+    post_step = [name for name in detected if _covered(name, active)]
+    income_only = [name for name in detected if name not in post_step]
+    class_waived = {"subject": [], "integrating": []}
+    blocked = []
+    for name in income_only:
+        if _allowlisted(name, allowlist):
+            continue
+        matched = [klass for klass in WAIVE_CLASSES if klass in classes and _covered(name, waiver_names[klass])]
+        if matched:
+            for klass in matched:
+                class_waived[klass].append(name)
+            continue
+        blocked.append(name)
     personality_path, personality_note = npc_relations.personality_file(None, specials_root, ledger)
     missing = [] if personality_path is not None else [npc_relations.PERSONALITY_NAME]
-    personalities = {"personalities": personality_path}
     specials_paths, specials_missing = _files_in(specials_root, SPECIALS_FILES)
     missing.extend(specials_missing)
+    traits_config = None
+    if config_path is not None and Path(config_path).is_file():
+        traits_config = configured_traits_path(ledger, Path(config_path))
+    traits_path = resolve_traits_path(traits_flag, specials_root, ledger, root, traits_config)
+    if traits_path is None:
+        missing.append(npc_relations.TRAITS_NAME)
     specials = npc_relations.build_specials_report(
         ledger,
         data_dir,
         root,
         cycle,
         season,
-        personalities=personalities["personalities"],
+        personalities=personality_path,
         growth=specials_paths["growth"],
         armies=specials_paths["armies"],
         tech=specials_paths["tech"],
-        traits=specials_paths["traits"],
+        traits=traits_path,
         missing_files=missing,
         specials_ledger=str(specials_root),
         personality_note=personality_note,
     )
-    income_only = list(summary["summary"]["income_only"])
-    blocked = [name for name in income_only if not _allowlisted(name, allowlist)]
-    findings = _specials_findings(specials)
+    confirm_all, growth_names = _growth_confirmation(state)
+    findings, growth_confirmed = _without_confirmed_growth(_specials_findings(specials), confirm_all, growth_names)
     settings = reconcile or {"enabled": False, "threshold": 0, "resource": None}
     reconcile_blocked: list[str] = []
     if settings.get("enabled"):
         import ledger_checks
 
         resources = _optional_file(ledger, "resources.csv")
-        economy = _optional_file(ledger, "economy_state.csv")
-        missing = [name for name, path in (("resources.csv", resources), ("economy_state.csv", economy)) if path is None]
-        if missing:
-            reconcile_text = "Reconcile: missing " + ", ".join(missing) + "."
-            reconcile_blocked = [f"reconcile needs {name}" for name in missing]
+        missing_files = [name for name, path in (("resources.csv", resources), ("economy_state.csv", economy)) if path is None]
+        if missing_files:
+            reconcile_text = "Reconcile: missing " + ", ".join(missing_files) + "."
+            reconcile_blocked = [f"reconcile needs {name}" for name in missing_files]
         else:
             report = ledger_checks.reconcile(
                 ledger,
@@ -1662,15 +2032,24 @@ def evaluate_gates(
                 reconcile_blocked = ["resource reconcile"]
     else:
         reconcile_text = "Reconcile: off."
+    used_recorded = bool(_recorded_activity(state)) or bool(
+        [row for row in (state or {}).get("stages") or [] if row.get("status") == "done" and _is_growth_stage(row.get("name") or "")]
+    )
     return {
         "allowlist": list(allowlist),
         "blocked_income": blocked,
+        "class_waived": class_waived,
+        "growth_confirmed": growth_confirmed,
         "income_only": income_only,
+        "post_step_activity": post_step,
         "reconcile_blocked": reconcile_blocked,
         "reconcile_text": reconcile_text,
         "specials_findings": findings,
         "summary_text": npc_ledger.format_npc_summary(summary),
         "specials_text": npc_relations.format_specials(specials),
+        "traits_path": "" if traits_path is None else str(traits_path),
+        "used_recorded_output": used_recorded,
+        "waive_classes": list(classes),
     }
 
 
@@ -1693,17 +2072,36 @@ def _read_allowlist(state: dict, root: Path) -> list[str]:
     return list(config["income_only_allowlist"])
 
 
+def _read_waive_classes(state: dict, root: Path) -> list[str]:
+    path = Path(state["config_path"])
+    if not path.is_file():
+        stored = state.get("gate_waive_classes")
+        if isinstance(stored, list):
+            return [name for name in WAIVE_CLASSES if name in stored]
+        return list(WAIVE_CLASSES)
+    refuse_outside(path, root, "config path")
+    return list(load_config(path)["gate_waive_classes"])
+
+
 def _open_stages(state: dict) -> list[str]:
     return [row["name"] for row in state["stages"] if row["status"] not in DONE_STATUSES]
 
 
-def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm: str | None) -> None:
+def _apply_gates(
+    state: dict,
+    ledger: Path,
+    data_dir: Path,
+    root: Path,
+    confirm: str | None,
+    traits_flag: str | None = None,
+) -> None:
     if confirm == GATES_NAME and _open_stages(state):
         raise ValueError(
             "gates run after every stage is done or skipped. Still open: " + ", ".join(_open_stages(state))
         )
     allowlist = _read_allowlist(state, root)
     reconcile = _read_reconcile(state, root)
+    waive_classes = _read_waive_classes(state, root)
     specials_dir = Path(state["specials_ledger"]) if state.get("specials_ledger") else ledger
     config_path = Path(state["config_path"]) if state.get("config_path") else None
     result = evaluate_gates(
@@ -1716,6 +2114,9 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
         reconcile,
         specials_dir,
         config_path,
+        state,
+        traits_flag,
+        waive_classes,
     )
     previous = state.get("gates") or {}
     confirmed = bool(previous.get("confirmed")) and previous.get("specials_findings") == result["specials_findings"]
@@ -1728,6 +2129,8 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
         status = "failed"
     elif blocked or reconcile_blocked:
         status = "failed"
+    elif state.get("dry_run"):
+        status = "provisional"
     elif findings and confirmed:
         status = "confirmed"
     else:
@@ -1735,12 +2138,18 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
     state["gates"] = {
         "allowlist": result["allowlist"],
         "blocked_income": blocked,
+        "class_waived": result["class_waived"],
         "confirmed": confirmed,
         "finished": _now(),
+        "growth_confirmed": result["growth_confirmed"],
         "income_only": result["income_only"],
+        "post_step_activity": result["post_step_activity"],
         "reconcile_blocked": reconcile_blocked,
         "specials_findings": findings,
         "status": status,
+        "traits_path": result["traits_path"],
+        "used_recorded_output": result["used_recorded_output"],
+        "waive_classes": result["waive_classes"],
     }
     log_dir = Path(state["run_dir"]) / "logs"
     log_dir.mkdir(parents=True, exist_ok=True)
@@ -1749,17 +2158,38 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
     (log_dir / "gates-reconcile.txt").write_text(result["reconcile_text"] + "\n", encoding="utf-8")
     print("Closing gates")
     print(f"Specials ledger: {specials_dir}")
+    if result["traits_path"]:
+        print(f"Traits: {result['traits_path']}")
+    else:
+        print("Traits: missing")
     print(result["summary_text"])
     print(result["reconcile_text"])
+    if result["post_step_activity"]:
+        print("Post-step activity: " + ", ".join(result["post_step_activity"]))
+    else:
+        print("Post-step activity: (none)")
     if reconcile_blocked:
         print("Reconcile blocks posting. --confirm gates does not waive it. Fix the stocks or turn the gate off.")
     if result["allowlist"]:
         print("Allowlist: " + ", ".join(result["allowlist"]))
     else:
         print("Allowlist: (none)")
+    print(f"Allowlist count: {len(result['allowlist'])}")
+    print("Class waivers:")
+    for klass in WAIVE_CLASSES:
+        if klass not in result["waive_classes"]:
+            print(f"Class waivers ({klass}): off")
+            continue
+        names = result["class_waived"][klass]
+        print(f"Class waivers ({klass}): {len(names)}")
+        for name in names:
+            print(name)
+    if result["growth_confirmed"]:
+        verb = "planned" if state.get("dry_run") else "applied"
+        print(f"Growth passes {verb} by this run: " + ", ".join(result["growth_confirmed"]))
     if blocked:
         print("Blocked income-only nations: " + ", ".join(blocked))
-        print("An allowlist entry is the only waiver. --confirm gates does not clear an income-only nation.")
+        print("An allowlist entry or a class waiver clears an income-only nation. --confirm gates does not.")
     if findings:
         print("GM action items:")
         for item in findings:
@@ -1788,18 +2218,33 @@ def _outcome(state: dict) -> str:
         return "not_cleared"
     if gates.get("specials_findings") and not gates.get("confirmed"):
         return "not_cleared"
-    if gates.get("status") in ("passed", "confirmed"):
+    if gates.get("status") in ("passed", "confirmed", "provisional"):
+        if state.get("dry_run"):
+            return "provisional"
         return "cleared"
     return "not_cleared"
 
 
+def _provisional_phrase(state: dict) -> str:
+    gates = state.get("gates") or {}
+    if not gates:
+        return "gates did not run"
+    if gates.get("used_recorded_output"):
+        return "post-step state from this run's recorded stage output"
+    return "pre-step exports; this dry run recorded no economy or growth plan"
+
+
 def _print_banner(state: dict) -> int:
     outcome = state["outcome"]
-    if state.get("dry_run") and outcome == "cleared":
-        print("dry-run finished")
-        return 0
-    if outcome == "cleared":
-        print(CLEARED)
+    dry = bool(state.get("dry_run"))
+    if dry:
+        print("PROVISIONAL (dry run): " + _provisional_phrase(state))
+        print("Only a live run can clear.")
+    if outcome in ("cleared", "provisional"):
+        if dry:
+            print("dry-run finished")
+        else:
+            print(CLEARED)
         return 0
     print(NOT_CLEARED)
     if outcome == "waiting_manual":
@@ -1855,6 +2300,7 @@ def execute(
     root: Path,
     confirm: str | None,
     specials_flag: str | None = None,
+    traits_flag: str | None = None,
 ) -> int:
     state["specials_ledger"] = str(
         resolve_specials_ledger(specials_flag, ledger, root, _specials_setting(state, root))
@@ -1867,7 +2313,7 @@ def execute(
         for stage in state["definitions"]:
             _execute_stage(stage, state, ledger, root, confirm)
             save_state(ledger, state)
-        _apply_gates(state, ledger, data_dir, root, confirm)
+        _apply_gates(state, ledger, data_dir, root, confirm, traits_flag)
     except _Stop:
         pass
     state["outcome"] = _outcome(state)
@@ -1892,6 +2338,7 @@ def start_run(
     season: str,
     dry_run: bool,
     specials_flag: str | None = None,
+    traits_flag: str | None = None,
 ) -> int:
     config = load_config(config_path)
     cycle_n, season_name = _canonical(data_dir, cycle, season)
@@ -1909,6 +2356,7 @@ def start_run(
         "definitions": definitions,
         "dry_run": bool(dry_run),
         "gates": None,
+        "gate_waive_classes": list(config["gate_waive_classes"]),
         "income_only_allowlist": list(config["income_only_allowlist"]),
         "reconcile": dict(config.get("reconcile") or {"enabled": False, "threshold": 0, "resource": None}),
         "ledger": str(ledger),
@@ -1930,7 +2378,7 @@ def start_run(
     print(f"run {run_id}" + (" dry-run" if dry_run else ""))
     print(f"{mode} cycle {cycle_n} {season_name}")
     save_state(ledger, state)
-    return execute(state, ledger, data_dir, root, None, specials_flag)
+    return execute(state, ledger, data_dir, root, None, specials_flag, traits_flag)
 
 
 def resume_run(
@@ -1941,6 +2389,7 @@ def resume_run(
     confirm: str | None,
     dry_run: bool,
     specials_flag: str | None = None,
+    traits_flag: str | None = None,
 ) -> int:
     state = load_state(ledger, run_id)
     if dry_run and not state.get("dry_run"):
@@ -1951,7 +2400,7 @@ def resume_run(
     else:
         print(f"run {run_id}")
     state["root"] = str(Path(root).resolve())
-    return execute(state, ledger, data_dir, root, confirm, specials_flag)
+    return execute(state, ledger, data_dir, root, confirm, specials_flag, traits_flag)
 
 
 def rollback(ledger: Path, run_id: str, stage_name: str) -> str:
@@ -2049,6 +2498,7 @@ def run_from_args(args, root: Path, data_dir: Path) -> int:
             getattr(args, "confirm", None),
             dry_run,
             getattr(args, "specials_ledger", None),
+            getattr(args, "traits", None),
         )
     if getattr(args, "confirm", None):
         raise ValueError("--confirm is used with --resume")
@@ -2068,6 +2518,7 @@ def run_from_args(args, root: Path, data_dir: Path) -> int:
         season,
         dry_run,
         getattr(args, "specials_ledger", None),
+        getattr(args, "traits", None),
     )
 
 
@@ -2092,8 +2543,61 @@ def _specials_setting(state: dict, root: Path) -> str | None:
     return configured_specials_ledger(Path(state["ledger"]), path)
 
 
+def configured_traits_path(ledger: Path, config_path: Path | None = None) -> str | None:
+    """The specials_traits_path string from npc_runner.json, or None when the file or key is absent."""
+    path = config_path if config_path is not None else ledger / CONFIG_NAME
+    if not path.is_file():
+        if config_path is not None:
+            raise ValueError(f"runner config not found: {path}")
+        return None
+    return _traits_setting(_load_json(path))
+
+
+def resolve_traits_path(
+    explicit: str | None,
+    specials: Path,
+    ledger: Path,
+    root: Path,
+    config_value: str | None = None,
+) -> Path | None:
+    """special-npc-traits-GM-ONLY.md.
+
+    Lookup is the flag, then NB_SPECIALS_TRAITS_PATH, then specials_traits_path,
+    then the file in the specials ledger, then the file in the main ledger.
+    A set flag, env var, or config path does not fall through to the directories.
+    """
+    import npc_relations
+
+    env = os.environ.get(TRAITS_ENV, "").strip()
+    raw = None
+    if explicit not in (None, ""):
+        raw = str(explicit).strip()
+    elif env:
+        raw = env
+    elif config_value not in (None, ""):
+        raw = str(config_value).strip()
+    if raw:
+        rendered = raw.replace("{ledger}", str(ledger))
+        path = Path(rendered).expanduser()
+        if not path.is_absolute():
+            path = Path(ledger) / path
+        resolved = refuse_outside(path, root, "traits path")
+        if resolved.is_file():
+            return resolved
+        if explicit not in (None, ""):
+            raise ValueError(f"traits file not found: {resolved}")
+        return None
+    specials_path = Path(specials) / npc_relations.TRAITS_NAME
+    main_path = Path(ledger) / npc_relations.TRAITS_NAME
+    if specials_path.is_file():
+        return specials_path
+    if main_path.is_file():
+        return main_path
+    return None
+
+
 def resolve_specials_ledger(explicit: str | None, ledger: Path, root: Path, config_value: str | None = None) -> Path:
-    """Directory for growth, traits, armies, and tech.
+    """Directory for growth, armies, and tech. Traits fall back here, then the main ledger.
 
     Lookup is the flag, then NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir, then the ledger directory.
     """

@@ -136,6 +136,10 @@ SIZE_RANKS = {
     "huge": 5,
 }
 COMPLETE_STATUS = {"complete", "completed"}
+# A subject row with one of these statuses is independent. Blank stays a subject.
+INDEPENDENT_STATUS = {"complete", "completed", "independent"}
+# Closing-gate class. ``annex`` is the same mark as ``annexed``.
+INTEGRATING_STATUS = {"integrating", "annexed", "annex"}
 CLASS_WORDS = {
     "expansionist": "expansionist",
     "expansionists": "expansionist",
@@ -367,6 +371,7 @@ def parse_vassals(path: Path) -> list[dict]:
         item["overlord"] = _require_name(item["overlord"], f"{where} overlord")
         for name in VASSAL_INTS:
             item[name] = _optional_int(item[name], f"{where} {name}")
+        item["status"] = _cell(header, row, "status") if "status" in header else ""
         item["line"] = number
         item["where"] = where
         found.append(item)
@@ -602,6 +607,61 @@ def _same_nation(resolver: name_key.NameResolver, left: str, right: str) -> bool
     a = resolver.resolve(left)
     b = resolver.resolve(right)
     return bool(a.resolved and b.resolved and a.key and a.key == b.key)
+
+
+def _waiver_label(resolver: name_key.NameResolver, raw: str) -> tuple[str, str]:
+    hit = resolver.resolve(raw)
+    if hit.resolved and hit.key and hit.via != "ambiguous":
+        return hit.key, hit.label or raw.strip()
+    return name_key.normalize_name(raw), raw.strip()
+
+
+def waiver_class_names(
+    ledger: Path,
+    resolver: name_key.NameResolver,
+    economy_rows: list[dict] | None = None,
+) -> dict[str, list[str]]:
+    """Display names for the closing gate's subject and integrating classes.
+
+    A vassal subject, and a union junior, is a subject when the status is not
+    independent. ``integrating`` and ``annexed`` (and ``annex``) on a subject,
+    a junior, or an economy_state row are the integrating class.
+    """
+    subject: dict[str, str] = {}
+    integrating: dict[str, str] = {}
+
+    def add(bucket: dict[str, str], raw: str) -> None:
+        key, label = _waiver_label(resolver, raw)
+        if key:
+            bucket.setdefault(key, label)
+
+    vassals = Path(ledger) / VASSAL_NAME
+    if vassals.is_file():
+        for row in parse_vassals(vassals):
+            status = str(row.get("status") or "").strip().casefold()
+            if status not in INDEPENDENT_STATUS:
+                add(subject, row["subject"])
+            if status in INTEGRATING_STATUS:
+                add(integrating, row["subject"])
+    unions = Path(ledger) / UNION_NAME
+    if unions.is_file():
+        for row in parse_unions(unions):
+            status = str(row.get("status") or "").strip().casefold()
+            if status not in INDEPENDENT_STATUS:
+                add(subject, row["junior"])
+            if status in INTEGRATING_STATUS:
+                add(integrating, row["junior"])
+    for row in economy_rows or []:
+        status = str(row.get("status") or "").strip().casefold()
+        if status in INTEGRATING_STATUS:
+            add(integrating, row["nation"])
+
+    def names(bucket: dict[str, str]) -> list[str]:
+        found = list(bucket.values())
+        found.sort(key=str.casefold)
+        return found
+
+    return {"subject": names(subject), "integrating": names(integrating)}
 
 
 def subject_nation_keys(ledger: Path, resolver: name_key.NameResolver) -> set[str]:
@@ -1124,6 +1184,7 @@ def build_specials_report(
         "specials_ledger": specials_ledger or "",
         "personality_path": "" if personalities is None else str(personalities),
         "personality_note": personality_note or "",
+        "traits_path": "" if traits is None else str(traits),
         "specials": specials,
         "others": others,
         "unknown": unknown,
@@ -1146,6 +1207,10 @@ def format_specials(report: dict) -> str:
         lines.append(f"Personality: {report['personality_path']}")
     elif PERSONALITY_NAME in (report.get("missing_files") or []):
         lines.append("Personality: missing")
+    if report.get("traits_path"):
+        lines.append(f"Traits: {report['traits_path']}")
+    elif TRAITS_NAME in (report.get("missing_files") or []):
+        lines.append("Traits: missing")
     if report.get("personality_note"):
         lines.append(report["personality_note"])
     lines.extend([
