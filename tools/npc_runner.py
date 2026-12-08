@@ -1,0 +1,1434 @@
+"""Run one NPC sitting by wrapping scripts that live outside this repository.
+
+The repository is public. The config, checkpoints, snapshots, and logs live in
+the private ledger directory (NB_LEDGER_DIR or --ledger). A path that resolves
+inside the working tree is refused. rolls.jsonl is the only seed source. The
+runner does not keep a second counter and does not write a second roll log.
+
+Stage order comes from the JSON config. docs/npc_runner.example.json is a
+placeholder. Copy it into the ledger and edit it there.
+"""
+
+from __future__ import annotations
+
+import csv
+import fcntl
+import hashlib
+import json
+import os
+import random
+import re
+import shutil
+import subprocess
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
+import private_ledger
+import season_clock
+
+CONFIG_NAME = "npc_runner.json"
+ROLLS_NAME = "rolls.jsonl"
+FLOOR_NAME = "rolls_floor.json"
+ROLL_KEYS = ("type", "cycle", "nation", "target", "basis", "parts", "seed", "roll", "outcome")
+# Counter seeds are 10-digit ints. The live series looks like 202611xxxx.
+# resolve.py and npc_cycle.py write Roller lines: a 64-bit entropy seed plus a timestamp and a run id.
+COUNTER_MIN = 10**9
+COUNTER_MAX = 10**10 - 1
+STATE_NAME = "state.json"
+GATES_NAME = "gates"
+CLEARED = "CLEARED TO POST"
+NOT_CLEARED = "NOT CLEARED TO POST"
+RUN_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$")
+TEMPLATE_KEYS = ("cycle", "season", "seed_base", "ledger", "run_dir")
+STAGE_FIELDS = (
+    "name",
+    "modes",
+    "kind",
+    "argv",
+    "cwd",
+    "dry_argv",
+    "writes",
+    "ok_exit_codes",
+    "skip_exit_patterns",
+    "seeded",
+    "seed_rows_from",
+    "manual_instructions",
+)
+KINDS = ("script", "report", "manual")
+DONE_STATUSES = ("done", "skipped")
+
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def _in_repo(path: Path, root: Path) -> bool:
+    resolved = Path(path).expanduser().resolve()
+    root_r = Path(root).resolve()
+    return resolved == root_r or root_r in resolved.parents
+
+
+def refuse_outside(path: Path, root: Path, what: str) -> Path:
+    """Refuse a file or directory that resolves inside the working tree."""
+    resolved = Path(path).expanduser().resolve()
+    root_r = Path(root).resolve()
+    if resolved == root_r or root_r in resolved.parents:
+        raise ValueError(
+            f"refusing {what} {resolved}: it is inside the repo working tree {root_r}. "
+            "NPC config, seeds, and run files stay outside the clone."
+        )
+    return resolved
+
+
+def atomic_write_json(path: Path, payload: dict) -> None:
+    """Write JSON with sorted keys, then replace the destination."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def _load_json(path: Path) -> dict:
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as err:
+        raise ValueError(f"{path.name} is not JSON") from err
+    if not isinstance(data, dict):
+        raise ValueError(f"{path.name} must be an object")
+    return data
+
+
+def resolve_config(explicit: str | None, ledger: Path, root: Path) -> Path:
+    path = Path(explicit) if explicit else ledger / CONFIG_NAME
+    resolved = refuse_outside(path, root, "config path")
+    if not resolved.is_file():
+        raise ValueError(
+            f"runner config not found: {resolved}. "
+            f"Copy docs/{CONFIG_NAME.replace('.json', '.example.json')} into the ledger directory "
+            "and edit the placeholder paths there. Do not commit that copy."
+        )
+    return resolved
+
+
+def _require_list(value, where: str) -> list:
+    if not isinstance(value, list):
+        raise ValueError(f"{where} must be a list")
+    return value
+
+
+def load_config(path: Path) -> dict:
+    data = _load_json(path)
+    stages = data.get("stages")
+    if not isinstance(stages, list) or not stages:
+        raise ValueError(f"{path.name} needs a non-empty stages list")
+    allow = data.get("income_only_allowlist", [])
+    if not isinstance(allow, list) or any(not isinstance(item, str) for item in allow):
+        raise ValueError("income_only_allowlist must be a list of names")
+    rolls = data.get("rolls_log", "{ledger}/" + ROLLS_NAME)
+    if not isinstance(rolls, str) or not rolls.strip():
+        raise ValueError("rolls_log must be a path template")
+    seen: set[str] = set()
+    cleaned = []
+    for index, raw in enumerate(stages, start=1):
+        if not isinstance(raw, dict):
+            raise ValueError(f"stage {index} must be an object")
+        for field in STAGE_FIELDS:
+            if field not in raw:
+                raise ValueError(f"stage {index} is missing {field}")
+        name = str(raw["name"]).strip()
+        if not name or name == GATES_NAME:
+            raise ValueError(f"stage {index} needs a name other than {GATES_NAME!r}")
+        if name in seen:
+            raise ValueError(f"stage {name} is listed twice")
+        seen.add(name)
+        modes = _require_list(raw["modes"], f"{name} modes")
+        if not modes or any(not isinstance(item, str) or not item.strip() for item in modes):
+            raise ValueError(f"{name} modes must be a list of mode names")
+        kind = raw["kind"]
+        if kind not in KINDS:
+            raise ValueError(f"{name} kind must be script, report, or manual")
+        argv = _require_list(raw["argv"], f"{name} argv")
+        if kind != "manual" and (not argv or any(not isinstance(item, str) for item in argv)):
+            raise ValueError(f"{name} argv must be a list of strings")
+        if any(not isinstance(item, str) for item in argv):
+            raise ValueError(f"{name} argv must be a list of strings")
+        dry = raw["dry_argv"]
+        if dry is not None:
+            dry = _require_list(dry, f"{name} dry_argv")
+            if not dry or any(not isinstance(item, str) for item in dry):
+                raise ValueError(f"{name} dry_argv must be a list of strings, or null")
+        writes = _require_list(raw["writes"], f"{name} writes")
+        if any(not isinstance(item, str) for item in writes):
+            raise ValueError(f"{name} writes must be a list of paths")
+        codes = _require_list(raw["ok_exit_codes"], f"{name} ok_exit_codes")
+        if any(isinstance(item, bool) or not isinstance(item, int) for item in codes):
+            raise ValueError(f"{name} ok_exit_codes must be a list of integers")
+        patterns = _require_list(raw["skip_exit_patterns"], f"{name} skip_exit_patterns")
+        if any(not isinstance(item, str) for item in patterns):
+            raise ValueError(f"{name} skip_exit_patterns must be a list of regular expressions")
+        for pattern in patterns:
+            try:
+                re.compile(pattern)
+            except re.error as err:
+                raise ValueError(f"{name} skip pattern {pattern!r} is not a regular expression") from err
+        if not isinstance(raw["seeded"], bool):
+            raise ValueError(f"{name} seeded must be true or false")
+        rows_from = raw["seed_rows_from"]
+        if rows_from is not None and not isinstance(rows_from, str):
+            raise ValueError(f"{name} seed_rows_from must be a path, count_new_rolls, or null")
+        if raw["seeded"] and not rows_from:
+            raise ValueError(f"{name} is seeded and needs seed_rows_from")
+        instructions = raw["manual_instructions"]
+        if not isinstance(instructions, str):
+            raise ValueError(f"{name} manual_instructions must be a string")
+        cwd = raw["cwd"]
+        if cwd is not None and not isinstance(cwd, str):
+            raise ValueError(f"{name} cwd must be a path or null")
+        branches = raw.get("exit_branches") or {}
+        if not isinstance(branches, dict):
+            raise ValueError(f"{name} exit_branches must be an object of exit code to message")
+        for key, message in branches.items():
+            if not str(key).lstrip("-").isdigit() or not isinstance(message, str) or not message.strip():
+                raise ValueError(f"{name} exit_branches keys are exit codes and values are messages")
+        cleaned.append(
+            {
+                "name": name,
+                "modes": [item.strip() for item in modes],
+                "kind": kind,
+                "argv": list(argv),
+                "cwd": cwd,
+                "dry_argv": None if dry is None else list(dry),
+                "writes": list(writes),
+                "ok_exit_codes": [int(item) for item in codes],
+                "skip_exit_patterns": list(patterns),
+                "seeded": raw["seeded"],
+                "seed_rows_from": rows_from,
+                "manual_instructions": instructions,
+                "exit_branches": {str(key): message for key, message in branches.items()},
+            }
+        )
+    return {
+        "income_only_allowlist": list(allow),
+        "rolls_log": rolls,
+        "stages": cleaned,
+        "note": data.get("note") if isinstance(data.get("note"), str) else "",
+    }
+
+
+def stages_for_mode(config: dict, mode: str) -> list[dict]:
+    picked = [stage for stage in config["stages"] if mode in stage["modes"]]
+    if not picked:
+        known = []
+        for stage in config["stages"]:
+            for name in stage["modes"]:
+                if name not in known:
+                    known.append(name)
+        raise ValueError(f"mode {mode} has no stages. Config modes: {', '.join(known) or '(none)'}")
+    return picked
+
+
+def floor_path(ledger: Path) -> Path:
+    return ledger / FLOOR_NAME
+
+
+def is_counter_seed(value: object) -> bool:
+    """True for a 10-digit counter seed. Roller entropy seeds are wider than this."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return False
+    return COUNTER_MIN <= value <= COUNTER_MAX
+
+
+def _whole(value: object, where: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{where} must be an integer")
+    return value
+
+
+def _seed_int(value: object) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.strip().isdigit():
+        return int(value.strip())
+    return None
+
+
+def _is_roller(obj: dict) -> bool:
+    """resolve.py and npc_cycle.py record OS entropy with a timestamp and a run id."""
+    keys = {str(key).casefold().replace("-", "_") for key in obj}
+    has_time = bool({"timestamp", "ts", "time"} & keys) or any("timestamp" in key for key in keys)
+    has_run = any(key in {"run_id", "run", "runid"} or "run_id" in key for key in keys)
+    return has_time and has_run
+
+
+def iter_roll_objects(text: str):
+    for line in text.splitlines():
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        try:
+            obj = json.loads(stripped)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(obj, dict):
+            yield obj
+
+
+def counter_seeds(text: str) -> list[int]:
+    """Counter seeds on typed lines. Roller lines are not part of the sequence."""
+    found = []
+    for obj in iter_roll_objects(text):
+        if not str(obj.get("type") or "").strip():
+            continue
+        if _is_roller(obj):
+            continue
+        seed = _seed_int(obj.get("seed"))
+        if seed is not None and is_counter_seed(seed):
+            found.append(seed)
+    return found
+
+
+def logged_seeds(text: str) -> set[int]:
+    found = set()
+    for obj in iter_roll_objects(text):
+        seed = _seed_int(obj.get("seed"))
+        if seed is not None:
+            found.add(seed)
+    return found
+
+
+def read_rolls(path: Path) -> str:
+    """Read the log under a shared lock. A missing file is empty and is not created."""
+    if not path.exists():
+        return ""
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_SH)
+        chunks = []
+        while True:
+            buf = os.read(fd, 1 << 16)
+            if not buf:
+                break
+            chunks.append(buf)
+        return b"".join(chunks).decode("utf-8")
+    finally:
+        fcntl.flock(fd, fcntl.LOCK_UN)
+        os.close(fd)
+
+
+def load_floor(ledger: Path) -> int | None:
+    path = floor_path(ledger)
+    if not path.is_file():
+        return None
+    data = _load_json(path)
+    floor = data.get("floor")
+    if not is_counter_seed(floor):
+        raise ValueError(f"{FLOOR_NAME} floor must be a 10-digit counter seed")
+    return int(floor)
+
+
+def set_floor(ledger: Path, value: int) -> str:
+    if not is_counter_seed(value):
+        raise ValueError("--set must be a 10-digit counter seed such as 2026111806")
+    current = load_floor(ledger)
+    if current is not None and value < current:
+        raise ValueError(f"refusing to lower the rolls floor: floor is {current}, --set was {value}")
+    if current == value:
+        return f"floor {value}"
+    atomic_write_json(floor_path(ledger), {"floor": value})
+    return f"floor {value}"
+
+
+def show_floor(ledger: Path) -> str:
+    current = load_floor(ledger)
+    if current is None:
+        return "floor unset"
+    return f"floor {current}"
+
+
+def next_seed_value(text: str, floor: int | None) -> int:
+    seeds = counter_seeds(text)
+    highest = max(seeds) if seeds else None
+    if highest is None and floor is None:
+        raise ValueError(
+            "no counter seed in rolls.jsonl and no rolls floor. "
+            "Draws made outside the log need rolls floor --set N. "
+            "Counter seeds are 10-digit ints (the 202611xxxx series). Roller lines are ignored."
+        )
+    base = highest if highest is not None else floor
+    if floor is not None and base is not None:
+        base = max(base, floor)
+    assert base is not None
+    return base + 1
+
+
+def peek_seeds(path: Path, ledger: Path, count: int) -> list[int]:
+    """Return the next seeds. Reads the log and the floor. Writes nothing."""
+    if isinstance(count, bool) or not isinstance(count, int) or count < 1:
+        raise ValueError("--n must be a positive integer")
+    start = next_seed_value(read_rolls(path), load_floor(ledger))
+    return list(range(start, start + count))
+
+
+def format_seeds(seeds: list[int]) -> str:
+    return "\n".join(str(seed) for seed in seeds)
+
+
+def _order_record(obj: dict) -> dict:
+    ordered = {key: obj[key] for key in ROLL_KEYS if key in obj}
+    for key, value in obj.items():
+        if key not in ordered:
+            ordered[key] = value
+    return ordered
+
+
+def _check_seed_allowed(text: str, seed: int, floor: int | None) -> None:
+    if seed in logged_seeds(text):
+        raise ValueError(f"refusing seed {seed}: it is already in {ROLLS_NAME}")
+    if is_counter_seed(seed):
+        nxt = next_seed_value(text, floor)
+        if seed < nxt:
+            raise ValueError(f"refusing seed {seed}: it is below next {nxt}")
+
+
+def _locked_update(path: Path, ledger: Path, build) -> dict:
+    """Hold an exclusive lock, build one line from the current log, and write it once."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    existed = path.exists()
+    fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_APPEND, 0o644)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        try:
+            os.lseek(fd, 0, os.SEEK_SET)
+            chunks = []
+            while True:
+                buf = os.read(fd, 1 << 16)
+                if not buf:
+                    break
+                chunks.append(buf)
+            text = b"".join(chunks).decode("utf-8")
+            ordered = _order_record(build(text, load_floor(ledger)))
+            seed = _seed_int(ordered.get("seed"))
+            if seed is None:
+                raise ValueError("a roll line needs a seed")
+            _check_seed_allowed(text, seed, load_floor(ledger))
+            data = (json.dumps(ordered, ensure_ascii=False) + "\n").encode("utf-8")
+            if text and not text.endswith("\n"):
+                data = b"\n" + data
+            while data:
+                wrote = os.write(fd, data)
+                if wrote <= 0:
+                    raise OSError(f"short write to {path}")
+                data = data[wrote:]
+            return ordered
+        except Exception:
+            if not existed and os.fstat(fd).st_size == 0:
+                path.unlink(missing_ok=True)
+            raise
+    finally:
+        if fd >= 0:
+            fcntl.flock(fd, fcntl.LOCK_UN)
+            os.close(fd)
+
+
+def append_record(path: Path, ledger: Path, record: dict) -> dict:
+    """Append one JSON line. The lock covers the seed check and the single write."""
+    return _locked_update(path, ledger, lambda _text, _floor: record)
+
+
+def roll_and_append(path: Path, ledger: Path, *, kind: str, cycle: int, nation: str, basis: int, parts: dict, target: str | None) -> dict:
+    """Draw the next counter seed under the lock, roll under, and append one line."""
+
+    def build(text: str, floor: int | None) -> dict:
+        seed = next_seed_value(text, floor)
+        rolled, outcome = roll_under(seed, basis)
+        return build_roll_line(
+            kind=kind,
+            cycle=cycle,
+            nation=nation,
+            basis=basis,
+            parts=parts,
+            seed=seed,
+            roll=rolled,
+            outcome=outcome,
+            target=target,
+        )
+
+    return _locked_update(path, ledger, build)
+
+
+def _parts(raw: str | None) -> dict:
+    if raw in (None, ""):
+        return {}
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError as err:
+        raise ValueError("--parts must be a JSON object") from err
+    if not isinstance(value, dict):
+        raise ValueError("--parts must be a JSON object")
+    return value
+
+
+def build_roll_line(
+    *,
+    kind: str,
+    cycle: int,
+    nation: str,
+    basis: int,
+    parts: dict,
+    seed: int,
+    roll: int,
+    outcome: str,
+    target: str | None = None,
+) -> dict:
+    if not str(kind).strip():
+        raise ValueError("--type is required")
+    if not str(nation).strip():
+        raise ValueError("--nation is required")
+    if not str(outcome).strip():
+        raise ValueError("--outcome is required")
+    line = {
+        "type": str(kind).strip(),
+        "cycle": _whole(cycle, "--cycle"),
+        "nation": str(nation).strip(),
+    }
+    if target not in (None, ""):
+        line["target"] = str(target).strip()
+    line["basis"] = _whole(basis, "--basis")
+    line["parts"] = parts
+    line["seed"] = _whole(seed, "--seed")
+    if not is_counter_seed(line["seed"]):
+        raise ValueError("--seed must be a 10-digit counter seed (202611xxxx), not a Roller entropy seed")
+    line["roll"] = _whole(roll, "--roll")
+    line["outcome"] = str(outcome).strip()
+    return line
+
+
+def roll_under(seed: int, basis: int) -> tuple[int, str]:
+    """Match the GM scripts: Random(seed).randint(1, 100), pass on roll <= basis."""
+    roll = random.Random(_whole(seed, "seed")).randint(1, 100)
+    outcome = "pass" if roll <= _whole(basis, "--basis") else "fail"
+    return roll, outcome
+
+
+def parse_from_json(raw: str) -> dict:
+    try:
+        obj = json.loads(raw)
+    except json.JSONDecodeError as err:
+        raise ValueError("--from-json must be one JSON object") from err
+    if not isinstance(obj, dict):
+        raise ValueError("--from-json must be one JSON object")
+    if not str(obj.get("type") or "").strip():
+        raise ValueError("--from-json needs a type")
+    if _seed_int(obj.get("seed")) is None:
+        raise ValueError("--from-json needs a seed")
+    for key in ("cycle", "basis", "seed", "roll"):
+        if key not in obj:
+            continue
+        whole = _seed_int(obj[key]) if key == "seed" else None
+        if key == "seed" and whole is not None:
+            obj[key] = whole
+            continue
+        if isinstance(obj[key], str) and obj[key].strip().lstrip("-").isdigit():
+            obj[key] = int(obj[key].strip())
+    if "parts" in obj and not isinstance(obj["parts"], dict):
+        raise ValueError("--from-json parts must be an object")
+    return _order_record(obj)
+
+
+def _blank_stage(name: str) -> dict:
+    return {
+        "exit_code": None,
+        "finished": None,
+        "fingerprints": {},
+        "message": "",
+        "name": name,
+        "seeds": None,
+        "snapshots": [],
+        "started": None,
+        "status": "pending",
+        "stderr_log": None,
+        "stdout_log": None,
+    }
+
+
+def _run_dir(ledger: Path, run_id: str) -> Path:
+    if not RUN_ID_RE.match(run_id):
+        raise ValueError(f"run id {run_id!r} is not a ledger run name")
+    return ledger / "runs" / run_id
+
+
+def _state_path(ledger: Path, run_id: str) -> Path:
+    return _run_dir(ledger, run_id) / STATE_NAME
+
+
+def load_state(ledger: Path, run_id: str) -> dict:
+    path = _state_path(ledger, run_id)
+    if not path.is_file():
+        raise ValueError(f"run not found: {run_id}")
+    return _load_json(path)
+
+
+def save_state(ledger: Path, state: dict) -> None:
+    state["updated"] = _now()
+    atomic_write_json(_state_path(ledger, state["run_id"]), state)
+
+
+def _stage_row(state: dict, name: str) -> dict:
+    for row in state["stages"]:
+        if row["name"] == name:
+            return row
+    raise ValueError(f"no stage {name} in run {state['run_id']}")
+
+
+def new_run_id(mode: str, cycle: int, season: str) -> str:
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+    token = uuid.uuid4().hex[:4]
+    raw = f"{mode}-c{cycle}-{season}-{stamp}-{token}"
+    cleaned = re.sub(r"[^A-Za-z0-9._-]+", "-", raw).strip("-")
+    return cleaned or f"run-{token}"
+
+
+def _render(template: str, values: dict[str, str]) -> str:
+    text = template
+    for key in TEMPLATE_KEYS:
+        text = text.replace("{" + key + "}", values.get(key, ""))
+    return text
+
+
+def _values(state: dict, seed_base: str) -> dict[str, str]:
+    return {
+        "cycle": str(state["cycle"]),
+        "season": str(state["season"]),
+        "seed_base": seed_base,
+        "ledger": str(state["ledger"]),
+        "run_dir": str(state["run_dir"]),
+    }
+
+
+def _looks_like_path(arg: str) -> bool:
+    if arg.startswith("-"):
+        return False
+    return "/" in arg or "\\" in arg
+
+
+def _check_paths(root: Path, cwd: Path | None, argv: list[str], writes: list[Path], extra: list[Path]) -> None:
+    if cwd is not None:
+        refuse_outside(cwd, root, "cwd")
+    for arg in argv:
+        if not _looks_like_path(arg):
+            continue
+        candidate = Path(arg)
+        if not candidate.is_absolute() and cwd is not None:
+            candidate = cwd / candidate
+        refuse_outside(candidate, root, "path")
+    for path in writes:
+        refuse_outside(path, root, "writes path")
+    for path in extra:
+        refuse_outside(path, root, "path")
+
+
+def count_data_rows(path: Path) -> int:
+    """Count non-empty CSV records after the header. One seed per data row."""
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        rows = list(csv.reader(handle))
+    count = 0
+    for row in rows[1:]:
+        if any(str(cell).strip() for cell in row):
+            count += 1
+    return count
+
+
+def new_counter_seeds(before: str, after: str) -> tuple[list[int], bool]:
+    """Return (counter seeds on the appended suffix, rewritten).
+
+    The runner does not write rolls.jsonl. A rewritten file is a mismatch.
+    """
+    if after.startswith(before):
+        return counter_seeds(after[len(before):]), False
+    return counter_seeds(after), True
+
+
+def fingerprint(path: Path) -> str | None:
+    if not path.is_file():
+        return None
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 16), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _fingerprints(paths: list[str]) -> dict[str, str | None]:
+    return {path: fingerprint(Path(path)) for path in paths}
+
+
+def _fingerprints_match(row: dict) -> bool:
+    recorded = row.get("fingerprints") or {}
+    current = _fingerprints(list(recorded))
+    return current == recorded
+
+
+def _resolve_write(template: str, values: dict[str, str], cwd: Path | None) -> Path:
+    text = _render(template, values)
+    path = Path(text)
+    if not path.is_absolute() and cwd is not None:
+        path = cwd / path
+    return path.expanduser().resolve()
+
+
+def _substitute_argv(argv: list[str], values: dict[str, str]) -> list[str]:
+    return [_render(item, values) for item in argv]
+
+
+class _Stop(Exception):
+    def __init__(self, outcome: str) -> None:
+        super().__init__(outcome)
+        self.outcome = outcome
+
+
+def _snapshot(row: dict, writes: list[Path], run_dir: Path) -> None:
+    folder = run_dir / "snapshots" / row["name"]
+    folder.mkdir(parents=True, exist_ok=True)
+    manifest = []
+    for index, src in enumerate(writes):
+        existed = src.is_file()
+        dest = None
+        if existed:
+            dest_path = folder / f"{index:02d}-{src.name}"
+            shutil.copy2(src, dest_path)
+            dest = str(dest_path)
+        manifest.append({"existed": existed, "path": str(src), "snapshot": dest})
+    row["snapshots"] = manifest
+    atomic_write_json(folder / "manifest.json", {"files": manifest})
+    print(f"snapshot {len(manifest)} file(s) for {row['name']}")
+
+
+def _classify(stage: dict, code: int, output: str) -> tuple[str, str]:
+    if code in stage["ok_exit_codes"]:
+        return "done", ""
+    branch = stage["exit_branches"].get(str(code))
+    if branch:
+        return "failed", f"exit {code}: {branch}"
+    for pattern in stage["skip_exit_patterns"]:
+        if re.search(pattern, output):
+            return "skipped", f"exit {code} matched skip pattern {pattern!r}"
+    return "failed", f"exit {code}"
+
+
+def _tail(text: str, limit: int = 30) -> str:
+    lines = [line for line in text.splitlines() if line.strip()]
+    if not lines:
+        return ""
+    shown = lines[-limit:]
+    return "\n".join(shown)
+
+
+def _run_argv(argv: list[str], cwd: Path | None, stdout_path: Path, stderr_path: Path) -> int:
+    proc = subprocess.run(
+        argv,
+        cwd=None if cwd is None else str(cwd),
+        capture_output=True,
+        text=True,
+        errors="replace",
+    )
+    stdout_path.write_text(proc.stdout or "", encoding="utf-8")
+    stderr_path.write_text(proc.stderr or "", encoding="utf-8")
+    return int(proc.returncode)
+
+
+def _rolls_file(state: dict) -> Path:
+    return Path(state["rolls_log"])
+
+
+def _seed_source_path(state: dict, source: str) -> Path:
+    path = Path(source).expanduser()
+    if not path.is_absolute():
+        path = Path(state["ledger"]) / path
+    return path.resolve()
+
+
+def _prepare_seed(stage: dict, state: dict, ledger: Path, dry_run: bool) -> tuple[str, int | None, str]:
+    """Return seed_base text, expected row count (None when counted from new lines), and the log text before."""
+    joined = " ".join(stage["argv"] if not dry_run else (stage["dry_argv"] or []))
+    needs_token = "{seed_base}" in joined
+    if dry_run and not needs_token:
+        return "", None, ""
+    if not stage["seeded"] and not needs_token:
+        return "", None, ""
+    rolls_path = _rolls_file(state)
+    before = read_rolls(rolls_path)
+    seed_base = str(next_seed_value(before, load_floor(ledger)))
+    if dry_run or not stage["seeded"]:
+        return seed_base, None, before
+    source = _render(str(stage["seed_rows_from"]), _values(state, seed_base))
+    if source == "count_new_rolls":
+        return seed_base, None, before
+    path = _seed_source_path(state, source)
+    refuse_outside(path, Path(state["root"]), "seed_rows_from")
+    if not path.is_file():
+        raise ValueError(f"{stage['name']} seed file not found: {path}")
+    return seed_base, count_data_rows(path), before
+
+
+def _seed_list(seeds: list[int]) -> str:
+    if not seeds:
+        return "none"
+    return ", ".join(str(seed) for seed in seeds)
+
+
+def _finish_seeds(stage: dict, state: dict, row: dict, ledger: Path, *, seed_base: str, expected: int | None, before: str, status: str) -> str:
+    """The new counter seeds must be exactly the seeds handed out. The log is not rewritten."""
+    del ledger
+    if not stage["seeded"] or state["dry_run"]:
+        return status
+    after = read_rolls(_rolls_file(state))
+    found, rewritten = new_counter_seeds(before, after)
+    base = int(seed_base)
+    source = _render(str(stage["seed_rows_from"]), _values(state, seed_base))
+    if source == "count_new_rolls":
+        wanted = list(range(base, base + len(found)))
+    else:
+        wanted = [] if expected is None else list(range(base, base + expected))
+    row["seeds"] = {"actual": found, "expected": wanted, "seed_base": base}
+    if rewritten:
+        row["message"] = (
+            f"SEED MISMATCH {stage['name']}: {ROLLS_NAME} was rewritten. It is append-only and was not rolled back."
+        )
+        print(row["message"])
+        return "failed"
+    if status != "done":
+        if found:
+            extra = (
+                f"{stage['name']} appended counter seeds {_seed_list(found)} before it stopped. "
+                f"{ROLLS_NAME} was not rolled back."
+            )
+            row["message"] = (row["message"] + " " + extra).strip()
+            print(extra)
+        return status
+    if sorted(found) != sorted(wanted) or len(found) != len(wanted):
+        row["message"] = (
+            f"SEED MISMATCH {stage['name']}: expected seeds {_seed_list(wanted)}. "
+            f"{ROLLS_NAME} has {_seed_list(found)}. "
+            "The log is the seed source and was not rolled back."
+        )
+        print(row["message"])
+        return "failed"
+    return status
+
+
+def _execute_stage(stage: dict, state: dict, ledger: Path, root: Path, confirm: str | None) -> None:
+    row = _stage_row(state, stage["name"])
+    if row["status"] in DONE_STATUSES:
+        if row["status"] == "done" and not _fingerprints_match(row):
+            print(f"WARNING stage {stage['name']} writes changed since it was marked done. Re-running it.")
+            row["status"] = "pending"
+        else:
+            print(f"stage {stage['name']}: skip ({row['status']}, fingerprints match)" if row["status"] == "done" else f"stage {stage['name']}: skip ({row['status']})")
+            return
+    if stage["kind"] == "manual":
+        values = _values(state, "")
+        instructions = _render(stage["manual_instructions"], values).strip() or "(no instructions)"
+        if state["dry_run"]:
+            row["status"] = "skipped"
+            row["started"] = row["started"] or _now()
+            row["finished"] = _now()
+            row["message"] = "dry-run: manual stage not run. " + instructions
+            print(f"stage {stage['name']}: skipped")
+            print(row["message"])
+            return
+        if confirm == stage["name"] and row["status"] == "waiting_manual":
+            row["status"] = "done"
+            row["finished"] = _now()
+            row["message"] = "confirmed by GM"
+            print(f"stage {stage['name']}: done (confirmed)")
+            return
+        row["status"] = "waiting_manual"
+        row["started"] = row["started"] or _now()
+        row["finished"] = _now()
+        row["message"] = instructions
+        print(f"stage {stage['name']}: waiting_manual")
+        print(instructions)
+        print(f"resume: python3 tools/nb.py npc run --resume {state['run_id']} --confirm {stage['name']}")
+        raise _Stop("waiting_manual")
+
+    dry_run = bool(state["dry_run"])
+    if dry_run:
+        argv_template = stage["dry_argv"]
+        if not argv_template:
+            row["status"] = "skipped"
+            row["started"] = _now()
+            row["finished"] = _now()
+            row["message"] = "dry-run: no dry-run and no read-only alternative; skipped"
+            print(f"stage {stage['name']}: skipped")
+            print(row["message"])
+            return
+    else:
+        argv_template = stage["argv"]
+
+    try:
+        seed_base, expected, before = _prepare_seed(stage, state, ledger, dry_run)
+    except ValueError as err:
+        row["status"] = "failed"
+        row["started"] = _now()
+        row["finished"] = _now()
+        row["message"] = str(err)
+        print(f"stage {stage['name']}: failed")
+        print(row["message"])
+        raise _Stop("failed") from err
+
+    values = _values(state, seed_base)
+    cwd_text = stage["cwd"]
+    cwd = Path(_render(cwd_text, values)).expanduser() if cwd_text else Path(state["ledger"])
+    if not cwd.is_absolute():
+        cwd = Path(state["ledger"]) / cwd
+    cwd = cwd.resolve()
+    argv = _substitute_argv(argv_template, values)
+    writes = [_resolve_write(item, values, cwd) for item in stage["writes"]]
+    extras = [Path(state["rolls_log"])]
+    source = stage["seed_rows_from"]
+    if stage["seeded"] and source and _render(str(source), values) != "count_new_rolls":
+        extras.append(_seed_source_path(state, _render(str(source), values)))
+    _check_paths(root, cwd, argv, writes, extras)
+    if not cwd.is_dir():
+        row["status"] = "failed"
+        row["started"] = _now()
+        row["finished"] = _now()
+        row["message"] = f"cwd does not exist: {cwd}"
+        print(f"stage {stage['name']}: failed")
+        print(row["message"])
+        raise _Stop("failed")
+
+    row["started"] = _now()
+    if not dry_run and writes and not row.get("snapshots"):
+        _snapshot(row, writes, Path(state["run_dir"]))
+    log_dir = Path(state["run_dir"]) / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    stdout_path = log_dir / f"{stage['name']}.stdout"
+    stderr_path = log_dir / f"{stage['name']}.stderr"
+    code = _run_argv(argv, cwd, stdout_path, stderr_path)
+    output = stdout_path.read_text(encoding="utf-8") + "\n" + stderr_path.read_text(encoding="utf-8")
+    status, message = _classify(stage, code, output)
+    row["exit_code"] = code
+    row["stdout_log"] = str(stdout_path)
+    row["stderr_log"] = str(stderr_path)
+    row["message"] = message
+    status = _finish_seeds(
+        stage,
+        state,
+        row,
+        ledger,
+        seed_base=seed_base or "0",
+        expected=expected,
+        before=before,
+        status=status,
+    )
+    row["status"] = status
+    row["finished"] = _now()
+    row["fingerprints"] = _fingerprints([str(path) for path in writes])
+    print(f"stage {stage['name']}: {status}" + (f" (exit {code})" if code is not None else ""))
+    if message:
+        print(message)
+    if stage["kind"] == "report":
+        report_text = stdout_path.read_text(encoding="utf-8").rstrip()
+        if report_text:
+            print(report_text)
+    if status == "failed":
+        tail = _tail(stderr_path.read_text(encoding="utf-8"))
+        if tail and tail not in message:
+            print(tail)
+        raise _Stop("failed")
+
+
+def _allowlisted(name: str, allowlist: list[str]) -> bool:
+    import name_key
+
+    folded = {item.casefold().strip() for item in allowlist}
+    normalised = {name_key.normalize_name(item) for item in allowlist}
+    return name.casefold().strip() in folded or name_key.normalize_name(name) in normalised
+
+
+def _specials_findings(report: dict) -> list[str]:
+    """Every gap is a GM action. A missing file is not a reason to skip a special."""
+    found: list[str] = []
+    for name in report.get("missing_files") or []:
+        found.append(f"missing file: {name}")
+    for row in report.get("unknown") or []:
+        found.append(f"unresolved name: {row.get('name')} ({row.get('where')})")
+    for row in report.get("specials") or []:
+        label = row["name"]
+        if row.get("growth_due"):
+            found.append(f"{label}: growth pass due")
+        info = row.get("traits") or {}
+        if info.get("sheet_missing"):
+            found.append(f"{label}: trait sheet missing")
+        elif info.get("sections") == 0:
+            found.append(f"{label}: missing trait section")
+        else:
+            if info.get("wrong_class"):
+                found.append(f"{label}: trait section is under {info['wrong_class']}")
+            if info.get("duplicate"):
+                found.append(f"{label}: trait section appears twice")
+            if info.get("trait_count") != 7:
+                found.append(f"{label}: trait count {info.get('trait_count')}, expected 7")
+            if info.get("weaknesses") != 1:
+                found.append(f"{label}: weakness count {info.get('weaknesses')}, expected 1")
+            if info.get("unnamed"):
+                found.append(f"{label}: a trait line has no name")
+        armies = str(row.get("armies_line") or "")
+        if row.get("armies_missing") or armies.startswith("Missing") or armies.startswith("starting_armies.csv missing"):
+            found.append(f"{label}: {armies}")
+        tech = str(row.get("tech_line") or "")
+        if row.get("tech_missing") or tech.startswith("Missing") or tech.startswith("npc_tech.csv missing"):
+            found.append(f"{label}: {tech}")
+    return found
+
+
+def _optional_file(ledger: Path, name: str) -> Path | None:
+    candidate = ledger / name
+    if candidate.is_file():
+        return candidate
+    return None
+
+
+def evaluate_gates(ledger: Path, data_dir: Path, root: Path, cycle: int, season: str, allowlist: list[str]) -> dict:
+    import npc_ledger
+    import npc_relations
+
+    summary = npc_ledger.build_npc_report(
+        ledger,
+        data_dir,
+        cycle,
+        season,
+        resources=_optional_file(ledger, "resources.csv"),
+        tech=_optional_file(ledger, "npc_tech.csv"),
+        economy=_optional_file(ledger, "economy_state.csv"),
+        buildings=_optional_file(ledger, "buildings-current.csv"),
+        wars=_optional_file(ledger, "wars.csv"),
+    )
+    specs = (
+        ("personalities", npc_relations.PERSONALITY_NAME),
+        ("growth", npc_relations.GROWTH_NAME),
+        ("armies", npc_relations.ARMIES_NAME),
+        ("tech", npc_relations.TECH_NAME),
+        ("traits", npc_relations.TRAITS_NAME),
+    )
+    paths: dict[str, Path | None] = {}
+    missing: list[str] = []
+    for key, filename in specs:
+        candidate = ledger / filename
+        if candidate.is_file():
+            paths[key] = candidate
+        else:
+            paths[key] = None
+            missing.append(filename)
+    specials = npc_relations.build_specials_report(
+        ledger,
+        data_dir,
+        root,
+        cycle,
+        season,
+        personalities=paths["personalities"],
+        growth=paths["growth"],
+        armies=paths["armies"],
+        tech=paths["tech"],
+        traits=paths["traits"],
+        missing_files=missing,
+    )
+    income_only = list(summary["summary"]["income_only"])
+    blocked = [name for name in income_only if not _allowlisted(name, allowlist)]
+    findings = _specials_findings(specials)
+    return {
+        "allowlist": list(allowlist),
+        "blocked_income": blocked,
+        "income_only": income_only,
+        "specials_findings": findings,
+        "summary_text": npc_ledger.format_npc_summary(summary),
+        "specials_text": npc_relations.format_specials(specials),
+    }
+
+
+def _read_allowlist(state: dict, root: Path) -> list[str]:
+    path = Path(state["config_path"])
+    if not path.is_file():
+        print(f"WARNING runner config is missing ({path}). Using the allowlist stored on the run.")
+        return list(state.get("income_only_allowlist") or [])
+    refuse_outside(path, root, "config path")
+    config = load_config(path)
+    return list(config["income_only_allowlist"])
+
+
+def _open_stages(state: dict) -> list[str]:
+    return [row["name"] for row in state["stages"] if row["status"] not in DONE_STATUSES]
+
+
+def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm: str | None) -> None:
+    if confirm == GATES_NAME and _open_stages(state):
+        raise ValueError(
+            "gates run after every stage is done or skipped. Still open: " + ", ".join(_open_stages(state))
+        )
+    allowlist = _read_allowlist(state, root)
+    result = evaluate_gates(ledger, data_dir, root, int(state["cycle"]), state["season"], allowlist)
+    previous = state.get("gates") or {}
+    confirmed = bool(previous.get("confirmed")) and previous.get("specials_findings") == result["specials_findings"]
+    if confirm == GATES_NAME:
+        confirmed = True
+    findings = result["specials_findings"]
+    blocked = result["blocked_income"]
+    if findings and not confirmed:
+        status = "failed"
+    elif blocked:
+        status = "failed"
+    elif findings and confirmed:
+        status = "confirmed"
+    else:
+        status = "passed"
+    state["gates"] = {
+        "allowlist": result["allowlist"],
+        "blocked_income": blocked,
+        "confirmed": confirmed,
+        "finished": _now(),
+        "income_only": result["income_only"],
+        "specials_findings": findings,
+        "status": status,
+    }
+    log_dir = Path(state["run_dir"]) / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    (log_dir / "gates-summary.txt").write_text(result["summary_text"] + "\n", encoding="utf-8")
+    (log_dir / "gates-specials.txt").write_text(result["specials_text"] + "\n", encoding="utf-8")
+    print("Closing gates")
+    print(result["summary_text"])
+    if result["allowlist"]:
+        print("Allowlist: " + ", ".join(result["allowlist"]))
+    else:
+        print("Allowlist: (none)")
+    if blocked:
+        print("Blocked income-only nations: " + ", ".join(blocked))
+        print("An allowlist entry is the only waiver. --confirm gates does not clear an income-only nation.")
+    if findings:
+        print("GM action items:")
+        for item in findings:
+            print(f"- {item}")
+        if confirmed:
+            print("GM confirmed these action items.")
+        else:
+            print("A missing file does not skip or park a special. Resolve it, or confirm the list.")
+            print(f"resume: python3 tools/nb.py npc run --resume {state['run_id']} --confirm gates")
+    else:
+        print("GM action items: None.")
+
+
+def _outcome(state: dict) -> str:
+    statuses = [row["status"] for row in state["stages"]]
+    if any(status == "failed" for status in statuses):
+        return "failed"
+    if any(status == "waiting_manual" for status in statuses):
+        return "waiting_manual"
+    if any(status not in DONE_STATUSES for status in statuses):
+        return "running"
+    gates = state.get("gates") or {}
+    if gates.get("blocked_income"):
+        return "not_cleared"
+    if gates.get("specials_findings") and not gates.get("confirmed"):
+        return "not_cleared"
+    if gates.get("status") in ("passed", "confirmed"):
+        return "cleared"
+    return "not_cleared"
+
+
+def _print_banner(state: dict) -> int:
+    outcome = state["outcome"]
+    if state.get("dry_run") and outcome == "cleared":
+        print("dry-run finished")
+        return 0
+    if outcome == "cleared":
+        print(CLEARED)
+        return 0
+    print(NOT_CLEARED)
+    if outcome == "waiting_manual":
+        waiting = [row["name"] for row in state["stages"] if row["status"] == "waiting_manual"]
+        print("manual stage unconfirmed: " + ", ".join(waiting))
+    failed = [row["name"] for row in state["stages"] if row["status"] == "failed"]
+    if failed:
+        print("failed stage: " + ", ".join(failed))
+    gates = state.get("gates") or {}
+    if gates.get("blocked_income"):
+        print("income with no spend, research, or builds: " + ", ".join(gates["blocked_income"]))
+    if gates.get("specials_findings") and not gates.get("confirmed"):
+        print("specials-due action items are unconfirmed")
+    return 1
+
+
+def _check_definitions(state: dict, root: Path) -> None:
+    for stage in state["definitions"]:
+        values = _values(state, "0")
+        cwd = None
+        if stage["cwd"]:
+            cwd = Path(_render(stage["cwd"], values)).expanduser()
+            if not cwd.is_absolute():
+                cwd = Path(state["ledger"]) / cwd
+            cwd = cwd.resolve()
+        argv = _substitute_argv(stage["argv"], values)
+        if stage["dry_argv"]:
+            argv = argv + _substitute_argv(stage["dry_argv"], values)
+        writes = [_resolve_write(item, values, cwd) for item in stage["writes"]]
+        extras = [Path(state["rolls_log"])]
+        source = stage["seed_rows_from"]
+        if stage["seeded"] and source and _render(str(source), values) != "count_new_rolls":
+            seed_path = Path(_render(str(source), values)).expanduser()
+            if not seed_path.is_absolute():
+                seed_path = Path(state["ledger"]) / seed_path
+            extras.append(seed_path)
+        _check_paths(root, cwd, argv, writes, extras)
+
+
+def execute(state: dict, ledger: Path, data_dir: Path, root: Path, confirm: str | None) -> int:
+    if confirm and confirm != GATES_NAME:
+        row = _stage_row(state, confirm)
+        if row["status"] != "waiting_manual":
+            raise ValueError(f"{confirm} is {row['status']}, not waiting for confirmation")
+    try:
+        for stage in state["definitions"]:
+            _execute_stage(stage, state, ledger, root, confirm)
+            save_state(ledger, state)
+        _apply_gates(state, ledger, data_dir, root, confirm)
+    except _Stop:
+        pass
+    state["outcome"] = _outcome(state)
+    save_state(ledger, state)
+    return _print_banner(state)
+
+
+def _canonical(data_dir: Path, cycle: int, season: str) -> tuple[int, str]:
+    clock = season_clock.load_clock(data_dir / "season_clock.json")
+    if int(cycle) < 1:
+        raise ValueError(f"cycle {cycle} is before cycle 1")
+    return int(cycle), season_clock.canonical_season(clock, season)
+
+
+def start_run(
+    ledger: Path,
+    root: Path,
+    data_dir: Path,
+    config_path: Path,
+    mode: str,
+    cycle: int,
+    season: str,
+    dry_run: bool,
+) -> int:
+    config = load_config(config_path)
+    cycle_n, season_name = _canonical(data_dir, cycle, season)
+    definitions = stages_for_mode(config, mode)
+    run_id = new_run_id(mode, cycle_n, season_name)
+    run_dir = _run_dir(ledger, run_id)
+    rolls = _render(config["rolls_log"], {"cycle": str(cycle_n), "season": season_name, "seed_base": "", "ledger": str(ledger), "run_dir": str(run_dir)})
+    rolls_path = Path(rolls).expanduser()
+    if not rolls_path.is_absolute():
+        rolls_path = ledger / rolls_path
+    state = {
+        "config_path": str(config_path),
+        "created": _now(),
+        "cycle": cycle_n,
+        "definitions": definitions,
+        "dry_run": bool(dry_run),
+        "gates": None,
+        "income_only_allowlist": list(config["income_only_allowlist"]),
+        "ledger": str(ledger),
+        "mode": mode,
+        "outcome": "running",
+        "rolls_log": str(rolls_path.resolve()),
+        "root": str(Path(root).resolve()),
+        "run_dir": str(run_dir),
+        "run_id": run_id,
+        "season": season_name,
+        "stages": [_blank_stage(stage["name"]) for stage in definitions],
+        "updated": _now(),
+        "version": 1,
+    }
+    refuse_outside(Path(state["rolls_log"]), root, "rolls log")
+    _check_definitions(state, root)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    print(f"run {run_id}" + (" dry-run" if dry_run else ""))
+    print(f"{mode} cycle {cycle_n} {season_name}")
+    save_state(ledger, state)
+    return execute(state, ledger, data_dir, root, None)
+
+
+def resume_run(ledger: Path, root: Path, data_dir: Path, run_id: str, confirm: str | None, dry_run: bool) -> int:
+    state = load_state(ledger, run_id)
+    if dry_run and not state.get("dry_run"):
+        raise ValueError(f"{run_id} is not a dry run. Start a new run with --dry-run.")
+    if state.get("dry_run"):
+        print(f"run {run_id} dry-run")
+        print("resuming a dry run. It still will not write ledger files.")
+    else:
+        print(f"run {run_id}")
+    state["root"] = str(Path(root).resolve())
+    return execute(state, ledger, data_dir, root, confirm)
+
+
+def rollback(ledger: Path, run_id: str, stage_name: str) -> str:
+    state = load_state(ledger, run_id)
+    row = _stage_row(state, stage_name)
+    snaps = row.get("snapshots") or []
+    if not snaps:
+        raise ValueError(f"{stage_name} has no snapshot. A stage with no writes files was not snapshotted.")
+    lines = [f"WARNING {ROLLS_NAME} is append-only and is never rolled back."]
+    for item in snaps:
+        src = Path(item["path"])
+        if src.name == ROLLS_NAME:
+            lines.append(f"skipped {src}")
+            continue
+        if item.get("existed"):
+            shot = item.get("snapshot")
+            if not shot or not Path(shot).is_file():
+                raise ValueError(f"snapshot missing for {src}")
+            src.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(shot, src)
+            lines.append(f"restored {src}")
+        elif src.exists():
+            src.unlink()
+            lines.append(f"removed {src}")
+        else:
+            lines.append(f"absent {src}")
+    row["status"] = "rolled_back"
+    row["finished"] = _now()
+    row["message"] = "rolled back from snapshot"
+    row["fingerprints"] = _fingerprints([item["path"] for item in snaps if Path(item["path"]).name != ROLLS_NAME])
+    state["outcome"] = "rolled_back"
+    save_state(ledger, state)
+    return "\n".join(lines)
+
+
+def format_status(state: dict) -> str:
+    lines = [f"{state['run_id']}\t{state['mode']}\tcycle {state['cycle']} {state['season']}\t{state['outcome']}"]
+    if state.get("dry_run"):
+        lines.append("dry-run")
+    for row in state["stages"]:
+        exit_code = row.get("exit_code")
+        extra = "" if exit_code is None else f"\texit {exit_code}"
+        lines.append(f"{row['name']}\t{row['status']}{extra}")
+        if row.get("message") and row["status"] in ("failed", "waiting_manual", "skipped", "rolled_back"):
+            lines.append(f"  {row['message']}")
+    gates = state.get("gates")
+    if gates:
+        lines.append(f"gates\t{gates.get('status')}")
+    return "\n".join(lines)
+
+
+def format_list(ledger: Path) -> str:
+    runs = ledger / "runs"
+    if not runs.is_dir():
+        return "None."
+    lines = []
+    for path in sorted(runs.iterdir()):
+        state_file = path / STATE_NAME
+        if not state_file.is_file():
+            continue
+        try:
+            state = _load_json(state_file)
+        except ValueError:
+            continue
+        if "run_id" not in state:
+            continue
+        lines.append(
+            f"{state.get('run_id')}\t{state.get('mode')}\tcycle {state.get('cycle')} {state.get('season')}\t{state.get('outcome')}"
+        )
+    return "\n".join(lines) if lines else "None."
+
+
+def run_from_args(args, root: Path, data_dir: Path) -> int:
+    ledger = private_ledger.resolve_ledger_dir(getattr(args, "ledger", None), root)
+    dry_run = bool(getattr(args, "dry_run", False))
+    if getattr(args, "list_runs", False):
+        print(format_list(ledger))
+        return 0
+    if getattr(args, "status", None):
+        print(format_status(load_state(ledger, args.status)))
+        return 0
+    if getattr(args, "rollback", None):
+        if not getattr(args, "stage", None):
+            raise ValueError("--rollback needs --stage")
+        print(rollback(ledger, args.rollback, args.stage))
+        return 0
+    if getattr(args, "stage", None):
+        raise ValueError("--stage is used with --rollback")
+    if getattr(args, "resume", None):
+        return resume_run(ledger, root, data_dir, args.resume, getattr(args, "confirm", None), dry_run)
+    if getattr(args, "confirm", None):
+        raise ValueError("--confirm is used with --resume")
+    mode = getattr(args, "mode", None)
+    cycle = getattr(args, "cycle", None)
+    season = getattr(args, "season", None)
+    if not mode or cycle is None or not season:
+        raise ValueError("npc run needs --mode, --cycle, and --season")
+    config_path = resolve_config(getattr(args, "config", None), ledger, root)
+    return start_run(ledger, root, data_dir, config_path, mode, int(cycle), season, dry_run)
+
+
+def resolve_rolls_path(explicit: str | None, ledger: Path, root: Path) -> Path:
+    path = Path(explicit) if explicit else ledger / ROLLS_NAME
+    return refuse_outside(path, root, "rolls path")
+
+
+def rolls_from_args(args, root: Path) -> None:
+    ledger = private_ledger.resolve_ledger_dir(getattr(args, "ledger", None), root)
+    command = getattr(args, "rolls_cmd", None)
+    rolls = resolve_rolls_path(getattr(args, "rolls", None), ledger, root)
+    if command == "next":
+        count = getattr(args, "n", 1)
+        print(format_seeds(peek_seeds(rolls, ledger, count)))
+        return
+    if command == "floor":
+        if getattr(args, "set_floor", None) is None:
+            print(show_floor(ledger))
+        else:
+            print(set_floor(ledger, args.set_floor))
+        return
+    if command == "append":
+        raw = getattr(args, "from_json", None)
+        if raw:
+            if any(
+                getattr(args, name, None) not in (None, "")
+                for name in ("kind", "nation", "target", "parts", "outcome")
+            ) or args.cycle is not None or args.basis is not None or args.seed is not None or args.roll is not None:
+                raise ValueError("--from-json replaces the other append fields")
+            record = parse_from_json(raw)
+        else:
+            if args.kind is None or args.cycle is None or args.nation is None or args.basis is None:
+                raise ValueError("rolls append needs --type, --cycle, --nation, and --basis")
+            if args.seed is None or args.roll is None or not args.outcome:
+                raise ValueError("rolls append needs --seed, --roll, and --outcome (or use rolls roll)")
+            record = build_roll_line(
+                kind=args.kind,
+                cycle=args.cycle,
+                nation=args.nation,
+                basis=args.basis,
+                parts=_parts(args.parts),
+                seed=args.seed,
+                roll=args.roll,
+                outcome=args.outcome,
+                target=args.target,
+            )
+        written = append_record(rolls, ledger, record)
+        print(f"appended {written['type']} seed {written['seed']}")
+        return
+    if command == "roll":
+        if args.kind is None or args.cycle is None or args.nation is None or args.basis is None:
+            raise ValueError("rolls roll needs --type, --cycle, --nation, and --basis")
+        written = roll_and_append(
+            rolls,
+            ledger,
+            kind=args.kind,
+            cycle=args.cycle,
+            nation=args.nation,
+            basis=args.basis,
+            parts=_parts(args.parts),
+            target=args.target,
+        )
+        print(f"appended {written['type']} seed {written['seed']} roll {written['roll']} {written['outcome']}")
+        return
+    raise ValueError("rolls needs next, floor, append, or roll")

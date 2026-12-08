@@ -1,0 +1,735 @@
+#!/usr/bin/env python3
+"""NPC turn runner and the rolls.jsonl seed log. Fixtures are invented."""
+
+import json
+import os
+import random
+import shutil
+import sys
+import tempfile
+import threading
+import unittest
+from io import StringIO
+from pathlib import Path
+from contextlib import redirect_stderr, redirect_stdout
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import nb  # noqa: E402
+import npc_relations  # noqa: E402
+import npc_runner  # noqa: E402
+
+FIXTURES = ROOT / "tests" / "fixtures" / "npc"
+EXAMPLE = ROOT / "docs" / "npc_runner.example.json"
+PY = sys.executable
+SEASON_ORDER = ["personality_prep", "npc_cycle", "specials_growth_tick", "war_steps"]
+SETTLEMENT_ORDER = [
+    "audit_check",
+    "unions_position",
+    "income",
+    "trade_income",
+    "income_apply",
+    "diffusion",
+    "apply_research",
+    "research_discount",
+    "npc_economy_step",
+    "specials_growth",
+    "spending_builds",
+    "vassal_prep",
+    "vassal_loyalty",
+    "coalitions",
+    "coalitions_rows",
+    "unions_progression",
+]
+
+
+def stage(name, **overrides):
+    row = {
+        "name": name,
+        "modes": ["settlement"],
+        "kind": "script",
+        "argv": [],
+        "cwd": None,
+        "dry_argv": None,
+        "writes": [],
+        "ok_exit_codes": [0],
+        "skip_exit_patterns": [],
+        "seeded": False,
+        "seed_rows_from": None,
+        "manual_instructions": "",
+    }
+    row.update(overrides)
+    return row
+
+
+class RunnerCase(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ledger = self.tmp / "ledger"
+        self.ledger.mkdir()
+        self.scripts = self.tmp / "scripts"
+        self.scripts.mkdir()
+        self.env = os.environ.get("NB_LEDGER_DIR")
+        os.environ["NB_LEDGER_DIR"] = str(self.ledger)
+        self.err = ""
+        self.code = 0
+
+    def tearDown(self) -> None:
+        if self.env is None:
+            os.environ.pop("NB_LEDGER_DIR", None)
+        else:
+            os.environ["NB_LEDGER_DIR"] = self.env
+        shutil.rmtree(self.tmp)
+
+    def invoke(self, argv: list[str]) -> str:
+        out = StringIO()
+        err = StringIO()
+        code = 0
+        try:
+            with redirect_stdout(out), redirect_stderr(err):
+                nb.main(argv)
+        except SystemExit as exc:
+            code = exc.code if isinstance(exc.code, int) else 1
+        self.err = err.getvalue()
+        self.code = code
+        return out.getvalue()
+
+    def write_config(self, stages: list[dict], **extra) -> Path:
+        body = {
+            "income_only_allowlist": extra.pop("allowlist", []),
+            "rolls_log": "{ledger}/rolls.jsonl",
+            "stages": stages,
+        }
+        body.update(extra)
+        path = self.ledger / "npc_runner.json"
+        path.write_text(json.dumps(body), encoding="utf-8")
+        return path
+
+    def script(self, name: str, body: str) -> Path:
+        path = self.scripts / name
+        path.write_text(body, encoding="utf-8")
+        return path
+
+    def run_id(self, text: str) -> str:
+        for line in text.splitlines():
+            if line.startswith("run "):
+                return line.split()[1]
+        self.fail(f"no run id in:\n{text}\n{self.err}")
+        return ""
+
+    def quiet_gates(self) -> None:
+        (self.ledger / "npc_personality.csv").write_text(
+            "nation,personality,cycle_rolled,seed\n", encoding="utf-8"
+        )
+        (self.ledger / "specials_growth.csv").write_text(
+            "nation,type,provinces,levels_before,levels_after,note\n", encoding="utf-8"
+        )
+        (self.ledger / "starting_armies.csv").write_text(
+            ",".join(npc_relations.ARMY_COLUMNS) + "\n", encoding="utf-8"
+        )
+        (self.ledger / "npc_tech.csv").write_text(
+            "nation,arms,sail,crown,craft,lore,focus\n", encoding="utf-8"
+        )
+        (self.ledger / "special-npc-traits-GM-ONLY.md").write_text("Private notes.\n", encoding="utf-8")
+
+    def income_economy(self, gold: int) -> None:
+        header = (FIXTURES / "economy_state.csv").read_text(encoding="utf-8").splitlines()[0]
+        cells = ["0"] * (header.count(",") + 1)
+        cells[0] = "Redexample"
+        cells[1] = "NPC"
+        cells[2] = "2"
+        cells[3] = str(gold)
+        (self.ledger / "economy_state.csv").write_text(header + "\n" + ",".join(cells) + "\n", encoding="utf-8")
+        (self.ledger / "nation_id_map.csv").write_text(
+            "nation_name,nation_id,sheet_id,capital_province,tier,provinces\n"
+            "Redexample,801,S801,1,NPC,2\n",
+            encoding="utf-8",
+        )
+
+
+class ExampleTests(unittest.TestCase):
+    def test_example_order_and_placeholders(self) -> None:
+        raw = EXAMPLE.read_text(encoding="utf-8")
+        config = json.loads(raw)
+        loaded = npc_runner.load_config(EXAMPLE)
+        self.assertEqual([row["name"] for row in loaded["stages"]], [row["name"] for row in config["stages"]])
+        by_mode = {"season": [], "settlement": []}
+        for row in config["stages"]:
+            for mode in row["modes"]:
+                by_mode[mode].append(row["name"])
+        self.assertEqual(by_mode["season"], SEASON_ORDER)
+        self.assertEqual(by_mode["settlement"], SETTLEMENT_ORDER)
+        kinds = {row["name"]: row["kind"] for row in config["stages"]}
+        self.assertEqual(kinds["income"], "report")
+        self.assertEqual(kinds["trade_income"], "report")
+        self.assertEqual(kinds["unions_position"], "manual")
+        self.assertEqual(kinds["diffusion"], "script")
+        by_name = {row["name"]: row for row in config["stages"]}
+        self.assertIsNone(by_name["diffusion"]["dry_argv"])
+        self.assertIsNone(by_name["apply_research"]["dry_argv"])
+        self.assertIn("--apply-pending", by_name["apply_research"]["argv"])
+        self.assertTrue(by_name["apply_research"]["writes"])
+        self.assertIn("--apply", by_name["npc_economy_step"]["argv"])
+        self.assertNotIn("--apply", by_name["npc_economy_step"]["dry_argv"])
+        self.assertIn("--apply", by_name["specials_growth"]["argv"])
+        self.assertEqual(by_name["vassal_loyalty"]["dry_argv"][-1], "list")
+        self.assertTrue(by_name["vassal_loyalty"]["seeded"])
+        self.assertTrue(str(by_name["vassal_loyalty"]["seed_rows_from"]).endswith("vassal_loyalty.csv"))
+        self.assertEqual(by_name["coalitions"]["seed_rows_from"], "count_new_rolls")
+        self.assertIn("no candidates to roll", by_name["coalitions"]["skip_exit_patterns"])
+        self.assertIn("unplaced", by_name["income"]["exit_branches"]["2"])
+        self.assertIn("KeyError", by_name["income"]["exit_branches"]["1"])
+        self.assertNotIn("seed_counter", raw)
+        self.assertIn("/PLACEHOLDER/", raw)
+        self.assertNotIn(str(ROOT), raw)
+
+
+class RollsTests(RunnerCase):
+    def test_floor_log_and_roller_lines(self) -> None:
+        log = self.ledger / "rolls.jsonl"
+        log.write_text(
+            "\n".join(
+                [
+                    json.dumps({"type": "scout", "seed": 2026111778, "nation": "Redexample"}),
+                    json.dumps(
+                        {
+                            "type": "battle",
+                            "seed": 2026111999,
+                            "timestamp": "2026-12-08T00:00:00Z",
+                            "run_id": "entropy",
+                        }
+                    ),
+                    json.dumps({"type": "battle", "seed": 2**63, "timestamp": "2026-12-08T00:00:00Z", "run": "npc_cycle"}),
+                    "# comment",
+                ]
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        before = log.read_bytes()
+        text = self.invoke(["rolls", "next"])
+        self.assertEqual(self.code, 0, self.err)
+        self.assertEqual(text.strip(), "2026111779")
+        self.assertEqual(log.read_bytes(), before)
+        self.assertFalse((self.ledger / "rolls_floor.json").exists())
+        text = self.invoke(["rolls", "floor", "--set", "2026111806"])
+        self.assertEqual(text.strip(), "floor 2026111806")
+        text = self.invoke(["rolls", "next", "--n", "2"])
+        self.assertEqual(text.splitlines(), ["2026111807", "2026111808"])
+        self.assertEqual(log.read_bytes(), before)
+        self.assertFalse((self.ledger / "seed_counter.json").exists())
+        refused = self.invoke(["rolls", "floor", "--set", "2026111800"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("lower", self.err)
+        self.assertEqual(refused, "")
+        self.assertEqual(self.invoke(["rolls", "floor"]).strip(), "floor 2026111806")
+
+    def test_next_with_only_a_floor_writes_nothing(self) -> None:
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        text = self.invoke(["rolls", "next"])
+        self.assertEqual(text.strip(), "2026111807")
+        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+
+    def test_append_format_refusals_and_roll_under(self) -> None:
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        low = self.invoke(
+            [
+                "rolls", "append", "--type", "scout", "--cycle", "6", "--nation", "Redexample",
+                "--basis", "70", "--seed", "2026111806", "--roll", "10", "--outcome", "seen",
+            ]
+        )
+        self.assertEqual(self.code, 2)
+        self.assertIn("below next", self.err)
+        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual(low, "")
+        text = self.invoke(
+            [
+                "rolls", "append", "--type", "scout", "--cycle", "6",
+                "--nation", "Redexample", "--target", "Blueexample",
+                "--basis", "70", "--parts", '{"eyes": 1}',
+                "--seed", "2026111807", "--roll", "55", "--outcome", "seen",
+            ]
+        )
+        self.assertEqual(self.code, 0, self.err)
+        self.assertIn("appended scout seed 2026111807", text)
+        line = (self.ledger / "rolls.jsonl").read_text(encoding="utf-8").strip()
+        self.assertEqual(
+            line,
+            '{"type": "scout", "cycle": 6, "nation": "Redexample", "target": "Blueexample", '
+            '"basis": 70, "parts": {"eyes": 1}, "seed": 2026111807, "roll": 55, "outcome": "seen"}',
+        )
+        again = self.invoke(
+            [
+                "rolls", "append", "--from-json",
+                json.dumps({"seed": 2026111807, "type": "scout", "cycle": 6, "nation": "Redexample", "outcome": "seen", "roll": 1, "basis": 1, "parts": {}}),
+            ]
+        )
+        self.assertEqual(again, "")
+        self.assertIn("already", self.err)
+        reordered = self.invoke(
+            [
+                "rolls", "append", "--from-json",
+                json.dumps({
+                    "outcome": "seen", "roll": 3, "seed": 2026111808, "parts": {},
+                    "basis": 10, "nation": "Redexample", "cycle": 6, "type": "scout",
+                }),
+            ]
+        )
+        self.assertEqual(self.code, 0, self.err)
+        self.assertIn("2026111808", reordered)
+        second = (self.ledger / "rolls.jsonl").read_text(encoding="utf-8").splitlines()[1]
+        self.assertTrue(second.startswith('{"type": "scout", "cycle": 6, "nation": "Redexample", "basis": 10,'))
+        rolled = self.invoke(
+            ["rolls", "roll", "--type", "scout", "--cycle", "6", "--nation", "Redexample", "--basis", "100"]
+        )
+        self.assertEqual(self.code, 0, self.err)
+        record = json.loads((self.ledger / "rolls.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual(record["seed"], 2026111809)
+        self.assertEqual(record["roll"], random.Random(2026111809).randint(1, 100))
+        self.assertEqual(record["outcome"], "pass")
+        self.assertNotIn("target", record)
+        self.assertIn(f"roll {record['roll']} pass", rolled)
+        fail = self.invoke(
+            ["rolls", "roll", "--type", "scout", "--cycle", "6", "--nation", "Redexample", "--basis", "0"]
+        )
+        self.assertIn("fail", fail)
+        record = json.loads((self.ledger / "rolls.jsonl").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual(record["outcome"], "fail")
+        self.assertGreaterEqual(record["roll"], 1)
+        self.assertLessEqual(record["roll"], 100)
+
+    def test_two_writers_do_not_interleave(self) -> None:
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        errors = []
+
+        def once() -> None:
+            try:
+                npc_runner.roll_and_append(
+                    self.ledger / "rolls.jsonl",
+                    self.ledger,
+                    kind="scout",
+                    cycle=6,
+                    nation="Redexample",
+                    basis=100,
+                    parts={},
+                    target=None,
+                )
+            except Exception as exc:  # pragma: no cover - assertion below
+                errors.append(exc)
+
+        threads = [threading.Thread(target=once) for _ in range(2)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        lines = (self.ledger / "rolls.jsonl").read_text(encoding="utf-8").splitlines()
+        self.assertEqual(len(lines), 2)
+        seeds = []
+        for line in lines:
+            obj = json.loads(line)
+            seeds.append(obj["seed"])
+            self.assertEqual(obj["nation"], "Redexample")
+        self.assertEqual(sorted(seeds), [2026111807, 2026111808])
+
+
+class RunTests(RunnerCase):
+    def test_run_order(self) -> None:
+        order = self.tmp / "order.txt"
+        body = (
+            "import pathlib, sys\n"
+            f"path = pathlib.Path({str(order)!r})\n"
+            "path.parent.mkdir(parents=True, exist_ok=True)\n"
+            "with path.open('a', encoding='utf-8') as handle:\n"
+            "    handle.write(sys.argv[1] + '\\n')\n"
+        )
+        script = self.script("order.py", body)
+        stages = [
+            stage("alpha", argv=[PY, str(script), "alpha"], cwd=str(self.scripts)),
+            stage("beta", kind="report", argv=[PY, str(script), "beta"], cwd=str(self.scripts), dry_argv=[PY, str(script), "beta"]),
+            stage("gamma", argv=[PY, str(script), "gamma"], cwd=str(self.scripts)),
+        ]
+        self.write_config(stages)
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertEqual(order.read_text(encoding="utf-8").splitlines(), ["alpha", "beta", "gamma"])
+        self.assertIn("CLEARED TO POST", text)
+        run = self.run_id(text)
+        state = json.loads((self.ledger / "runs" / run / "state.json").read_text(encoding="utf-8"))
+        self.assertEqual([row["name"] for row in state["stages"]], ["alpha", "beta", "gamma"])
+        self.assertEqual([row["status"] for row in state["stages"]], ["done", "done", "done"])
+        raw = (self.ledger / "runs" / run / "state.json").read_text(encoding="utf-8")
+        self.assertEqual(raw, json.dumps(state, indent=2, sort_keys=True, ensure_ascii=False) + "\n")
+        self.assertFalse((self.ledger / "runs" / run / "state.json.tmp").exists())
+        listed = self.invoke(["npc", "run", "--list"])
+        self.assertIn(run, listed)
+        status = self.invoke(["npc", "run", "--status", run])
+        self.assertIn("alpha\tdone\texit 0", status)
+        self.assertIn("cleared", status)
+
+    def test_resume_after_failure_and_changed_fingerprint(self) -> None:
+        target = self.tmp / "a.txt"
+        flag = self.tmp / "b-fail"
+        flag.write_text("yes\n", encoding="utf-8")
+        script_a = self.script("a.py", f"import pathlib\npathlib.Path({str(target)!r}).write_text('one\\n', encoding='utf-8')\n")
+        script_b = self.script(
+            "b.py",
+            "import pathlib, sys\n"
+            f"flag = pathlib.Path({str(flag)!r})\n"
+            "if flag.is_file():\n"
+            "    sys.exit(1)\n",
+        )
+        later = self.tmp / "c.txt"
+        script_c = self.script("c.py", f"import pathlib\npathlib.Path({str(later)!r}).write_text('c\\n', encoding='utf-8')\n")
+        self.write_config(
+            [
+                stage("alpha", argv=[PY, str(script_a)], cwd=str(self.scripts), writes=[str(target)]),
+                stage("beta", argv=[PY, str(script_b)], cwd=str(self.scripts)),
+                stage("gamma", argv=[PY, str(script_c)], cwd=str(self.scripts)),
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertFalse(later.exists())
+        run = self.run_id(text)
+        flag.unlink()
+        resumed = self.invoke(["npc", "run", "--resume", run])
+        self.assertEqual(self.code, 0, resumed + self.err)
+        self.assertIn("stage alpha: skip", resumed)
+        self.assertIn("CLEARED TO POST", resumed)
+        self.assertEqual(later.read_text(encoding="utf-8"), "c\n")
+        target.write_text("tampered\n", encoding="utf-8")
+        warned = self.invoke(["npc", "run", "--resume", run])
+        self.assertIn("WARNING", warned)
+        self.assertIn("alpha", warned)
+        self.assertEqual(target.read_text(encoding="utf-8"), "one\n")
+
+    def test_manual_stop_and_confirm(self) -> None:
+        marker = self.tmp / "after.txt"
+        script = self.script("after.py", f"import pathlib\npathlib.Path({str(marker)!r}).write_text('after\\n', encoding='utf-8')\n")
+        self.write_config(
+            [
+                stage("book", kind="manual", manual_instructions="Book the union rows for Redexample."),
+                stage("after", argv=[PY, str(script)], cwd=str(self.scripts)),
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("Book the union rows for Redexample.", text)
+        self.assertIn("waiting_manual", text)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertFalse(marker.exists())
+        run = self.run_id(text)
+        again = self.invoke(["npc", "run", "--resume", run])
+        self.assertEqual(self.code, 1)
+        self.assertIn("Book the union rows", again)
+        self.assertFalse(marker.exists())
+        done = self.invoke(["npc", "run", "--resume", run, "--confirm", "book"])
+        self.assertEqual(self.code, 0, done + self.err)
+        self.assertIn("confirmed", done)
+        self.assertEqual(marker.read_text(encoding="utf-8"), "after\n")
+        self.assertIn("CLEARED TO POST", done)
+
+    def test_income_exit_2_is_its_own_branch(self) -> None:
+        script = self.script("income.py", "import sys\nsys.stderr.write('building missing\\n')\nsys.exit(int(sys.argv[1]))\n")
+        later = self.tmp / "later.txt"
+        follow = self.script("later.py", f"import pathlib\npathlib.Path({str(later)!r}).write_text('no\\n', encoding='utf-8')\n")
+        self.write_config(
+            [
+                stage(
+                    "income",
+                    kind="report",
+                    argv=[PY, str(script), "2"],
+                    cwd=str(self.scripts),
+                    exit_branches={
+                        "2": "unplaced buildings: income.py exited 2. A building is not placed.",
+                        "1": "KeyError: income.py exited 1. A nation or column was missing.",
+                    },
+                ),
+                stage("later", argv=[PY, str(follow)], cwd=str(self.scripts)),
+            ]
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("unplaced buildings", text)
+        self.assertIn("exit 2", text)
+        self.assertNotIn("KeyError", text)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertFalse(later.exists())
+        self.write_config(
+            [
+                stage(
+                    "income",
+                    kind="report",
+                    argv=[PY, str(script), "1"],
+                    cwd=str(self.scripts),
+                    exit_branches={
+                        "2": "unplaced buildings: income.py exited 2.",
+                        "1": "KeyError: income.py exited 1. A nation or column was missing.",
+                    },
+                )
+            ]
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertIn("KeyError", text)
+        self.assertNotIn("unplaced", text)
+
+    def test_no_candidates_is_an_ok_skip(self) -> None:
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        script = self.script(
+            "coalitions.py",
+            "import sys\n"
+            "if sys.argv[1] == 'empty':\n"
+            "    sys.stdout.write('no candidates to roll\\n')\n"
+            "    sys.exit(1)\n"
+            "sys.exit(1)\n",
+        )
+        later = self.tmp / "later.txt"
+        follow = self.script("later.py", f"import pathlib\npathlib.Path({str(later)!r}).write_text('yes\\n', encoding='utf-8')\n")
+        self.write_config(
+            [
+                stage(
+                    "coalitions",
+                    argv=[PY, str(script), "empty"],
+                    cwd=str(self.scripts),
+                    seeded=True,
+                    seed_rows_from="count_new_rolls",
+                    skip_exit_patterns=["no candidates to roll"],
+                ),
+                stage("later", argv=[PY, str(follow)], cwd=str(self.scripts)),
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertIn("coalitions: skipped", text)
+        self.assertEqual(later.read_text(encoding="utf-8"), "yes\n")
+        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.write_config(
+            [
+                stage("coalitions", argv=[PY, str(script), "boom"], cwd=str(self.scripts), skip_exit_patterns=["no candidates to roll"]),
+                stage("later", argv=[PY, str(follow)], cwd=str(self.scripts)),
+            ]
+        )
+        later.unlink()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertFalse(later.exists())
+
+    def test_seed_match_and_mismatch(self) -> None:
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        rolls = self.ledger / "rolls.jsonl"
+        csv_path = self.ledger / "loyalty_rows.csv"
+        csv_path.write_text("subject,overlord\nRedexample,Blueexample\n\nGreencase,Blueexample\n", encoding="utf-8")
+        script = self.script(
+            "loyalty.py",
+            "import json, sys\n"
+            "seed = int(sys.argv[1])\n"
+            "mode = sys.argv[2]\n"
+            f"path = {str(rolls)!r}\n"
+            "if mode == 'match':\n"
+            "    seeds = [seed, seed + 1]\n"
+            "elif mode == 'short':\n"
+            "    seeds = [seed]\n"
+            "else:\n"
+            "    seeds = [seed, seed + 2]\n"
+            "with open(path, 'a', encoding='utf-8') as handle:\n"
+            "    handle.write('# note\\n')\n"
+            "    for item in seeds:\n"
+            "        handle.write(json.dumps({'type': 'loyalty', 'seed': item, 'nation': 'Redexample'}) + '\\n')\n"
+            "    handle.write(json.dumps({'type': 'battle', 'seed': 99, 'timestamp': 't', 'run_id': 'entropy'}) + '\\n')\n",
+        )
+        self.write_config(
+            [
+                stage(
+                    "vassal_loyalty",
+                    argv=[PY, str(script), "{seed_base}", "match"],
+                    cwd=str(self.scripts),
+                    seeded=True,
+                    seed_rows_from=str(csv_path),
+                    writes=[str(rolls)],
+                )
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertIn("CLEARED TO POST", text)
+        seeds = [json.loads(line)["seed"] for line in rolls.read_text(encoding="utf-8").splitlines() if line.startswith("{") and '"loyalty"' in line]
+        self.assertEqual(seeds, [2026111807, 2026111808])
+        nxt = self.invoke(["rolls", "next"])
+        self.assertEqual(nxt.strip(), "2026111809")
+        self.write_config(
+            [
+                stage(
+                    "vassal_loyalty",
+                    argv=[PY, str(script), "{seed_base}", "short"],
+                    cwd=str(self.scripts),
+                    seeded=True,
+                    seed_rows_from=str(csv_path),
+                )
+            ]
+        )
+        bad = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("SEED MISMATCH", bad)
+        self.assertIn("2026111809", bad)
+        self.assertIn("2026111810", bad)
+        self.assertIn("NOT CLEARED TO POST", bad)
+        gap_script_mode = "gap"
+        self.write_config(
+            [
+                stage(
+                    "coalitions",
+                    argv=[PY, str(script), "{seed_base}", gap_script_mode],
+                    cwd=str(self.scripts),
+                    seeded=True,
+                    seed_rows_from="count_new_rolls",
+                )
+            ]
+        )
+        # The short run appended one counter seed, so next has moved. A gap from that base must fail.
+        gap = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("SEED MISMATCH", gap)
+
+    def test_snapshot_and_rollback_leave_the_log(self) -> None:
+        target = self.tmp / "sheet.txt"
+        target.write_text("before\n", encoding="utf-8")
+        rolls = self.ledger / "rolls.jsonl"
+        rolls.write_text('{"type": "scout", "seed": 2026111800, "nation": "Redexample"}\n', encoding="utf-8")
+        script = self.script(
+            "write.py",
+            "import json, pathlib, sys\n"
+            f"pathlib.Path({str(target)!r}).write_text('after\\n', encoding='utf-8')\n"
+            f"handle = open({str(rolls)!r}, 'a', encoding='utf-8')\n"
+            "handle.write(json.dumps({'type': 'loyalty', 'seed': 2026111807, 'nation': 'Redexample'}) + '\\n')\n"
+            "handle.close()\n",
+        )
+        self.write_config(
+            [stage("apply", argv=[PY, str(script)], cwd=str(self.scripts), writes=[str(target), str(rolls)])]
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertEqual(target.read_text(encoding="utf-8"), "after\n")
+        run = self.run_id(text)
+        rolled = self.invoke(["npc", "run", "--rollback", run, "--stage", "apply"])
+        self.assertEqual(self.code, 0, rolled + self.err)
+        self.assertIn("append-only", rolled)
+        self.assertIn("never rolled back", rolled)
+        self.assertEqual(target.read_text(encoding="utf-8"), "before\n")
+        self.assertIn("2026111807", rolls.read_text(encoding="utf-8"))
+
+    def test_dry_run_writes_nothing_but_the_run_dir(self) -> None:
+        touched = self.ledger / "touched.txt"
+        script = self.script(
+            "step.py",
+            "import pathlib, sys\n"
+            f"dest = pathlib.Path({str(touched)!r})\n"
+            "if 'APPLY' in sys.argv:\n"
+            "    dest.write_text('written\\n', encoding='utf-8')\n",
+        )
+        self.invoke(["rolls", "floor", "--set", "2026111806"])
+        floor_before = (self.ledger / "rolls_floor.json").read_bytes()
+        self.write_config(
+            [
+                stage(
+                    "economy",
+                    argv=[PY, str(script), "APPLY"],
+                    dry_argv=[PY, str(script)],
+                    cwd=str(self.scripts),
+                    writes=[str(touched)],
+                ),
+                stage("research", argv=[PY, str(script), "APPLY"], cwd=str(self.scripts), dry_argv=None, writes=[str(touched)]),
+                stage("note", kind="manual", manual_instructions="Apply the sheet by hand."),
+            ]
+        )
+        self.quiet_gates()
+        text = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertIn("dry-run finished", text)
+        self.assertNotIn("CLEARED TO POST", text)
+        self.assertIn("manual stage not run", text)
+        self.assertIn("no dry-run", text)
+        self.assertFalse(touched.exists())
+        self.assertFalse((self.ledger / "rolls.jsonl").exists())
+        self.assertEqual((self.ledger / "rolls_floor.json").read_bytes(), floor_before)
+        self.assertFalse((self.ledger / "seed_counter.json").exists())
+        run = self.run_id(text)
+        self.assertTrue((self.ledger / "runs" / run / "state.json").is_file())
+
+    def test_gates_fail_on_income_only_and_pass_when_allowlisted(self) -> None:
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config([stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))])
+        self.quiet_gates()
+        self.income_economy(4)
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertIn("Redexample", text)
+        run = self.run_id(text)
+        confirmed = self.invoke(["npc", "run", "--resume", run, "--confirm", "gates"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("NOT CLEARED TO POST", confirmed)
+        self.assertIn("allowlist", confirmed.casefold())
+        config = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        config["income_only_allowlist"] = ["The Redexample"]
+        (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
+        cleared = self.invoke(["npc", "run", "--resume", run])
+        self.assertEqual(self.code, 0, cleared + self.err)
+        self.assertIn("CLEARED TO POST", cleared)
+
+    def test_a_missing_specials_file_is_not_skipped(self) -> None:
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config([stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))])
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1)
+        self.assertIn("missing file: npc_personality.csv", text)
+        self.assertIn("GM action items", text)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertNotIn("auto-skip", text.casefold())
+        run = self.run_id(text)
+        cleared = self.invoke(["npc", "run", "--resume", run, "--confirm", "gates"])
+        self.assertEqual(self.code, 0, cleared + self.err)
+        self.assertIn("CLEARED TO POST", cleared)
+        self.assertIn("confirmed", cleared.casefold())
+
+    def test_in_repo_paths_are_refused(self) -> None:
+        text = self.invoke(["--ledger", str(ROOT), "rolls", "next"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
+        self.assertEqual(text, "")
+        link = self.tmp / "into-repo"
+        link.symlink_to(ROOT)
+        self.invoke(["--ledger", str(link), "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
+        self.invoke(["rolls", "next", "--rolls", str(EXAMPLE)])
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
+        self.invoke(["npc", "run", "--config", str(EXAMPLE), "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
+        world = ROOT / "data" / "world.json"
+        before = world.read_bytes()
+        marker = self.tmp / "ran.txt"
+        script = self.script("ran.py", f"import pathlib\npathlib.Path({str(marker)!r}).write_text('ran\\n', encoding='utf-8')\n")
+        self.write_config(
+            [stage("bad", argv=[PY, str(script)], cwd=str(ROOT), writes=[str(world)])]
+        )
+        self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("inside the repo", self.err)
+        self.assertEqual(world.read_bytes(), before)
+        self.assertFalse(marker.exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
