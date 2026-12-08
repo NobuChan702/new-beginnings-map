@@ -607,6 +607,53 @@ class CommandTests(unittest.TestCase):
         quiet = self.run_nb(["npc", "state", "--nation", "Pelmora", "--cycle", "6", "--season", "Autumn"])
         self.assertNotIn("see npc subjects", quiet)
 
+    def test_traits_path_is_flag_then_env_then_config_then_ledgers(self) -> None:
+        traits = self.ledger / "special-npc-traits-GM-ONLY.md"
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        for name in (
+            "specials_growth.csv",
+            "starting_armies.csv",
+            "npc_tech.csv",
+            "npc_personality.csv",
+        ):
+            (self.ledger / name).rename(specials / name)
+        (self.ledger / "npc_runner.json").write_text(
+            json.dumps({"specials_ledger_dir": str(specials)}),
+            encoding="utf-8",
+        )
+        main = self.run_nb(["npc", "specials-due", "--cycle", "6"])
+        self.assertIn(f"Traits: {traits.resolve()}", main)
+        self.assertNotIn("special-npc-traits-GM-ONLY.md", main.split("Missing files:", 1)[-1] if "Missing files:" in main else "")
+        configured = self.tmp / "configured-traits.md"
+        configured.write_text(traits.read_text(encoding="utf-8"), encoding="utf-8")
+        (self.ledger / "npc_runner.json").write_text(
+            json.dumps({"specials_ledger_dir": str(specials), "specials_traits_path": str(configured)}),
+            encoding="utf-8",
+        )
+        from_config = self.run_nb(["npc", "specials-due", "--cycle", "6"])
+        self.assertIn(f"Traits: {configured.resolve()}", from_config)
+        self.assertNotIn(f"Traits: {traits.resolve()}", from_config)
+        from_env_path = self.tmp / "env-traits.md"
+        from_env_path.write_text(traits.read_text(encoding="utf-8"), encoding="utf-8")
+        os.environ["NB_SPECIALS_TRAITS_PATH"] = str(from_env_path)
+        try:
+            from_env = self.run_nb(["npc", "specials-due", "--cycle", "6"])
+            self.assertIn(f"Traits: {from_env_path.resolve()}", from_env)
+            flagged = self.tmp / "flag-traits.md"
+            flagged.write_text(traits.read_text(encoding="utf-8"), encoding="utf-8")
+            from_flag = self.run_nb(["npc", "specials-due", "--cycle", "6", "--traits", str(flagged)])
+            self.assertIn(f"Traits: {flagged.resolve()}", from_flag)
+            self.assertNotIn(f"Traits: {from_env_path.resolve()}", from_flag)
+        finally:
+            os.environ.pop("NB_SPECIALS_TRAITS_PATH", None)
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "specials-due", "--cycle", "6", "--traits", str(ROOT / "docs" / "ledger.md")])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("inside the repo", err.getvalue())
+
     def test_specials_due_reads_growth_traits_armies_and_tech_from_the_second_ledger(self) -> None:
         specials = self.tmp / "specials"
         specials.mkdir()

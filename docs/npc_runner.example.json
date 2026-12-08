@@ -5,6 +5,8 @@
   "name_aliases_csv": null,
   "player_nations": [],
   "income_only_allowlist": [],
+  "gate_waive_classes": ["subject", "integrating"],
+  "specials_traits_path": null,
   "reconcile": {
     "enabled": false,
     "threshold": 0,

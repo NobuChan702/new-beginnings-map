@@ -73,9 +73,11 @@ class RunnerCase(unittest.TestCase):
         self.env = os.environ.get("NB_LEDGER_DIR")
         self.rolls_env = os.environ.get("NB_ROLLS_LOG")
         self.specials_env = os.environ.get("NB_SPECIALS_LEDGER_DIR")
+        self.traits_env = os.environ.get("NB_SPECIALS_TRAITS_PATH")
         os.environ["NB_LEDGER_DIR"] = str(self.ledger)
         os.environ.pop("NB_ROLLS_LOG", None)
         os.environ.pop("NB_SPECIALS_LEDGER_DIR", None)
+        os.environ.pop("NB_SPECIALS_TRAITS_PATH", None)
         self.err = ""
         self.code = 0
 
@@ -92,6 +94,10 @@ class RunnerCase(unittest.TestCase):
             os.environ.pop("NB_SPECIALS_LEDGER_DIR", None)
         else:
             os.environ["NB_SPECIALS_LEDGER_DIR"] = self.specials_env
+        if self.traits_env is None:
+            os.environ.pop("NB_SPECIALS_TRAITS_PATH", None)
+        else:
+            os.environ["NB_SPECIALS_TRAITS_PATH"] = self.traits_env
         shutil.rmtree(self.tmp)
 
     def invoke(self, argv: list[str]) -> str:
@@ -201,6 +207,8 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(loaded["specials_ledger_dir"], "/PLACEHOLDER/specials-ledger")
         self.assertIsNone(loaded["name_aliases_csv"])
         self.assertEqual(loaded["player_nations"], [])
+        self.assertEqual(loaded["gate_waive_classes"], ["subject", "integrating"])
+        self.assertIsNone(loaded["specials_traits_path"])
         self.assertIn("{nation}", by_name["income"]["argv"])
         self.assertIsNone(by_name["trade_income"].get("foreach"))
         self.assertIsNone(by_name["audit_check"]["argv"][-1])
@@ -690,7 +698,10 @@ class RunTests(RunnerCase):
         text = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
         self.assertEqual(self.code, 0, text + self.err)
         self.assertIn("dry-run finished", text)
+        self.assertIn("PROVISIONAL (dry run):", text)
+        self.assertIn("Only a live run can clear.", text)
         self.assertNotIn("CLEARED TO POST", text)
+        self.assertFalse(any(line == "CLEARED TO POST" for line in text.splitlines()))
         self.assertIn("manual stage not run", text)
         self.assertIn("no dry-run", text)
         self.assertFalse(touched.exists())
@@ -1247,6 +1258,348 @@ class RunTests(RunnerCase):
         self.assertEqual(self.code, 2, refused + self.err)
         self.assertIn("starting_armies.csv:2", self.err)
         self.assertIn("army_size", self.err)
+
+    def _economy_csv(self, path: Path, rows: list[dict]) -> None:
+        import npc_ledger
+
+        fields = list(npc_ledger.ECONOMY_FIELDS) + ["status", "spend", "research", "builds", "cycle"]
+        lines = [",".join(fields)]
+        for item in rows:
+            cells = ["0"] * len(npc_ledger.ECONOMY_FIELDS)
+            cells[0] = item["nation"]
+            cells[1] = item.get("tier", "NPC")
+            cells[2] = "2"
+            cells[3] = str(item.get("gold", 0))
+            extra = [
+                item.get("status", ""),
+                item.get("spend", ""),
+                item.get("research", ""),
+                item.get("builds", ""),
+                item.get("cycle", ""),
+            ]
+            lines.append(",".join(cells + extra))
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def _map(self, names: list[str]) -> None:
+        lines = ["nation_name,nation_id,sheet_id,capital_province,tier,provinces"]
+        for index, name in enumerate(names, start=801):
+            lines.append(f"{name},{index},S{index},1,NPC,2")
+        (self.ledger / "nation_id_map.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    def _blocked(self, text: str) -> str:
+        for line in text.splitlines():
+            if line.startswith("Blocked income-only nations:"):
+                return line
+        return ""
+
+    def _cleared_line(self, text: str) -> bool:
+        return any(line == "CLEARED TO POST" for line in text.splitlines())
+
+    def test_income_gate_reads_economy_state_after_the_stage(self) -> None:
+        import npc_ledger
+
+        governing = self.tmp / "governing" / "economy_state.csv"
+        governing.parent.mkdir()
+        self._map(["Redexample"])
+        self._economy_csv(self.ledger / "economy_state.csv", [{"nation": "Redexample", "gold": 4}])
+        self._economy_csv(governing, [{"nation": "Redexample", "gold": 4}])
+        (self.ledger / "resources.csv").write_text(
+            "Nation,Gold,Food,Timber,Iron,Manpower\nRedexample,9,1,1,1,1\n",
+            encoding="utf-8",
+        )
+        fields = list(npc_ledger.ECONOMY_FIELDS) + ["status", "spend", "research", "builds", "cycle"]
+        cells = ["0"] * len(npc_ledger.ECONOMY_FIELDS)
+        cells[0] = "Redexample"
+        cells[1] = "NPC"
+        cells[2] = "2"
+        cells[3] = "4"
+        spent = ",".join(cells + ["", "1", "", "", "6"])
+        script = self.script(
+            "step.py",
+            "import pathlib\n"
+            f"path = pathlib.Path({str(governing)!r})\n"
+            f"path.write_text({','.join(fields)!r} + '\\n' + {spent!r} + '\\n', encoding='utf-8')\n",
+        )
+        self.write_config(
+            [
+                stage(
+                    "npc_economy_step",
+                    argv=[PY, str(script)],
+                    dry_argv=[PY, str(script)],
+                    cwd=str(self.scripts),
+                    writes=[str(governing)],
+                )
+            ]
+        )
+        self.quiet_gates()
+        stale = (self.ledger / "economy_state.csv").read_text(encoding="utf-8")
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertTrue(self._cleared_line(text))
+        self.assertIn("Post-step activity: Redexample", text)
+        self.assertEqual(self._blocked(text), "")
+        self.assertEqual((self.ledger / "economy_state.csv").read_text(encoding="utf-8"), stale)
+        self.assertIn("Redexample,9,1,1,1,1", (self.ledger / "resources.csv").read_text(encoding="utf-8"))
+        self.assertIn(",1,", governing.read_text(encoding="utf-8"))
+
+    def test_dry_run_uses_recorded_plan_and_never_clears(self) -> None:
+        self._map(["Redexample"])
+        self._economy_csv(self.ledger / "economy_state.csv", [{"nation": "Redexample", "gold": 4}])
+        (self.ledger / "resources.csv").write_text(
+            "Nation,Gold,Food,Timber,Iron,Manpower\nRedexample,9,0,0,0,1\n",
+            encoding="utf-8",
+        )
+        script = self.script(
+            "plan.py",
+            "import json, pathlib, sys\n"
+            "path = pathlib.Path(sys.argv[1])\n"
+            "path.write_text(json.dumps({'cycle': 6, 'nations': [{'name': 'Redexample', 'spend': True}]}), encoding='utf-8')\n"
+            "print('activity: Redexample spend')\n",
+        )
+        self.write_config(
+            [
+                stage(
+                    "npc_economy_step",
+                    argv=[PY, str(script), "{run_dir}/economy_record.json"],
+                    dry_argv=[PY, str(script), "{run_dir}/economy_record.json"],
+                    cwd=str(self.scripts),
+                    writes=[str(self.ledger / "economy_state.csv")],
+                )
+            ]
+        )
+        self.quiet_gates()
+        before = (self.ledger / "economy_state.csv").read_text(encoding="utf-8")
+        text = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertIn("PROVISIONAL (dry run):", text)
+        self.assertIn("Only a live run can clear.", text)
+        self.assertIn("dry-run finished", text)
+        self.assertIn("Post-step activity: Redexample", text)
+        self.assertFalse(self._cleared_line(text))
+        self.assertNotIn("CLEARED TO POST", text)
+        self.assertEqual((self.ledger / "economy_state.csv").read_text(encoding="utf-8"), before)
+        bare = self.script("bare.py", "print('no plan')\n")
+        self.write_config(
+            [
+                stage(
+                    "npc_economy_step",
+                    argv=[PY, str(bare)],
+                    dry_argv=[PY, str(bare)],
+                    cwd=str(self.scripts),
+                    writes=[str(self.ledger / "economy_state.csv")],
+                )
+            ]
+        )
+        unevaluated = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1, unevaluated + self.err)
+        self.assertIn("PROVISIONAL (dry run):", unevaluated)
+        self.assertIn("Only a live run can clear.", unevaluated)
+        self.assertIn("NOT CLEARED TO POST", unevaluated)
+        self.assertIn("Redexample", self._blocked(unevaluated))
+        self.assertFalse(self._cleared_line(unevaluated))
+        self.assertIn("pre-step exports", unevaluated)
+
+    def test_class_waivers_are_counted_apart_from_the_allowlist(self) -> None:
+        names = ["Redexample", "Silverexample", "Greenexample", "Goldexample", "Dunexample"]
+        self._map(names)
+        self._economy_csv(
+            self.ledger / "economy_state.csv",
+            [
+                {"nation": "Redexample", "gold": 4},
+                {"nation": "Silverexample", "gold": 4, "status": "integrating"},
+                {"nation": "Greenexample", "gold": 4},
+                {"nation": "Goldexample", "gold": 4},
+                {"nation": "Dunexample", "gold": 4},
+            ],
+        )
+        vassal_header = (
+            "subject,overlord,tier,origin_class,since_cycle,cycles_served,support_pts,leniency_pts,"
+            "overlord_threat,discontent,basis,last_roll,last_outcome,last_cycle_rolled,notes,status"
+        )
+        blank = "march,oath,2,1,0,0,0,0,border,1,hold,5,sample"
+        (self.ledger / "vassal_loyalty.csv").write_text(
+            vassal_header
+            + "\n"
+            + f"Redexample,Greenexample,{blank},\n"
+            + f"Dunexample,Greenexample,{blank},independent\n",
+            encoding="utf-8",
+        )
+        (self.ledger / "unions.csv").write_text(
+            "senior,junior,type,cycle_formed,cycles_left,status\n"
+            "Greenexample,Goldexample,annex,4,0,complete\n",
+            encoding="utf-8",
+        )
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config([stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))])
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1, text + self.err)
+        self.assertIn("Allowlist count: 0", text)
+        self.assertIn("Class waivers (subject): 1", text)
+        self.assertIn("Class waivers (integrating): 1", text)
+        blocked = self._blocked(text)
+        self.assertIn("Greenexample", blocked)
+        self.assertIn("Goldexample", blocked)
+        self.assertIn("Dunexample", blocked)
+        self.assertNotIn("Redexample", blocked)
+        self.assertNotIn("Silverexample", blocked)
+        run = self.run_id(text)
+        config = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        config["gate_waive_classes"] = []
+        (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
+        none = self.invoke(["npc", "run", "--resume", run])
+        self.assertEqual(self.code, 1, none + self.err)
+        self.assertIn("Class waivers (subject): off", none)
+        self.assertIn("Class waivers (integrating): off", none)
+        closed = self._blocked(none)
+        for name in names:
+            self.assertIn(name, closed)
+        config["gate_waive_classes"] = ["integrating"]
+        (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
+        only_integrating = self.invoke(["npc", "run", "--resume", run])
+        integrating_blocked = self._blocked(only_integrating)
+        self.assertNotIn("Silverexample", integrating_blocked)
+        self.assertIn("Redexample", integrating_blocked)
+        self.assertIn("Class waivers (subject): off", only_integrating)
+        self.assertIn("Class waivers (integrating): 1", only_integrating)
+        config["gate_waive_classes"] = ["subject"]
+        config["income_only_allowlist"] = ["The Greenexample"]
+        (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
+        mixed = self.invoke(["npc", "run", "--resume", run])
+        self.assertIn("Allowlist: The Greenexample", mixed)
+        self.assertIn("Allowlist count: 1", mixed)
+        self.assertIn("Class waivers (subject): 1", mixed)
+        self.assertIn("Class waivers (integrating): off", mixed)
+        mixed_blocked = self._blocked(mixed)
+        self.assertNotIn("Redexample", mixed_blocked)
+        self.assertNotIn("Greenexample", mixed_blocked)
+        self.assertIn("Silverexample", mixed_blocked)
+        self.assertIn("NOT CLEARED TO POST", mixed)
+        self.assertFalse(self._cleared_line(mixed))
+
+    def test_unknown_waiver_class_is_rejected(self) -> None:
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config(
+            [stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))],
+            gate_waive_classes=["vassal"],
+        )
+        self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 2)
+        self.assertIn("subject or integrating", self.err)
+
+    def _special_sheet(self, *names: str) -> None:
+        traits = []
+        personalities = ["nation,personality,cycle_rolled,seed"]
+        armies = [",".join(npc_relations.ARMY_COLUMNS)]
+        tech = ["nation,arms,sail,crown,craft,lore,focus"]
+        for name in names:
+            personalities.append(f"{name},expansionist,1,11")
+            tech.append(f"{name},1,1,1,1,1,arms")
+            traits.append(f"## Expansionists\n### {name}")
+            for index in range(7):
+                traits.append(f"- Trait{index}: each turn, does one thing")
+            traits.append("- Weakness — Thin: the first thing falls short")
+            cells = []
+            for column in npc_relations.ARMY_COLUMNS:
+                if column == "nation":
+                    cells.append(name)
+                elif column == "tier":
+                    cells.append("NPC")
+                elif column == "army_size":
+                    cells.append("Small")
+                elif column == "fleet_size":
+                    cells.append("None")
+                elif column == "coastal":
+                    cells.append("no")
+                elif column == "location":
+                    cells.append("Capital")
+                else:
+                    cells.append("0")
+            armies.append(",".join(cells))
+        (self.ledger / "npc_personality.csv").write_text("\n".join(personalities) + "\n", encoding="utf-8")
+        (self.ledger / "special-npc-traits-GM-ONLY.md").write_text("\n".join(traits) + "\n", encoding="utf-8")
+        (self.ledger / "starting_armies.csv").write_text("\n".join(armies) + "\n", encoding="utf-8")
+        (self.ledger / "npc_tech.csv").write_text("\n".join(tech) + "\n", encoding="utf-8")
+        (self.ledger / "specials_growth.csv").write_text(
+            "nation,cycle,type,provinces,levels_before,levels_after,note\n",
+            encoding="utf-8",
+        )
+
+    def test_growth_stage_confirms_a_due_pass_live_and_provisional_when_dry(self) -> None:
+        self._map(["Redexample", "Blueexample"])
+        self._special_sheet("Redexample", "Blueexample")
+        script = self.script(
+            "grow.py",
+            "import json, sys\n"
+            "print(json.dumps({'growth': ['Redexample']}))\n",
+        )
+        self.write_config(
+            [
+                stage(
+                    "specials_growth",
+                    argv=[PY, str(script)],
+                    dry_argv=[PY, str(script)],
+                    cwd=str(self.scripts),
+                    writes=[str(self.ledger / "specials_growth.csv")],
+                )
+            ]
+        )
+        live = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1, live + self.err)
+        self.assertNotIn("Redexample: growth pass due", live)
+        self.assertIn("Blueexample: growth pass due", live)
+        self.assertIn("Growth passes applied by this run: Redexample", live)
+        self.assertTrue(self._cleared_line(live) is False)
+        named = self.script("allgrow.py", "print('growth pass for the cycle')\n")
+        self.write_config(
+            [
+                stage(
+                    "specials_growth",
+                    argv=[PY, str(named)],
+                    dry_argv=[PY, str(named)],
+                    cwd=str(self.scripts),
+                    writes=[str(self.ledger / "specials_growth.csv")],
+                )
+            ]
+        )
+        self._special_sheet("Redexample")
+        cleared = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, cleared + self.err)
+        self.assertTrue(self._cleared_line(cleared))
+        self.assertNotIn("growth pass due", cleared)
+        self.assertIn("Growth passes applied by this run: Redexample", cleared)
+        dry = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Autumn"])
+        self.assertEqual(self.code, 0, dry + self.err)
+        self.assertIn("PROVISIONAL (dry run):", dry)
+        self.assertIn("Only a live run can clear.", dry)
+        self.assertIn("dry-run finished", dry)
+        self.assertIn("Growth passes planned by this run: Redexample", dry)
+        self.assertNotIn("growth pass due", dry)
+        self.assertFalse(self._cleared_line(dry))
+        self.assertNotIn("CLEARED TO POST", dry)
+
+    def test_gate_traits_path_falls_back_to_the_main_ledger(self) -> None:
+        self.quiet_gates()
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        for name in ("specials_growth.csv", "starting_armies.csv", "npc_tech.csv", "npc_personality.csv"):
+            (self.ledger / name).rename(specials / name)
+        traits = self.ledger / "special-npc-traits-GM-ONLY.md"
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config(
+            [stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))],
+            specials_ledger_dir=str(specials),
+        )
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 0, text + self.err)
+        self.assertIn(f"Traits: {traits.resolve()}", text)
+        self.assertNotIn("missing file: special-npc-traits-GM-ONLY.md", text)
+        pointed = self.tmp / "traits.md"
+        pointed.write_text(traits.read_text(encoding="utf-8"), encoding="utf-8")
+        os.environ["NB_SPECIALS_TRAITS_PATH"] = str(pointed)
+        from_env = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertIn(f"Traits: {pointed.resolve()}", from_env)
+        self.assertNotIn(f"Traits: {traits.resolve()}", from_env)
 
 
 if __name__ == "__main__":
