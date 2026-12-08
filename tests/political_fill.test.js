@@ -37,6 +37,36 @@ function fold(turn) {
   return global.NB_HISTORY.fold(snaps, turn, 3592);
 }
 
+// Same public-province filter the nation popup uses before it counts.
+function countedProvinces(turn, nationId) {
+  const meta = readJson("data/meta.json");
+  const view = fold(turn);
+  const rows = [];
+  Object.keys(world.provinces).forEach(function (key) {
+    const id = Number(key);
+    const prov = world.provinces[key];
+    if (!prov) return;
+    if (meta.wrap_x && prov.state && prov.state !== "hidden") {
+      // public
+    } else if (prov.bbox && prov.bbox[0] < meta.hidden_west_of) {
+      return;
+    } else if (prov.xy && prov.xy[0] < meta.hidden_west_of) {
+      return;
+    }
+    if (view.concealedProvinces && view.concealedProvinces[id]) return;
+    const owner = fill.resolvedOwner(view.owners, id, prov.nation_id);
+    const occ = (view.occupations || []).find(function (row) {
+      return row.province === id;
+    });
+    rows.push({ id: id, owner: owner, occupier: occ ? occ.occupier : null });
+  });
+  return fill.territoryIds({
+    nationId: nationId,
+    rows: rows,
+    extras: fill.confederationHoldings(view.cycle),
+  });
+}
+
 function paintColor(ownerId, alliances) {
   const nation = nations.get(ownerId);
   if (!nation) return null;
@@ -450,4 +480,21 @@ test("displayed province counts match the applied history fold", function () {
   assert.match(fn, /territoryIds/);
   assert.equal(fn.includes("nation.provinces"), false);
   assert.equal(fn.includes("province_count"), false);
+});
+
+test("Eternea's folded count includes the Kahal provinces annexed in cycle 3", function () {
+  const annexed = [1314, 1327, 1341];
+  const before = countedProvinces(2, 75);
+  annexed.forEach(function (pid) {
+    assert.equal(before.indexOf(pid), -1, "cycle 2 should not count province " + pid + " for Eternea");
+  });
+  const shown = countedProvinces(snaps.length - 1, 75);
+  assert.equal(shown.length, 16, "Holy Order of Eternea");
+  annexed.forEach(function (pid) {
+    assert.ok(shown.indexOf(pid) >= 0, "Eternea should count province " + pid);
+  });
+  const kahal = countedProvinces(snaps.length - 1, 302);
+  annexed.forEach(function (pid) {
+    assert.equal(kahal.indexOf(pid), -1, "Kahal should no longer count province " + pid);
+  });
 });
