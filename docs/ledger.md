@@ -298,6 +298,126 @@ The nations are the `expansionist`, `colonizer`, and `underdog` rows in `npc_per
 
 `npc subjects` and `npc specials-due` read `data/world.json` and `data/history` in this clone. Province counts use history through `--cycle`, then the province's nation in `world.json`. `--world` may be another `world.json`, or a directory that contains `world.json` and `history/`. That file is public map data, so a path inside this clone is allowed.
 
-Muse's `specials_growth.py` is not in this repository. A copy that still points at `map-push-autumn/data/` is reading a stale tree. Point that script at `data/` in a current clone of this repo, the same `world.json` and `history/` these commands read.
+Muse's `specials_growth.py` is not in this repository. A copy that still points at `map-push-autumn/data/` is reading a stale tree. Point that script at `data/` in a current clone of this repo, the same `world.json` and `history/` these commands read. The turn runner section has the `NB_MAP_DIR` change for that script, for `income.py`, and for `diffusion.py`.
 
 `--json` on `npc state`, `npc subjects`, `npc specials-due`, and `xp check` prints the same facts as a JSON object.
+
+## NPC turn runner
+
+The GM's turn scripts live outside this clone. `npc run` wraps them. It does not edit them. Paths in those scripts are hardcoded, so the config sets each stage's working directory. The config, the roll log, the floor, and every checkpoint stay in the ledger directory. A path inside this repo is refused, including a symlink that lands here. Do not commit a filled config.
+
+`docs/npc_runner.example.json` has placeholder paths only. Copy it, then edit the copy:
+
+```bash
+export NB_LEDGER_DIR=/path/outside/this/clone
+cp docs/npc_runner.example.json "$NB_LEDGER_DIR/npc_runner.json"
+```
+
+`--config` overrides that default. The file is JSON. Each stage has a name, the modes it belongs to, a kind (`script`, `report`, or `manual`), an `argv` list, a `cwd`, a `dry_argv` (`null` when the script has no dry-run), `writes` (files snapshotted before the stage and fingerprinted after), `ok_exit_codes`, `skip_exit_patterns`, `seeded`, `seed_rows_from`, and `manual_instructions`. Template values are `{cycle}`, `{season}`, `{seed_base}`, `{ledger}`, and `{run_dir}`.
+
+`income.py` exit 2 is an unplaced-building error. The example gives that exit its own message. Exit 1 is a `KeyError`. `coalitions.py` exit 1 with `no candidates to roll` is an OK skip. `reconcile_npc_resources.py` is import-only and is not a stage. `battle/resolve.py` is a hand-built battle with an entropy seed. Add a stage for it in the ledger copy when a sitting has a battle.
+
+### Quick start
+
+The log on disk stops at seed `2026111778`. Draws that were not logged went through `2026111806`. Set that floor once. Next is one past the higher of the log and the floor, which is `2026111807`.
+
+```bash
+python3 tools/nb.py rolls floor --set 2026111806
+python3 tools/nb.py rolls next
+python3 tools/nb.py npc run --mode settlement --cycle 6 --season Winter --dry-run
+python3 tools/nb.py npc run --mode settlement --cycle 6 --season Winter
+python3 tools/nb.py npc run --list
+python3 tools/nb.py npc run --status RUN_ID
+python3 tools/nb.py npc run --resume RUN_ID --confirm STAGE
+python3 tools/nb.py npc run --resume RUN_ID --confirm gates
+python3 tools/nb.py npc run --rollback RUN_ID --stage STAGE
+```
+
+Replace `RUN_ID` and `STAGE` with the names the run prints. `--ledger DIR` may sit before or after the subcommand, as with the other ledger commands. `--dry-run` before `npc run` is the same switch.
+
+### Modes
+
+The example config is the order. `--mode season` is personality and intent, then the growth tick, then war steps:
+
+1. Manual prep. Hand-build the `npc_cycle.py` inputs JSON.
+2. `npc_cycle.py --cycle N`. It seeds itself from OS entropy and records a Roller line. `--dry-run` is its dry-run. The counter does not steer it.
+3. `specials_growth.py --cycle N --apply`. Dry-run omits `--apply`.
+4. Manual war steps.
+
+Running season and settlement both applies growth twice. Run the mode for the sitting you are in.
+
+`--mode settlement` is the end-of-cycle order:
+
+1. `audit_check.py`. Exit 1 when a check fails. The example runs the same command on a dry-run, because the check does not write.
+2. Manual. Book union rows and update `INTEGRATION_SHARES`.
+3. `income.py` and `trade_income.py`. Report only. Then a manual step to apply those lines on the sheet. Add `--blockaded` in the ledger copy when a route is closed. Do not put real names in the example.
+4. `diffusion.py`. No arguments. It rewrites `tech_diffusion.csv` and has no dry-run, so a dry-run skips it. It is before `npc_economy_step.py`.
+5. `apply_research.py --apply-pending`. No dry-run. The runner snapshots `writes` before it runs. Then a manual research-discount step.
+6. `npc_economy_step.py --apply` and `specials_growth.py --apply`. Dry-run uses the script default, which does not apply. `--out` in the example points at the run directory.
+7. Manual. Player build and spend orders. The runner does not import them.
+8. Manual vassal prep (`cycles_served`, threat, points), then `vassal_loyalty.py run --cycle N --seed-base S`. Dry-run runs `list`.
+9. `coalitions.py run`, then a manual step to add formed coalition rows.
+10. Manual union progression, or a note that `npc_cycle.py` section 5 already moved them.
+
+### Rolls
+
+`rolls.jsonl` is the only seed source. There is no second counter file. A typed line is one JSON object with a `type`. A counter seed is a 10-digit integer. The series in use looks like `202611xxxx`. `resolve.py` and `npc_cycle.py` append Roller lines: a 64-bit entropy seed plus a timestamp and a run id. Those lines do not move the counter.
+
+```bash
+python3 tools/nb.py rolls next
+python3 tools/nb.py rolls next --n 3
+python3 tools/nb.py rolls floor
+python3 tools/nb.py rolls floor --set 2026111806
+```
+
+`rolls next` prints the seeds and writes nothing. `rolls floor --set` refuses a value lower than the current floor. The floor file is `rolls_floor.json` in the ledger directory. `--rolls PATH` reads a different log. The path must be outside the repo. The runner's `rolls_log` should be that same file, or the seed check is looking at the wrong log.
+
+Append one line in the existing key order. A missing `--target` omits that key. `--parts` is a JSON object.
+
+```bash
+python3 tools/nb.py rolls append \
+  --type scout --cycle 6 --nation Redexample --target Blueexample \
+  --basis 70 --parts '{"eyes": 1}' \
+  --seed 2026111807 --roll 55 --outcome seen
+python3 tools/nb.py rolls append --from-json '{"type":"scout","cycle":6,"nation":"Redexample","basis":70,"parts":{},"seed":2026111808,"roll":12,"outcome":"seen"}'
+python3 tools/nb.py rolls roll --type scout --cycle 6 --nation Redexample --basis 70
+```
+
+`Redexample` and `Blueexample` are placeholders. A real append belongs in the private log, not in this repo. The command refuses a seed that is already in the log, and it refuses a counter seed below next. `rolls roll` draws the next seed under a lock, rolls `random.Random(seed).randint(1, 100)`, and appends. Roll-under passes when the roll is less than or equal to the basis. The outcome is `pass` or `fail`. The append is one write at the end of the file while the file is locked, so two writers do not interleave a line.
+
+A seeded stage is given `{seed_base}` from `rolls next`. `seed_rows_from` is a CSV path (one seed per data row) or `count_new_rolls` (one seed per new counter line). After the stage, the new counter seeds in the log must be exactly those seeds. Any other set is a `SEED MISMATCH`. The run fails. The log is not rewritten and is not rolled back. Resume runs that stage again, and `rolls next` then follows whatever the log actually contains.
+
+### Checkpoint, rollback, dry-run
+
+Each run is `<ledger>/runs/<run_id>/`. `state.json` is replaced atomically. A stage is `pending`, `done`, `skipped`, `failed`, or `waiting_manual`. The record stores the exit code, timestamps, sha256 fingerprints of `writes`, the seeds handed out and the seeds found, and the stdout and stderr logs.
+
+`--resume` skips a `done` stage whose fingerprints still match and warns when they have changed. That stage runs again. A `skipped` stage stays skipped. A `failed` stage runs again. A manual stage stops the run and prints its instructions. `--resume RUN_ID --confirm STAGE` marks that waiting stage done and continues. A dry-run does not stop on a manual stage. It prints the instructions, marks the stage skipped, and goes on. That skip belongs to the dry run only.
+
+Before a stage with `writes`, the runner copies those files into the run directory. `--rollback RUN_ID --stage NAME` restores them. `rolls.jsonl` is append-only, so a rollback prints a warning and does not restore it.
+
+`--dry-run` runs `dry_argv`. `null` means there is no dry-run and no read-only alternative, and the stage is skipped with a note. `list` is the read-only alternative for vassal loyalty and coalitions. A dry-run writes nothing in the ledger except the run directory. It does not append to `rolls.jsonl` and it does not change the floor. It prints `dry-run finished` when the dry procedure and the gates are clean. `CLEARED TO POST` is only printed for a real run.
+
+### Closing gates
+
+Both modes finish with the same gates, in-process: `npc state --summary` and `npc specials-due` for that cycle and season. The run prints `NOT CLEARED TO POST` and exits non-zero when any of these is true:
+
+- a nation has income and no spend, research, or builds, unless `income_only_allowlist` names it (the same name normaliser as the other NPC commands; listed vassals and a C5-makeup exclusion go here)
+- a stage failed, or a manual stage was not confirmed
+- `specials-due` has a finding, including a missing file
+
+Specials findings are GM action items. A missing file does not skip or park a special. `--resume RUN_ID --confirm gates` confirms the findings that are listed. It does not waive an income-only nation. Fix the nation, or add it to the allowlist and resume. When nothing is blocking, the run prints `CLEARED TO POST`.
+
+### Map directory
+
+`specials_growth.py` lines 17, 50, and 58 hardcode `BASE = '/home/hatch/workspace/new-beginnings'` and `map-push-autumn/data`. `income.py` reads the `map-push-scarlet` clone. `diffusion.py` reads `map-audit-exec`. Point all three at one current clone:
+
+```python
+import os
+from pathlib import Path
+
+# Default is data/ in the clone you start the script from.
+# Set NB_MAP_DIR when the working directory is not that clone.
+MAP_DIR = Path(os.environ.get("NB_MAP_DIR", Path.cwd() / "data"))
+```
+
+Use the same `NB_MAP_DIR` for all three. That directory should be `data/` in a current clone of this repo, the tree `npc subjects` and `npc specials-due` already read.

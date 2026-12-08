@@ -4,13 +4,14 @@
 Every mutating command validates inputs, shows a diff summary, supports --dry-run,
 backs up the target file, runs scripts/check_history.py, then saves (or restores on failure).
 
-builds, ledger, state, settle-check, npc, and xp do not write map files. They read
-and append a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and
-refuse a path inside the working tree. Game-sheet CSV paths are refused the
-same way. NPC stocks, building imports, experience checks, subject views, and
-the special-NPC checklist read those exports; they do not copy them into this
-repository. npc subjects and npc specials-due read world.json and history from
-this repo's data/, or from --world.
+builds, ledger, state, settle-check, npc, xp, and rolls do not write map files.
+They read and append a private ledger outside this repo (--ledger or
+NB_LEDGER_DIR) and refuse a path inside the working tree. Game-sheet CSV paths
+are refused the same way. NPC stocks, building imports, experience checks,
+subject views, the special-NPC checklist, and the turn runner read those
+exports. They do not copy them into this repository. npc subjects and npc
+specials-due read world.json and history from this repo's data/, or from
+--world. rolls.jsonl in the ledger directory is the only NPC seed source.
 
 Build finishes are computed on every read from data/build_classes.json. Standard
 work finishes at the end of the same season it was ordered in. Heavy work finishes
@@ -2217,6 +2218,20 @@ def cmd_npc_specials(args: argparse.Namespace) -> None:
     _emit_report(text, dest)
 
 
+def cmd_npc_run(args: argparse.Namespace) -> None:
+    import npc_runner
+
+    code = npc_runner.run_from_args(args, ROOT, DATA)
+    if code:
+        raise SystemExit(code)
+
+
+def cmd_rolls(args: argparse.Namespace) -> None:
+    import npc_runner
+
+    npc_runner.rolls_from_args(args, ROOT)
+
+
 def cmd_xp_check(args: argparse.Namespace) -> None:
     import json
 
@@ -2564,8 +2579,9 @@ def build_parser() -> argparse.ArgumentParser:
     settle.set_defaults(func=cmd_settle_check)
 
     npc_help = (
-        "NPC stocks, subjects, and the special-NPC checklist from private exports. "
-        "An NPC with no spend, research, or builds this cycle is still listed."
+        "NPC stocks, subjects, the special-NPC checklist, and the turn runner. "
+        "An NPC with no spend, research, or builds this cycle is still listed. "
+        "npc run wraps scripts that live outside this repo. Its config stays in the ledger directory."
     )
     npc = sub.add_parser("npc", help=npc_help, description=npc_help)
     npc_sub = npc.add_subparsers(dest="npc_cmd", required=True)
@@ -2615,6 +2631,62 @@ def build_parser() -> argparse.ArgumentParser:
     npc_specials.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_specials.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
     npc_specials.set_defaults(func=cmd_npc_specials)
+    npc_run = npc_sub.add_parser(
+        "run",
+        help="Run one NPC sitting from npc_runner.json in the ledger directory. Checkpoints live in that directory.",
+    )
+    npc_run.add_argument("--mode", default=None, help="season or settlement. Stage order comes from the config.")
+    npc_run.add_argument("--cycle", type=int, default=None, help="Cycle passed to every stage as {cycle}.")
+    npc_run.add_argument("--season", default=None, help="Season passed to every stage as {season}.")
+    npc_run.add_argument("--config", default=None, help="Runner config JSON outside the repo. Default: npc_runner.json in the ledger directory.")
+    npc_run.add_argument("--resume", default=None, metavar="RUN_ID", help="Continue a run. Skips stages whose output fingerprints still match.")
+    npc_run.add_argument("--confirm", default=None, metavar="STAGE", help="With --resume, mark a waiting manual stage done, or confirm gates.")
+    npc_run.add_argument("--rollback", default=None, metavar="RUN_ID", help="Restore a stage snapshot. rolls.jsonl is never restored.")
+    npc_run.add_argument("--stage", default=None, help="Stage name for --rollback.")
+    npc_run.add_argument("--status", default=None, metavar="RUN_ID", help="Short progress for one run.")
+    npc_run.add_argument("--list", action="store_true", dest="list_runs", help="List runs in the ledger directory.")
+    npc_run.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Run each stage's dry-run or read-only command. Write nothing to the ledger except the run directory.")
+    npc_run.set_defaults(func=cmd_npc_run)
+
+    rolls_help = (
+        "Counter seeds live in rolls.jsonl. Next is one past the highest 10-digit seed, or the floor when that is higher. "
+        "Roller lines from resolve.py and npc_cycle.py are ignored."
+    )
+    rolls = sub.add_parser("rolls", help=rolls_help, description=rolls_help)
+    rolls_sub = rolls.add_subparsers(dest="rolls_cmd", required=True)
+
+    def _rolls_file(parser: argparse.ArgumentParser) -> None:
+        parser.add_argument("--rolls", default=None, help="rolls.jsonl outside the repo. Default: rolls.jsonl in the ledger directory.")
+
+    rolls_next = rolls_sub.add_parser("next", help="Print the next counter seed or seeds. Writes nothing.")
+    rolls_next.add_argument("--n", type=int, default=1, help="How many seeds to print. Default 1.")
+    _rolls_file(rolls_next)
+    rolls_next.set_defaults(func=cmd_rolls)
+    rolls_floor = rolls_sub.add_parser("floor", help="Show or raise the floor for draws that were not written to the log.")
+    rolls_floor.add_argument("--set", dest="set_floor", type=int, default=None, help="Set the floor. Refuses a lower value.")
+    rolls_floor.set_defaults(func=cmd_rolls)
+    rolls_append = rolls_sub.add_parser("append", help="Append one typed roll line. Refuses a seed already in the log or below next.")
+    rolls_append.add_argument("--type", dest="kind", default=None, help="Roll type, such as scout.")
+    rolls_append.add_argument("--cycle", type=int, default=None)
+    rolls_append.add_argument("--nation", default=None)
+    rolls_append.add_argument("--target", default=None)
+    rolls_append.add_argument("--basis", type=int, default=None)
+    rolls_append.add_argument("--parts", default=None, help="JSON object of roll parts.")
+    rolls_append.add_argument("--seed", type=int, default=None)
+    rolls_append.add_argument("--roll", type=int, default=None)
+    rolls_append.add_argument("--outcome", default=None)
+    rolls_append.add_argument("--from-json", dest="from_json", default=None, help="Append one raw JSON object instead of the fields above.")
+    _rolls_file(rolls_append)
+    rolls_append.set_defaults(func=cmd_rolls)
+    rolls_roll = rolls_sub.add_parser("roll", help="Draw the next seed, roll 1-100 under the basis, and append the line.")
+    rolls_roll.add_argument("--type", dest="kind", default=None)
+    rolls_roll.add_argument("--cycle", type=int, default=None)
+    rolls_roll.add_argument("--nation", default=None)
+    rolls_roll.add_argument("--target", default=None)
+    rolls_roll.add_argument("--basis", type=int, default=None)
+    rolls_roll.add_argument("--parts", default=None, help="JSON object of roll parts.")
+    _rolls_file(rolls_roll)
+    rolls_roll.set_defaults(func=cmd_rolls)
 
     xp_help = (
         "Experience Ledger checks. Confirms a cycle entry exists. Does not compute XP amounts. "
