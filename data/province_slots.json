@@ -122757,8 +122757,8 @@
    ]
   },
   "3011": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122934,8 +122934,8 @@
    ]
   },
   "3014": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122993,8 +122993,8 @@
    ]
   },
   "3015": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123402,8 +123402,8 @@
    ]
   },
   "3022": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123461,8 +123461,8 @@
    ]
   },
   "3023": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123520,9 +123520,9 @@
    ]
   },
   "3024": {
-   "nation_id": 134,
-   "nation": "Lunsel",
-   "capital": true,
+   "nation_id": 21,
+   "nation": "Verillian Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -123643,8 +123643,8 @@
    ]
   },
   "3026": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124009,8 +124009,8 @@
    ]
   },
   "3032": {
-   "nation_id": 134,
-   "nation": "Lunsel",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
