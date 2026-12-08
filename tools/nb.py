@@ -2237,19 +2237,35 @@ def cmd_npc_subjects(args: argparse.Namespace) -> None:
     import json
 
     import npc_relations
+    import npc_runner
     import private_ledger
 
     ledger = _ledger_dir(args)
+    specials = _specials_dir(args, ledger)
     dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
-    paths, missing = _collect_exports(
-        args,
-        ledger,
-        (
-            ("vassals", npc_relations.VASSAL_NAME),
-            ("coalitions", npc_relations.COALITION_NAME),
-            ("unions", npc_relations.UNION_NAME),
-        ),
+    specs = (
+        ("vassals", npc_relations.VASSAL_NAME),
+        ("coalitions", npc_relations.COALITION_NAME),
+        ("unions", npc_relations.UNION_NAME),
     )
+    paths, missing = _collect_exports(args, ledger, specs)
+    pinned = npc_runner._explicit_relation_sheets(ledger, ROOT, None)
+    kind_for = {"vassals": "vassal", "unions": "union"}
+    for attr, filename in specs:
+        if paths[attr] is not None:
+            continue
+        kind = kind_for.get(attr)
+        if kind is not None and kind in pinned:
+            sheet = pinned[kind]
+            if sheet.is_file():
+                paths[attr] = sheet
+                missing.remove(filename)
+            continue
+        found = npc_relations.locate_ledger_csv(filename, ledger, specials)
+        if found is None:
+            continue
+        paths[attr] = found
+        missing.remove(filename)
     report = npc_relations.build_subjects_report(
         ledger,
         DATA,
@@ -2262,6 +2278,7 @@ def cmd_npc_subjects(args: argparse.Namespace) -> None:
         unions=paths["unions"],
         nation=args.nation,
         missing_files=missing,
+        specials=specials,
     )
     text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_relations.format_subjects(report)
     _emit_report(text, dest)
@@ -2771,9 +2788,27 @@ def build_parser() -> argparse.ArgumentParser:
     npc_subjects.add_argument("--nation", default=None, help="One nation, by name or id. Shows it as overlord and as subject.")
     npc_subjects.add_argument("--cycle", type=int, required=True, help="Cycle to judge loyalty rolls, union timers, and lockouts.")
     npc_subjects.add_argument("--season", default=None, help="Optional season, recorded on the report.")
-    npc_subjects.add_argument("--vassals", default=None, help="vassal_loyalty.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_subjects.add_argument("--coalitions", default=None, help="coalitions.csv. Outside the repo. Default: that file in the ledger directory.")
-    npc_subjects.add_argument("--unions", default=None, help="unions.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_subjects.add_argument(
+        "--vassals",
+        default=None,
+        help="vassal_loyalty.csv. Outside the repo. Default: that file in the main ledger, then the specials ledger.",
+    )
+    npc_subjects.add_argument(
+        "--coalitions",
+        default=None,
+        help="coalitions.csv. Outside the repo. Default: that file in the main ledger, then the specials ledger.",
+    )
+    npc_subjects.add_argument(
+        "--unions",
+        default=None,
+        help="unions.csv. Outside the repo. Default: that file in the main ledger, then the specials ledger.",
+    )
+    npc_subjects.add_argument(
+        "--specials-ledger",
+        default=None,
+        help="Directory tried after the main ledger for vassal_loyalty.csv, unions.csv, and coalitions.csv. "
+        "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in npc_runner.json, then the ledger directory.",
+    )
     npc_subjects.add_argument("--world", default=None, help="world.json, or a directory with world.json and history/. Default: this repo's data/.")
     npc_subjects.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_subjects.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
@@ -2839,7 +2874,8 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Directory the closing specials-due gate reads for growth, armies, and tech. "
         "Overrides NB_SPECIALS_LEDGER_DIR, then specials_ledger_dir in the config, then the ledger directory. "
-        "The traits file falls back to this directory, then the main ledger.",
+        "The traits file falls back to this directory, then the main ledger. "
+        "Class waivers read vassal_loyalty.csv and unions.csv from the main ledger, then this directory.",
     )
     npc_run.add_argument(
         "--traits",

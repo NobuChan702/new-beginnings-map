@@ -1195,7 +1195,7 @@ def build_npc_report(
     player_keys, player_missed = player_exclusion(resolver, ledger, config)
     import npc_relations
 
-    subject_keys = npc_relations.subject_nation_keys(ledger, resolver)
+    subject_keys = npc_relations.subject_nation_keys(ledger, resolver, specials)
     index = private_ledger.nation_index(world)
     economy_rows = parse_economy(economy) if economy is not None else []
     resource_rows = parse_resources(resources) if resources is not None else []

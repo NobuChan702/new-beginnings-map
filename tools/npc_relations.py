@@ -152,7 +152,13 @@ CLASS_WORDS = {
 _HEADING_RE = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 _BOLD_RE = re.compile(r"^\s*\*\*(.+?)\*\*\s*$")
 _BULLET_RE = re.compile(r"^\s*[-*+•]\s+(.*?)\s*$")
-_WEAKNESS_RE = re.compile(r"(?i)^weakness\s*[—–-]\s*(.*)$")
+_WEAKNESS_WORD_RE = re.compile(r"(?i)weakness")
+_WEAKNESS_START_RE = re.compile(r"(?i)^weakness\b")
+_WEAKNESS_DASH_RE = re.compile(r"(?i)^weakness\s*[—–-]\s*(.*)$")
+_WEAKNESS_COLON_RE = re.compile(r"(?i)^weakness\s*:\s*(.*)$")
+_BARE_WEAKNESS_RE = re.compile(r"(?i)^weakness$")
+_SKIP_MARK_RE = re.compile(r"(?i)^(signature|notes)\s*[:—–-]")
+_BARE_SKIP_RE = re.compile(r"(?i)^(signature|notes)$")
 _CYCLE_NOTE_RE = re.compile(r"(?i)\b(?:cycle[\s:_-]*(\d+)|c(\d+))\b")
 
 
@@ -482,12 +488,60 @@ def growth_matches(row: dict, cycle: int, has_cycle: bool) -> bool:
     return note_names_cycle(row["note"], cycle)
 
 
+def _plain_md(text: str) -> str:
+    """Drop emphasis marks so a label can be read as text."""
+    return text.replace("**", "").replace("*", "").replace("`", "").strip()
+
+
+def _is_skip_line(plain: str) -> bool:
+    """A signature or notes line. The label is that word, then : or a dash."""
+    return _SKIP_MARK_RE.match(plain.strip()) is not None
+
+
+def _is_skip_heading(plain: str) -> bool:
+    text = plain.strip()
+    return _BARE_SKIP_RE.match(text) is not None or _is_skip_line(text)
+
+
+def _is_weakness_line(plain: str) -> bool:
+    """A weakness line starts with Weakness, or its label contains that word."""
+    text = plain.strip()
+    if _WEAKNESS_START_RE.match(text):
+        return True
+    name, sep, _desc = text.partition(":")
+    return bool(sep and _WEAKNESS_WORD_RE.search(name))
+
+
+def _weakness_text(plain: str) -> str:
+    """The weakness body. A bare 'Weakness' label has no body of its own."""
+    text = plain.strip()
+    dashed = _WEAKNESS_DASH_RE.match(text)
+    if dashed:
+        return dashed.group(1).strip()
+    prefixed = _WEAKNESS_COLON_RE.match(text)
+    if prefixed:
+        return prefixed.group(1).strip()
+    name, sep, desc = text.partition(":")
+    if sep and _WEAKNESS_WORD_RE.search(name):
+        return desc.strip()
+    if _BARE_WEAKNESS_RE.match(text):
+        return ""
+    return text
+
+
 def parse_traits(path: Path) -> list[dict]:
-    """Class headings, then one nation heading each, then trait bullets and one weakness."""
+    """Class headings, then one nation heading each, then trait bullets and one weakness.
+
+    A weakness is a heading or label containing 'weakness', a line prefixed
+    ``Weakness:``, or the older ``Weakness — `` bullet. Signature and notes
+    lines are neither traits nor weaknesses. The expected sheet is 7 traits
+    and 1 weakness.
+    """
     text = path.read_text(encoding="utf-8-sig")
     sections: list[dict] = []
     current_class = ""
     current: dict | None = None
+    mode = "traits"
     for number, line in enumerate(text.splitlines(), start=1):
         heading = _HEADING_RE.match(line)
         bold = _BOLD_RE.match(line)
@@ -497,8 +551,18 @@ def parse_traits(path: Path) -> list[dict]:
             if klass and heading:
                 current_class = klass
                 current = None
+                mode = "traits"
                 continue
             if not current_class:
+                continue
+            plain = _plain_md(title)
+            if _is_skip_heading(plain):
+                mode = "skip"
+                continue
+            if _WEAKNESS_WORD_RE.search(plain):
+                mode = "weakness"
+                if current is not None and not _BARE_WEAKNESS_RE.match(plain):
+                    current["weaknesses"].append(_weakness_text(plain))
                 continue
             current = {
                 "class": current_class,
@@ -508,14 +572,22 @@ def parse_traits(path: Path) -> list[dict]:
                 "line": number,
             }
             sections.append(current)
+            mode = "traits"
+            continue
+        if current is None:
             continue
         bullet = _BULLET_RE.match(line)
-        if not bullet or current is None:
+        body = _plain_md(bullet.group(1).strip() if bullet else line.strip())
+        if not body:
             continue
-        body = bullet.group(1).strip()
-        weakness = _WEAKNESS_RE.match(body)
-        if weakness:
-            current["weaknesses"].append(weakness.group(1).strip())
+        if _is_skip_line(body):
+            continue
+        if mode == "skip":
+            continue
+        if not bullet and not _is_weakness_line(body):
+            continue
+        if mode == "weakness" or _is_weakness_line(body):
+            current["weaknesses"].append(_weakness_text(body))
             continue
         name, sep, description = body.partition(":")
         current["traits"].append(
@@ -609,73 +681,224 @@ def _same_nation(resolver: name_key.NameResolver, left: str, right: str) -> bool
     return bool(a.resolved and b.resolved and a.key and a.key == b.key)
 
 
-def _waiver_label(resolver: name_key.NameResolver, raw: str) -> tuple[str, str]:
-    hit = resolver.resolve(raw)
-    if hit.resolved and hit.key and hit.via != "ambiguous":
-        return hit.key, hit.label or raw.strip()
-    return name_key.normalize_name(raw), raw.strip()
+def _membership_key(resolver: name_key.NameResolver, raw: str) -> tuple[str, str]:
+    """Nation key and display. Aliases first, then the shared normaliser."""
+    text = str(raw).strip()
+    canon = name_key.canonical_nation_name(text, resolver.aliases)
+    hit = resolver.resolve(canon)
+    if hit.via == "ambiguous" or not hit.resolved or not hit.key:
+        hit = resolver.resolve(text)
+    if hit.via != "ambiguous" and hit.resolved and hit.key:
+        return hit.key, hit.label or name_key.cleaned_display(canon) or text
+    key = name_key.normalize_name(canon) or name_key.normalize_name(text)
+    label = name_key.cleaned_display(canon) or text
+    return key, label
 
 
-def waiver_class_names(
+def locate_ledger_csv(filename: str, ledger: Path, specials: Path | None = None) -> Path | None:
+    """A static read of one CSV: the main ledger, then the specials ledger.
+
+    This is the lookup `npc subjects` uses when no explicit path is passed.
+    Stage output does not choose the file, and dry-run versus live does not.
+    """
+    main = Path(ledger) / filename
+    if main.is_file():
+        return main.resolve()
+    if specials is None:
+        return None
+    other = Path(specials) / filename
+    if not other.is_file():
+        return None
+    try:
+        if other.resolve() == main.resolve():
+            return None
+    except OSError:
+        return None
+    return other.resolve()
+
+
+def _searched_dirs(ledger: Path, specials: Path | None) -> str:
+    places = [str(Path(ledger).resolve())]
+    if specials is not None:
+        other = str(Path(specials).resolve())
+        if other not in places:
+            places.append(other)
+    if len(places) == 1:
+        return places[0]
+    return " or ".join(places)
+
+
+def _sheet_header(path: Path) -> list[str]:
+    rows = name_key.read_table(path)
+    return [name_key.header_key(cell) for cell in rows[0]]
+
+
+def _named_status_rows(path: Path, kind: str) -> tuple[bool, list[dict]]:
+    """Rows of ``name`` and ``status``. The status column may be absent.
+
+    Vassal rows name the subject. Union rows name the junior. A missing
+    status column is reported by the caller; it is not a parse error here.
+    """
+    if kind == "vassal":
+        header, body = _table(path, VASSAL_COLUMNS)
+        name_column = "subject"
+    else:
+        required = tuple(name for name in UNION_COLUMNS if name != "status")
+        header, body = _table(path, required)
+        name_column = "junior"
+    has_status = "status" in header
+    found = []
+    for _number, row in body:
+        found.append(
+            {
+                "name": _cell(header, row, name_column),
+                "status": _cell(header, row, "status") if has_status else "",
+            }
+        )
+    return has_status, found
+
+
+def _status_fold(value: str) -> str:
+    return str(value or "").strip().casefold()
+
+
+def waiver_membership(
     ledger: Path,
     resolver: name_key.NameResolver,
+    specials: Path | None = None,
+    economy_path: Path | None = None,
     economy_rows: list[dict] | None = None,
-) -> dict[str, list[str]]:
-    """Display names for the closing gate's subject and integrating classes.
+    explicit: dict[str, Path] | None = None,
+) -> dict:
+    """Subject and integrating classes for the closing gate.
 
-    A vassal subject, and a union junior, is a subject when the status is not
-    independent. ``integrating`` and ``annexed`` (and ``annex``) on a subject,
-    a junior, or an economy_state row are the integrating class.
+    Membership is a static read. ``explicit`` paths, when set, replace the
+    directory search for that file and do not fall through. Otherwise the
+    file is the main ledger, then the specials ledger. A vassal subject and
+    a union junior are subjects when the status is not independent. A blank
+    status stays a subject. ``integrating`` and ``annexed`` (and ``annex``)
+    on a subject, a junior, or an economy_state row are the integrating class.
+    Names match through ``name_aliases.csv`` and the shared normaliser.
     """
     subject: dict[str, str] = {}
     integrating: dict[str, str] = {}
+    sources: list[dict] = []
+    warnings: list[str] = []
+    pinned = explicit or {}
 
     def add(bucket: dict[str, str], raw: str) -> None:
-        key, label = _waiver_label(resolver, raw)
+        key, label = _membership_key(resolver, raw)
         if key:
             bucket.setdefault(key, label)
 
-    vassals = Path(ledger) / VASSAL_NAME
-    if vassals.is_file():
-        for row in parse_vassals(vassals):
-            status = str(row.get("status") or "").strip().casefold()
-            if status not in INDEPENDENT_STATUS:
-                add(subject, row["subject"])
-            if status in INTEGRATING_STATUS:
-                add(integrating, row["subject"])
-    unions = Path(ledger) / UNION_NAME
-    if unions.is_file():
-        for row in parse_unions(unions):
-            status = str(row.get("status") or "").strip().casefold()
-            if status not in INDEPENDENT_STATUS:
-                add(subject, row["junior"])
-            if status in INTEGRATING_STATUS:
-                add(integrating, row["junior"])
-    for row in economy_rows or []:
-        status = str(row.get("status") or "").strip().casefold()
-        if status in INTEGRATING_STATUS:
-            add(integrating, row["nation"])
+    def missing_warning(filename: str) -> None:
+        warnings.append(
+            f"WARNING: {filename} was not found in {_searched_dirs(ledger, specials)}. "
+            "The class waiver is inactive for this file."
+        )
 
-    def names(bucket: dict[str, str]) -> list[str]:
+    def take_sheet(filename: str, kind: str) -> None:
+        pinned_path = pinned.get(kind)
+        if pinned_path is not None:
+            path = Path(pinned_path)
+            found = path.is_file()
+            if not found:
+                warnings.append(
+                    f"WARNING: {filename} was not found at {path}. "
+                    "The class waiver is inactive for this file."
+                )
+        else:
+            path = locate_ledger_csv(filename, ledger, specials)
+            found = path is not None
+            if not found:
+                missing_warning(filename)
+        source = {
+            "file": filename,
+            "kind": kind,
+            "path": "" if not found else str(Path(path).resolve()),
+            "found": found,
+            "status_column": None,
+            "subject_rows": 0,
+            "integrating_rows": 0,
+        }
+        if found:
+            has_status, rows = _named_status_rows(Path(path), kind)
+            source["status_column"] = has_status
+            for row in rows:
+                status = _status_fold(row["status"])
+                if status not in INDEPENDENT_STATUS:
+                    source["subject_rows"] += 1
+                    add(subject, row["name"])
+                if has_status and status in INTEGRATING_STATUS:
+                    source["integrating_rows"] += 1
+                    add(integrating, row["name"])
+        sources.append(source)
+
+    take_sheet(VASSAL_NAME, "vassal")
+    take_sheet(UNION_NAME, "union")
+
+    economy_source = {
+        "file": "economy_state.csv",
+        "kind": "economy",
+        "path": "",
+        "found": False,
+        "status_column": None,
+        "subject_rows": 0,
+        "integrating_rows": 0,
+    }
+    if economy_path is not None and Path(economy_path).is_file():
+        economy_source["found"] = True
+        economy_source["path"] = str(Path(economy_path).resolve())
+        has_status = "status" in _sheet_header(Path(economy_path))
+        economy_source["status_column"] = has_status
+        if has_status:
+            for row in economy_rows or []:
+                status = _status_fold(row.get("status") or "")
+                if status in INTEGRATING_STATUS:
+                    economy_source["integrating_rows"] += 1
+                    add(integrating, row["nation"])
+    sources.append(economy_source)
+
+    def labels(bucket: dict[str, str]) -> list[str]:
         found = list(bucket.values())
         found.sort(key=str.casefold)
         return found
 
-    return {"subject": names(subject), "integrating": names(integrating)}
+    sheet_found = any(source["found"] for source in sources if source["kind"] in {"vassal", "union"})
+    status_read = any(source["status_column"] for source in sources)
+    return {
+        "names": {"subject": labels(subject), "integrating": labels(integrating)},
+        "keys": {"subject": set(subject), "integrating": set(integrating)},
+        "inactive": {"subject": not sheet_found, "integrating": not status_read},
+        "sources": sources,
+        "warnings": warnings,
+    }
 
 
-def subject_nation_keys(ledger: Path, resolver: name_key.NameResolver) -> set[str]:
-    """Nation keys that appear on a vassal row or a union row."""
+def membership_contains(report: dict, klass: str, raw: str, resolver: name_key.NameResolver) -> bool:
+    """True when ``raw`` is in that class, via aliases and the shared normaliser."""
+    if report["inactive"].get(klass):
+        return False
+    key, _label = _membership_key(resolver, raw)
+    return bool(key) and key in report["keys"].get(klass, set())
+
+
+def subject_nation_keys(ledger: Path, resolver: name_key.NameResolver, specials: Path | None = None) -> set[str]:
+    """Nation keys that appear on a vassal row or a union row.
+
+    The file is the main ledger, then the specials ledger. The same static
+    read as the closing-gate class waiver.
+    """
     keys: set[str] = set()
-    vassals = Path(ledger) / VASSAL_NAME
-    unions = Path(ledger) / UNION_NAME
-    if vassals.is_file():
+    vassals = locate_ledger_csv(VASSAL_NAME, ledger, specials)
+    unions = locate_ledger_csv(UNION_NAME, ledger, specials)
+    if vassals is not None:
         for row in parse_vassals(vassals):
             for raw in (row["overlord"], row["subject"]):
                 hit = resolver.resolve(raw)
                 if hit.resolved and hit.key:
                     keys.add(hit.key)
-    if unions.is_file():
+    if unions is not None:
         for row in parse_unions(unions):
             for raw in (row["senior"], row["junior"]):
                 hit = resolver.resolve(raw)
@@ -697,11 +920,12 @@ def build_subjects_report(
     unions: Path | None = None,
     nation: str | None = None,
     missing_files: list[str] | None = None,
+    specials: Path | None = None,
 ) -> dict:
     cycle_n, season_name, year = _clock(data_dir, cycle, season)
     ctx = _open_map(data_dir, root, world, cycle_n)
     resolver = name_key.load_resolver(ledger, data_dir, world=ctx["world"])
-    npc_ledger._attach_name_aliases(resolver, ledger, root, None)
+    npc_ledger._attach_name_aliases(resolver, ledger, root, specials)
     unknown: list[dict] = []
     seen: set[tuple] = set()
     groups: dict[tuple, dict] = {}
@@ -1001,20 +1225,8 @@ def trait_lines(info: dict) -> list[str]:
         lines.append(f"Trait section is under {info['wrong_class']}, expected {info['expected_class']}.")
     if info["duplicate"]:
         lines.append("Trait section appears twice.")
-    count = info["trait_count"]
-    if count == TRAIT_COUNT and info["weaknesses"] == 1 and not info["wrong_class"] and not info["duplicate"] and not info["unnamed"]:
-        lines.append("Traits: 7 turn-effect traits, weakness present.")
-        return lines
-    if count == TRAIT_COUNT:
-        lines.append("Traits: 7 turn-effect traits.")
-    else:
-        lines.append(f"Trait count {count}, expected 7.")
-    if info["weaknesses"] == 0:
-        lines.append("Missing weakness.")
-    elif info["weaknesses"] == 1:
-        lines.append("Weakness present.")
-    else:
-        lines.append(f"{info['weaknesses']} weaknesses, expected 1.")
+    count = info["trait_count"] if info["trait_count"] is not None else 0
+    lines.append(f"traits {count}/{TRAIT_COUNT}, weakness {info['weaknesses']}/1")
     if info["unnamed"]:
         lines.append("A trait line has no name.")
     return lines

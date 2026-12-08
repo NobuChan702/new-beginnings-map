@@ -232,6 +232,8 @@ def load_config(path: Path) -> dict:
         "rolls_log": rolls,
         "specials_ledger_dir": _specials_ledger_setting(data),
         "specials_traits_path": _traits_setting(data),
+        "vassal_loyalty_csv": _optional_sheet_setting(data, "vassal_loyalty_csv"),
+        "unions_csv": _optional_sheet_setting(data, "unions_csv"),
         "name_aliases_csv": _name_aliases_setting(data),
         "player_nations": _player_nations_setting(data),
         "stages": cleaned,
@@ -262,6 +264,18 @@ def _traits_setting(data: dict) -> str | None:
         return None
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError("specials_traits_path must be a path")
+    return raw.strip()
+
+
+def _optional_sheet_setting(data: dict, key: str) -> str | None:
+    """A config path for one CSV. Absent or null keeps the directory search."""
+    if key not in data:
+        return None
+    raw = data.get(key)
+    if raw is None or raw == "":
+        return None
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError(f"{key} must be a path")
     return raw.strip()
 
 
@@ -320,6 +334,29 @@ def _specials_folder(ledger: Path, root: Path | None) -> Path | None:
     if root is None:
         return None
     return resolve_specials_ledger(None, ledger, root, configured_specials_ledger(ledger))
+
+
+def _explicit_relation_sheets(ledger: Path, root: Path, config_path: Path | None) -> dict[str, Path]:
+    """``vassal_loyalty_csv`` and ``unions_csv`` when the config sets them.
+
+    A set path replaces the main-ledger then specials-ledger search and does
+    not fall through. Absent or null keeps that search.
+    """
+    path = config_path if config_path is not None else Path(ledger) / CONFIG_NAME
+    if not path.is_file():
+        return {}
+    data = _load_json(path)
+    found: dict[str, Path] = {}
+    for kind, key in (("vassal", "vassal_loyalty_csv"), ("union", "unions_csv")):
+        raw = _optional_sheet_setting(data, key)
+        if raw is None:
+            continue
+        rendered = raw.replace("{ledger}", str(ledger))
+        sheet = Path(rendered).expanduser()
+        if not sheet.is_absolute():
+            sheet = Path(ledger) / sheet
+        found[kind] = refuse_outside(sheet, root, key)
+    return found
 
 
 def _resolve_named_file(raw: str, ledger: Path, root: Path | None, what: str) -> Path:
@@ -1775,6 +1812,8 @@ def _allowlisted(name: str, allowlist: list[str]) -> bool:
 
 def _specials_findings(report: dict) -> list[str]:
     """Every gap is a GM action. A missing file is not a reason to skip a special."""
+    import npc_relations
+
     found: list[str] = []
     for name in report.get("missing_files") or []:
         found.append(f"missing file: {name}")
@@ -1794,10 +1833,12 @@ def _specials_findings(report: dict) -> list[str]:
                 found.append(f"{label}: trait section is under {info['wrong_class']}")
             if info.get("duplicate"):
                 found.append(f"{label}: trait section appears twice")
-            if info.get("trait_count") != 7:
-                found.append(f"{label}: trait count {info.get('trait_count')}, expected 7")
-            if info.get("weaknesses") != 1:
-                found.append(f"{label}: weakness count {info.get('weaknesses')}, expected 1")
+            trait_count = info.get("trait_count")
+            weaknesses = info.get("weaknesses")
+            if trait_count != npc_relations.TRAIT_COUNT or weaknesses != 1:
+                found.append(
+                    f"{label}: traits {trait_count}/{npc_relations.TRAIT_COUNT}, weakness {weaknesses}/1"
+                )
             if info.get("unnamed"):
                 found.append(f"{label}: a trait line has no name")
         armies = str(row.get("armies_line") or "")
@@ -1962,7 +2003,15 @@ def evaluate_gates(
     resolver = name_key.load_resolver(ledger, data_dir, world=world, economy=economy)
     npc_ledger._attach_name_aliases(resolver, ledger, root, specials_root, config_path)
     classes = list(WAIVE_CLASSES if waive_classes is None else waive_classes)
-    waiver_names = npc_relations.waiver_class_names(ledger, resolver, economy_rows)
+    explicit = _explicit_relation_sheets(ledger, root, config_path)
+    waiver = npc_relations.waiver_membership(
+        ledger,
+        resolver,
+        specials_root,
+        economy,
+        economy_rows,
+        explicit,
+    )
     active = _economy_activity_names(economy_rows, int(cycle)) + _recorded_activity(state)
     detected = list(summary["summary"]["income_only"])
     post_step = [name for name in detected if _covered(name, active)]
@@ -1972,7 +2021,11 @@ def evaluate_gates(
     for name in income_only:
         if _allowlisted(name, allowlist):
             continue
-        matched = [klass for klass in WAIVE_CLASSES if klass in classes and _covered(name, waiver_names[klass])]
+        matched = [
+            klass
+            for klass in WAIVE_CLASSES
+            if klass in classes and npc_relations.membership_contains(waiver, klass, name, resolver)
+        ]
         if matched:
             for klass in matched:
                 class_waived[klass].append(name)
@@ -2050,6 +2103,7 @@ def evaluate_gates(
         "traits_path": "" if traits_path is None else str(traits_path),
         "used_recorded_output": used_recorded,
         "waive_classes": list(classes),
+        "waiver": waiver,
     }
 
 
@@ -2085,6 +2139,30 @@ def _read_waive_classes(state: dict, root: Path) -> list[str]:
 
 def _open_stages(state: dict) -> list[str]:
     return [row["name"] for row in state["stages"] if row["status"] not in DONE_STATUSES]
+
+
+def _print_waiver_sources(waiver: dict) -> None:
+    """Paths, subject rows, and integrating-status rows. A missing file is a WARNING."""
+    for source in waiver.get("sources") or []:
+        if source["kind"] == "economy" or not source["found"]:
+            continue
+        print(f"{source['file']}: {source['path']}")
+    for source in waiver.get("sources") or []:
+        if source["kind"] == "economy" or not source["found"]:
+            continue
+        print(f"Subject rows in {source['path']}: {source['subject_rows']}")
+    for source in waiver.get("sources") or []:
+        if not source["found"]:
+            continue
+        if source["status_column"]:
+            print(
+                f"Integrating rows in {source['path']}: {source['integrating_rows']} "
+                "(integrating or annexed)"
+            )
+        elif source["status_column"] is False:
+            print(f"Integrating rows in {source['path']}: status column not in this file")
+    for warning in waiver.get("warnings") or []:
+        print(warning)
 
 
 def _apply_gates(
@@ -2175,10 +2253,16 @@ def _apply_gates(
     else:
         print("Allowlist: (none)")
     print(f"Allowlist count: {len(result['allowlist'])}")
+    _print_waiver_sources(result.get("waiver") or {})
     print("Class waivers:")
+    waiver = result.get("waiver") or {}
+    inactive = waiver.get("inactive") or {}
     for klass in WAIVE_CLASSES:
         if klass not in result["waive_classes"]:
             print(f"Class waivers ({klass}): off")
+            continue
+        if inactive.get(klass):
+            print(f"Class waivers ({klass}): inactive")
             continue
         names = result["class_waived"][klass]
         print(f"Class waivers ({klass}): {len(names)}")
