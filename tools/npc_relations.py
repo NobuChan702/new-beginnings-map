@@ -914,6 +914,7 @@ def build_specials_report(
     tech: Path | None = None,
     traits: Path | None = None,
     missing_files: list[str] | None = None,
+    specials_ledger: str | None = None,
 ) -> dict:
     cycle_n, season_name, year = _clock(data_dir, cycle, season)
     ctx = _open_map(data_dir, root, world, cycle_n)
@@ -1006,6 +1007,7 @@ def build_specials_report(
             "latest_cycle": ctx["latest_cycle"],
         },
         "missing_files": list(missing_files or []),
+        "specials_ledger": specials_ledger or "",
         "specials": specials,
         "others": others,
         "unknown": unknown,
@@ -1021,13 +1023,17 @@ def format_specials(report: dict) -> str:
     lines = [
         GM_ONLY,
         f"Specials due for cycle {report['cycle']} (year {report['year']}){season}.",
+    ]
+    if report.get("specials_ledger"):
+        lines.append(f"Specials ledger: {report['specials_ledger']}")
+    lines.extend([
         f"World: {report['world']['label']} ({report['world']['nations']} nations).",
         (
             f"History: {report['history']['label']} "
             f"({report['history']['snapshots']} snapshots, latest cycle {report['history']['latest_cycle']})."
         ),
         report["note"],
-    ]
+    ])
     if report["history"]["latest_cycle"] and report["history"]["latest_cycle"] < report["cycle"]:
         lines.append(f"Latest history snapshot is cycle {report['history']['latest_cycle']}.")
     if report["missing_files"]:

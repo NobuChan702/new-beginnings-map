@@ -382,6 +382,47 @@ class CommandTests(unittest.TestCase):
         quiet = self.run_nb(["npc", "state", "--nation", "Pelmora", "--cycle", "6", "--season", "Autumn"])
         self.assertNotIn("see npc subjects", quiet)
 
+    def test_specials_due_reads_growth_traits_armies_and_tech_from_the_second_ledger(self) -> None:
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        names = (
+            "specials_growth.csv",
+            "starting_armies.csv",
+            "npc_tech.csv",
+            "special-npc-traits-GM-ONLY.md",
+        )
+        for name in names:
+            (self.ledger / name).rename(specials / name)
+        missed = self.run_nb(["npc", "specials-due", "--cycle", "6", "--season", "Autumn"])
+        self.assertIn(f"Specials ledger: {self.ledger.resolve()}", missed)
+        self.assertIn("Missing files:", missed)
+        self.assertIn("specials_growth.csv", missed)
+        self.assertIn("Class: expansionist", missed)
+        (self.ledger / "npc_runner.json").write_text(
+            json.dumps({"specials_ledger_dir": str(specials)}),
+            encoding="utf-8",
+        )
+        configured = self.run_nb(["npc", "specials-due", "--cycle", "6"])
+        self.assertIn(f"Specials ledger: {specials.resolve()}", configured)
+        self.assertNotIn("Missing files:", configured)
+        self.assertIn("Class: expansionist", configured)
+        os.environ["NB_SPECIALS_LEDGER_DIR"] = str(self.ledger)
+        try:
+            from_env = self.run_nb(["npc", "specials-due", "--cycle", "6"])
+            self.assertIn(f"Specials ledger: {self.ledger.resolve()}", from_env)
+            self.assertIn("Missing files:", from_env)
+            flagged = self.run_nb(["npc", "specials-due", "--cycle", "6", "--specials-ledger", str(specials)])
+            self.assertIn(f"Specials ledger: {specials.resolve()}", flagged)
+            self.assertNotIn("Missing files:", flagged)
+        finally:
+            os.environ.pop("NB_SPECIALS_LEDGER_DIR", None)
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "specials-due", "--cycle", "6", "--specials-ledger", str(ROOT)])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("inside the repo", err.getvalue())
+
     def test_paths_inside_the_repo_are_refused(self) -> None:
         err = StringIO()
         with redirect_stderr(err):
