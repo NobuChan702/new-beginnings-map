@@ -303,6 +303,11 @@
    "occupier": 156,
    "province": 896,
    "war": "Yuan-Galmar"
+  },
+  {
+   "occupier": 278,
+   "province": 2070,
+   "war": "Gaka-Mormoreth"
   }
  ],
  "events": [
