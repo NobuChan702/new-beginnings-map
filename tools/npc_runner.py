@@ -211,9 +211,39 @@ def load_config(path: Path) -> dict:
         )
     return {
         "income_only_allowlist": list(allow),
+        "reconcile": _reconcile_settings(data),
         "rolls_log": rolls,
         "stages": cleaned,
         "note": data.get("note") if isinstance(data.get("note"), str) else "",
+    }
+
+
+def _reconcile_settings(data: dict) -> dict:
+    """Optional closing gate. Off unless the config turns it on."""
+    raw = data.get("reconcile")
+    if raw is None and isinstance(data.get("gates"), dict):
+        raw = data["gates"].get("reconcile")
+    if raw is None or raw is False:
+        return {"enabled": False, "threshold": 0, "resource": None}
+    if raw is True:
+        return {"enabled": True, "threshold": 0, "resource": None}
+    if not isinstance(raw, dict):
+        raise ValueError("reconcile must be an object or a boolean")
+    enabled = raw.get("enabled", False)
+    if not isinstance(enabled, bool):
+        raise ValueError("reconcile.enabled must be true or false")
+    threshold = raw.get("threshold", 0)
+    if isinstance(threshold, bool) or not isinstance(threshold, int) or threshold < 0:
+        raise ValueError("reconcile.threshold must be a whole number, 0 or more")
+    resource = raw.get("resource")
+    if resource is not None and not isinstance(resource, str):
+        raise ValueError("reconcile.resource must be gold, food, timber, iron, or null")
+    if isinstance(resource, str) and resource.strip() and resource.strip().casefold() not in {"gold", "food", "timber", "iron"}:
+        raise ValueError("reconcile.resource must be gold, food, timber, iron, or null")
+    return {
+        "enabled": enabled,
+        "threshold": int(threshold),
+        "resource": None if resource in (None, "") else resource.strip().casefold(),
     }
 
 
@@ -994,7 +1024,15 @@ def _optional_file(ledger: Path, name: str) -> Path | None:
     return None
 
 
-def evaluate_gates(ledger: Path, data_dir: Path, root: Path, cycle: int, season: str, allowlist: list[str]) -> dict:
+def evaluate_gates(
+    ledger: Path,
+    data_dir: Path,
+    root: Path,
+    cycle: int,
+    season: str,
+    allowlist: list[str],
+    reconcile: dict | None = None,
+) -> dict:
     import npc_ledger
     import npc_relations
 
@@ -1041,14 +1079,50 @@ def evaluate_gates(ledger: Path, data_dir: Path, root: Path, cycle: int, season:
     income_only = list(summary["summary"]["income_only"])
     blocked = [name for name in income_only if not _allowlisted(name, allowlist)]
     findings = _specials_findings(specials)
+    settings = reconcile or {"enabled": False, "threshold": 0, "resource": None}
+    reconcile_blocked: list[str] = []
+    if settings.get("enabled"):
+        import ledger_checks
+
+        resources = _optional_file(ledger, "resources.csv")
+        economy = _optional_file(ledger, "economy_state.csv")
+        missing = [name for name, path in (("resources.csv", resources), ("economy_state.csv", economy)) if path is None]
+        if missing:
+            reconcile_text = "Reconcile: missing " + ", ".join(missing) + "."
+            reconcile_blocked = [f"reconcile needs {name}" for name in missing]
+        else:
+            report = ledger_checks.reconcile(
+                ledger,
+                data_dir,
+                resources,
+                economy,
+                resource=settings.get("resource"),
+                threshold=int(settings.get("threshold") or 0),
+            )
+            reconcile_text = ledger_checks.format_reconcile(report)
+            if report["failed"]:
+                reconcile_blocked = ["resource reconcile"]
+    else:
+        reconcile_text = "Reconcile: off."
     return {
         "allowlist": list(allowlist),
         "blocked_income": blocked,
         "income_only": income_only,
+        "reconcile_blocked": reconcile_blocked,
+        "reconcile_text": reconcile_text,
         "specials_findings": findings,
         "summary_text": npc_ledger.format_npc_summary(summary),
         "specials_text": npc_relations.format_specials(specials),
     }
+
+
+def _read_reconcile(state: dict, root: Path) -> dict:
+    path = Path(state["config_path"])
+    stored = state.get("reconcile") or {"enabled": False, "threshold": 0, "resource": None}
+    if not path.is_file():
+        return dict(stored)
+    refuse_outside(path, root, "config path")
+    return dict(load_config(path)["reconcile"])
 
 
 def _read_allowlist(state: dict, root: Path) -> list[str]:
@@ -1071,16 +1145,18 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
             "gates run after every stage is done or skipped. Still open: " + ", ".join(_open_stages(state))
         )
     allowlist = _read_allowlist(state, root)
-    result = evaluate_gates(ledger, data_dir, root, int(state["cycle"]), state["season"], allowlist)
+    reconcile = _read_reconcile(state, root)
+    result = evaluate_gates(ledger, data_dir, root, int(state["cycle"]), state["season"], allowlist, reconcile)
     previous = state.get("gates") or {}
     confirmed = bool(previous.get("confirmed")) and previous.get("specials_findings") == result["specials_findings"]
     if confirm == GATES_NAME:
         confirmed = True
     findings = result["specials_findings"]
     blocked = result["blocked_income"]
+    reconcile_blocked = result["reconcile_blocked"]
     if findings and not confirmed:
         status = "failed"
-    elif blocked:
+    elif blocked or reconcile_blocked:
         status = "failed"
     elif findings and confirmed:
         status = "confirmed"
@@ -1092,6 +1168,7 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
         "confirmed": confirmed,
         "finished": _now(),
         "income_only": result["income_only"],
+        "reconcile_blocked": reconcile_blocked,
         "specials_findings": findings,
         "status": status,
     }
@@ -1099,8 +1176,12 @@ def _apply_gates(state: dict, ledger: Path, data_dir: Path, root: Path, confirm:
     log_dir.mkdir(parents=True, exist_ok=True)
     (log_dir / "gates-summary.txt").write_text(result["summary_text"] + "\n", encoding="utf-8")
     (log_dir / "gates-specials.txt").write_text(result["specials_text"] + "\n", encoding="utf-8")
+    (log_dir / "gates-reconcile.txt").write_text(result["reconcile_text"] + "\n", encoding="utf-8")
     print("Closing gates")
     print(result["summary_text"])
+    print(result["reconcile_text"])
+    if reconcile_blocked:
+        print("Reconcile blocks posting. --confirm gates does not waive it. Fix the stocks or turn the gate off.")
     if result["allowlist"]:
         print("Allowlist: " + ", ".join(result["allowlist"]))
     else:
@@ -1132,6 +1213,8 @@ def _outcome(state: dict) -> str:
     gates = state.get("gates") or {}
     if gates.get("blocked_income"):
         return "not_cleared"
+    if gates.get("reconcile_blocked"):
+        return "not_cleared"
     if gates.get("specials_findings") and not gates.get("confirmed"):
         return "not_cleared"
     if gates.get("status") in ("passed", "confirmed"):
@@ -1157,6 +1240,8 @@ def _print_banner(state: dict) -> int:
     gates = state.get("gates") or {}
     if gates.get("blocked_income"):
         print("income with no spend, research, or builds: " + ", ".join(gates["blocked_income"]))
+    if gates.get("reconcile_blocked"):
+        print("resource reconcile failed")
     if gates.get("specials_findings") and not gates.get("confirmed"):
         print("specials-due action items are unconfirmed")
     return 1
@@ -1236,6 +1321,7 @@ def start_run(
         "dry_run": bool(dry_run),
         "gates": None,
         "income_only_allowlist": list(config["income_only_allowlist"]),
+        "reconcile": dict(config.get("reconcile") or {"enabled": False, "threshold": 0, "resource": None}),
         "ledger": str(ledger),
         "mode": mode,
         "outcome": "running",

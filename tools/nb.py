@@ -8,10 +8,11 @@ builds, ledger, state, settle-check, npc, xp, and rolls do not write map files.
 They read and append a private ledger outside this repo (--ledger or
 NB_LEDGER_DIR) and refuse a path inside the working tree. Game-sheet CSV paths
 are refused the same way. NPC stocks, building imports, experience checks,
-subject views, the special-NPC checklist, and the turn runner read those
-exports. They do not copy them into this repository. npc subjects and npc
-specials-due read world.json and history from this repo's data/, or from
---world. rolls.jsonl in the ledger directory is the only NPC seed source.
+subject views, the special-NPC checklist, the turn runner, and the
+validation commands read those exports. They do not copy them into this
+repository. npc subjects, npc specials-due, and builds validate read
+world.json and history from this repo's data/, or from --world. rolls.jsonl
+in the ledger directory is the only NPC seed source.
 
 Build finishes are computed on every read from data/build_classes.json. Standard
 work finishes at the end of the same season it was ordered in. Heavy work finishes
@@ -1854,6 +1855,21 @@ def cmd_builds_add(args: argparse.Namespace) -> None:
     clock = season_clock.load_clock(DATA / "season_clock.json")
     placed = build_queue.placement(clock, getattr(args, "on_date", None), args.cycle, args.season)
     ledger = _ledger_dir(args)
+    import ledger_checks
+
+    sheet = ledger / "buildings-current.csv"
+    pairs = ledger_checks.warn_new_order(
+        ledger,
+        DATA,
+        args.nation,
+        args.item,
+        args.location,
+        buildings=sheet if sheet.is_file() else None,
+    )
+    for line in ledger_checks.overlap_warnings(pairs):
+        eprint(line)
+    if getattr(args, "strict", False) and pairs:
+        raise SystemExit(1)
     print(
         build_queue.add_order(
             ledger,
@@ -2098,8 +2114,66 @@ def cmd_builds_import(args: argparse.Namespace) -> None:
         only_status=args.only_status,
         nation=args.nation,
         supersede_lump=args.supersede_lump,
+        strict=getattr(args, "strict", False),
     )
     print(text)
+    if getattr(args, "strict", False) and "Refused: overlaps" in text:
+        raise SystemExit(1)
+
+
+def cmd_builds_validate(args: argparse.Namespace) -> None:
+    import ledger_checks
+    import private_ledger
+
+    ledger = _ledger_dir(args)
+    dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
+    buildings = _optional_export(args.buildings, ledger, "buildings-current.csv")
+    report = ledger_checks.validate_buildings(ledger, DATA, buildings, world_spec=args.world)
+    text = ledger_checks.format_validate(report)
+    _emit_report(text, dest)
+    if report["failed"]:
+        raise SystemExit(1)
+
+
+def cmd_builds_check(args: argparse.Namespace) -> None:
+    import ledger_checks
+
+    ledger = _ledger_dir(args)
+    buildings = _optional_export(args.buildings, ledger, "buildings-current.csv")
+    report = ledger_checks.check_buildings(ledger, DATA, buildings)
+    print(ledger_checks.format_overlaps(report["overlaps"]))
+    if report["failed"]:
+        raise SystemExit(1)
+
+
+def cmd_npc_reconcile(args: argparse.Namespace) -> None:
+    import ledger_checks
+    import private_ledger
+
+    ledger = _ledger_dir(args)
+    dest = private_ledger.refuse_repo_output(Path(args.csv), ROOT) if args.csv else None
+    resources = _optional_export(args.resources, ledger, "resources.csv")
+    economy = _optional_export(args.economy, ledger, "economy_state.csv")
+    if resources is None:
+        raise ValueError("resources.csv is not in the ledger directory. Pass --resources.")
+    if economy is None:
+        raise ValueError("economy_state.csv is not in the ledger directory. Pass --economy.")
+    report = ledger_checks.reconcile(
+        ledger,
+        DATA,
+        resources,
+        economy,
+        nation=args.nation,
+        resource=args.resource,
+        threshold=args.threshold,
+    )
+    text = ledger_checks.format_reconcile(report)
+    print(text)
+    if dest is not None:
+        ledger_checks.write_reconcile_csv(report, dest)
+        print(f"Wrote {dest}")
+    if report["failed"]:
+        raise SystemExit(1)
 
 
 def cmd_npc_state(args: argparse.Namespace) -> None:
@@ -2491,6 +2565,11 @@ def build_parser() -> argparse.ArgumentParser:
     builds_add.add_argument("--cycle", type=int, default=None, help="Order cycle, with --season. Not with --date.")
     builds_add.add_argument("--season", default=None, help="Order season, with --cycle. Opening is allowed.")
     builds_add.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the order and do not write it.")
+    builds_add.add_argument(
+        "--strict",
+        action="store_true",
+        help="Refuse the order when it overlaps a live booking for the same nation, province, and building.",
+    )
     builds_add.set_defaults(func=cmd_builds_add)
     builds_due = builds_sub.add_parser(
         "due",
@@ -2528,7 +2607,26 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="Append cancel lines for open queue entries whose id starts with this prefix or whose source is this tag. Old lines stay.",
     )
+    builds_import.add_argument(
+        "--strict",
+        action="store_true",
+        help="Refuse the import when a row overlaps a live booking for the same nation, province, and building.",
+    )
     builds_import.set_defaults(func=cmd_builds_import)
+    builds_validate = builds_sub.add_parser(
+        "validate",
+        help="Report buildings in a province the builder does not own, and completions the season rule cannot allow.",
+    )
+    builds_validate.add_argument("--buildings", default=None, help="buildings-current.csv outside the repo. Default: that file in the ledger directory.")
+    builds_validate.add_argument("--world", default=None, help="world.json, or a directory with world.json and history/. Default: data/ in this repo.")
+    builds_validate.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
+    builds_validate.set_defaults(func=cmd_builds_validate)
+    builds_check = builds_sub.add_parser(
+        "check",
+        help="Flag the same nation, province, and building booked twice, including name variants.",
+    )
+    builds_check.add_argument("--buildings", default=None, help="buildings-current.csv outside the repo. Default: that file in the ledger directory.")
+    builds_check.set_defaults(func=cmd_builds_check)
 
     ledger = sub.add_parser(
         "ledger",
@@ -2602,6 +2700,17 @@ def build_parser() -> argparse.ArgumentParser:
     npc_state.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_state.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
     npc_state.set_defaults(func=cmd_npc_state)
+    npc_reconcile = npc_sub.add_parser(
+        "reconcile",
+        help="Diff the Resources export against economy_state.csv. Exit 1 when a delta exceeds the threshold.",
+    )
+    npc_reconcile.add_argument("--nation", default=None, help="Only this nation. A name or an id. Player nations are skipped.")
+    npc_reconcile.add_argument("--resource", default=None, help="gold, food, timber, or iron. Default: those four.")
+    npc_reconcile.add_argument("--threshold", type=int, default=0, help="Exit 1 when a delta is larger than this. Default 0.")
+    npc_reconcile.add_argument("--resources", default=None, help="Resources export. Outside the repo. Default: resources.csv in the ledger directory.")
+    npc_reconcile.add_argument("--economy", default=None, help="economy_state.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_reconcile.add_argument("--csv", default=None, help="Write the exception rows here. The path must be outside the repo.")
+    npc_reconcile.set_defaults(func=cmd_npc_reconcile)
     npc_subjects = npc_sub.add_parser(
         "subjects",
         help="Vassal loyalty, unions, and coalitions for one cycle. --nation shows both sides.",

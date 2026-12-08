@@ -384,3 +384,70 @@ test("Bryn and Neth halls stripe both colours from cycle 2", function () {
   });
   assert.equal(vassal, null);
 });
+
+test("territory ids follow the folded owner, including occupation and halls", function () {
+  const rows = [
+    { id: 1, owner: 10, occupier: null },
+    { id: 2, owner: 10, occupier: 11 },
+    { id: 3, owner: null, occupier: null },
+  ];
+  const extras = [{ province: 3, partner: 10, hall: "Hall" }];
+  assert.deepEqual(fill.territoryIds({ nationId: 10, rows: rows, extras: extras }), [1, 3]);
+  assert.deepEqual(fill.territoryIds({ nationId: 11, rows: rows, extras: extras }), [2]);
+});
+
+test("displayed province counts match the applied history fold", function () {
+  const meta = readJson("data/meta.json");
+  const turn = snaps.length - 1;
+  const view = fold(turn);
+  const rows = [];
+  Object.keys(world.provinces).forEach(function (key) {
+    const id = Number(key);
+    const prov = world.provinces[key];
+    if (!prov) return;
+    if (meta.wrap_x && prov.state && prov.state !== "hidden") {
+      // public, the same test the map uses before it counts a province
+    } else if (prov.bbox && prov.bbox[0] < meta.hidden_west_of) {
+      return;
+    } else if (prov.xy && prov.xy[0] < meta.hidden_west_of) {
+      return;
+    }
+    if (view.concealedProvinces && view.concealedProvinces[id]) return;
+    const owner = fill.resolvedOwner(view.owners, id, prov.nation_id);
+    const occ = (view.occupations || []).find(function (row) {
+      return row.province === id;
+    });
+    rows.push({ id: id, owner: owner, occupier: occ ? occ.occupier : null });
+  });
+  const extras = fill.confederationHoldings(view.cycle);
+  const byId = {};
+  rows.forEach(function (row) {
+    byId[row.id] = row;
+  });
+  const held = fill.controlledTerritory(rows);
+  let lagged = 0;
+  world.nations.forEach(function (nation) {
+    const displayed = fill.territoryIds({ nationId: nation.id, rows: rows, extras: extras });
+    const applied = (held[String(nation.id)] || []).slice();
+    extras.forEach(function (row) {
+      if (row.partner !== nation.id || applied.indexOf(row.province) >= 0) return;
+      const prov = byId[row.province];
+      if (!prov) return;
+      if (prov.owner != null && prov.owner !== nation.id) return;
+      applied.push(row.province);
+    });
+    applied.sort(function (a, b) {
+      return a - b;
+    });
+    assert.deepEqual(displayed, applied, nation.short_name);
+    if (displayed.length !== (nation.provinces || []).length) lagged += 1;
+  });
+  assert.ok(lagged > 0, "history-applied counts should differ from the static nation lists");
+  const mapSrc = fs.readFileSync(path.join(ROOT, "js/map.js"), "utf8");
+  const start = mapSrc.indexOf("function appliedProvinceIds");
+  const end = mapSrc.indexOf("function appliedArea");
+  const fn = mapSrc.slice(start, end);
+  assert.match(fn, /territoryIds/);
+  assert.equal(fn.includes("nation.provinces"), false);
+  assert.equal(fn.includes("province_count"), false);
+});

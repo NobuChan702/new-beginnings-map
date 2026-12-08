@@ -183,6 +183,7 @@ class ExampleTests(unittest.TestCase):
         self.assertNotIn("seed_counter", raw)
         self.assertIn("/PLACEHOLDER/", raw)
         self.assertNotIn(str(ROOT), raw)
+        self.assertEqual(loaded["reconcile"], {"enabled": False, "threshold": 0, "resource": None})
 
 
 class RollsTests(RunnerCase):
@@ -684,6 +685,31 @@ class RunTests(RunnerCase):
         (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
         cleared = self.invoke(["npc", "run", "--resume", run])
         self.assertEqual(self.code, 0, cleared + self.err)
+        self.assertIn("CLEARED TO POST", cleared)
+
+    def test_reconcile_gate_is_optional_and_confirm_does_not_waive_it(self) -> None:
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config(
+            [stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))],
+            reconcile={"enabled": True, "threshold": 0, "resource": None},
+        )
+        self.quiet_gates()
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1, text + self.err)
+        self.assertIn("Reconcile: missing resources.csv", text)
+        self.assertIn("NOT CLEARED TO POST", text)
+        self.assertIn("does not waive", text)
+        run = self.run_id(text)
+        confirmed = self.invoke(["npc", "run", "--resume", run, "--confirm", "gates"])
+        self.assertEqual(self.code, 1, confirmed + self.err)
+        self.assertIn("NOT CLEARED TO POST", confirmed)
+        self.assertIn("does not waive", confirmed)
+        config = json.loads((self.ledger / "npc_runner.json").read_text(encoding="utf-8"))
+        config["reconcile"]["enabled"] = False
+        (self.ledger / "npc_runner.json").write_text(json.dumps(config), encoding="utf-8")
+        cleared = self.invoke(["npc", "run", "--resume", run])
+        self.assertEqual(self.code, 0, cleared + self.err)
+        self.assertIn("Reconcile: off.", cleared)
         self.assertIn("CLEARED TO POST", cleared)
 
     def test_a_missing_specials_file_is_not_skipped(self) -> None:

@@ -731,6 +731,7 @@ def import_buildings(
     nation: str | None = None,
     supersede_lump: str | None = None,
     world: dict | None = None,
+    strict: bool = False,
 ) -> str:
     """Append sheet rows to the private queue. Old lines are not rewritten."""
     clock = season_clock.load_clock(data_dir / "season_clock.json")
@@ -859,10 +860,16 @@ def import_buildings(
             mark = {"id": ident, "kind": "complete", "note": f"imported as {row['status_kind']}"}
             planned.append(mark)
             memory.append(mark)
-    if not dry_run:
+    import ledger_checks
+
+    overlap_report = ledger_checks.check_buildings(ledger, data_dir, buildings, world=world)
+    for line in ledger_checks.overlap_warnings(overlap_report["overlaps"]):
+        build_queue.eprint(line)
+    refused = bool(strict and overlap_report["failed"])
+    if not dry_run and not refused:
         for record in planned:
             private_ledger.append_jsonl(path, record)
-    return _format_import(
+    text = _format_import(
         imported,
         skipped_existing,
         skipped_void,
@@ -872,10 +879,15 @@ def import_buildings(
         cancels,
         unresolved,
         lump,
-        dry_run,
+        dry_run or refused,
         table,
         clock,
     )
+    if overlap_report["failed"]:
+        text += "\n" + ledger_checks.format_overlaps(overlap_report["overlaps"])
+    if refused:
+        text += "\nRefused: overlaps. Nothing was written."
+    return text
 
 
 def _format_import(
@@ -1207,6 +1219,14 @@ def build_npc_report(
         empty = not (bundle["spend"] or bundle["research"] or bundle["builds"])
         income = _income_map(economy_row, "inc")
         income_positive = bool(income and sum(income.values()) > 0)
+        diverges = ""
+        if source == "resources" and economy_row is not None and stocks is not None:
+            import ledger_checks
+
+            diverges = ledger_checks.divergence_phrase(
+                stocks,
+                {name: economy_row[f"stock_{name}"] for name in ledger_checks.COMPARE_RESOURCES},
+            )
         nations.append(
             {
                 "name": bundle["name"],
@@ -1217,6 +1237,7 @@ def build_npc_report(
                 "stocks": stocks,
                 "stocks_source": source if stocks is not None else "none",
                 "stale": source == "economy_state",
+                "diverges": diverges,
                 "income": income,
                 "upkeep": _income_map(economy_row, "upk"),
                 "net": _income_map(economy_row, "net"),
@@ -1435,6 +1456,8 @@ def format_npc_state(report: dict) -> str:
             lines.append("STALE source")
         elif row["stocks_source"] == "resources":
             lines.append("source: Resources export")
+        if row.get("diverges"):
+            lines.append(row["diverges"])
         lines.extend(_stock_block("Income:", row["income"]))
         lines.extend(_stock_block("Upkeep:", row["upkeep"]))
         lines.extend(_stock_block("Net:", row["net"]))

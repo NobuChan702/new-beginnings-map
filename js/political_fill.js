@@ -222,8 +222,39 @@
       };
     }
 
+    // Province ids the nation popup counts. The owner on each row is the
+    // history fold (the same owner the borders use). An occupation moves the
+    // hold. Confederation halls are added when that province is still unclaimed
+    // or already this nation's.
+    function territoryIds(spec) {
+      spec = spec || {};
+      var nationId = asId(spec.nationId);
+      var held = controlledTerritory(spec.rows);
+      var ids = (held[String(nationId)] || []).slice();
+      var byId = {};
+      (spec.rows || []).forEach(function (row) {
+        if (!row || row.id == null) return;
+        byId[asId(row.id)] = row;
+      });
+      (spec.extras || []).forEach(function (row) {
+        if (!row || asId(row.partner) !== nationId) return;
+        var pid = asId(row.province);
+        if (pid == null || ids.indexOf(pid) >= 0) return;
+        var prov = byId[pid];
+        if (!prov) return;
+        var owner = prov.owner == null || prov.owner === "" ? null : asId(prov.owner);
+        if (owner != null && owner !== nationId) return;
+        ids.push(pid);
+      });
+      ids.sort(function (a, b) {
+        return a - b;
+      });
+      return ids;
+    }
+
     return {
       resolvedOwner: resolvedOwner,
+      territoryIds: territoryIds,
       provincePaint: provincePaint,
       recolorTilePixel: recolorTilePixel,
       shouldPaintHistoryOwnerFill: shouldPaintHistoryOwnerFill,

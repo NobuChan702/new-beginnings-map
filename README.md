@@ -551,9 +551,9 @@ python3 tools/nb.py season 2026-11-04T11:59:00-08:00
 
 ## Province counts
 
-`python3 tools/nb.py counts` prints nations whose province count after history, up to a cycle, differs from the `provinces` list in `data/world.json`. The default cycle is the latest snapshot. `--sheet FILE` also compares a CSV of nation id or name, and a count. It only prints. It does not change the files or the way the site draws counts.
+`python3 tools/nb.py counts` prints nations whose province count after history, up to a cycle, differs from the `provinces` list in `data/world.json`. The default cycle is the latest snapshot. `--sheet FILE` also compares a CSV of nation id or name, and a count. It only prints. It does not change the files.
 
-The page does not read `nations[].provinces` or `nations[].province_count`. The only province-count label is the nation popup line (`territoryLine` in `js/map.js`). It counts `appliedProvinceIds`: history transfers and integrated colonies up through the selected cycle, otherwise the static `provinces[].nation_id` when that province has never been transferred, and an occupation is counted for the occupier. Concealed provinces are left out. From cycle 2, Bryn and Neth are added to The Iron North. The click highlight uses that same list. Search, the flag card, claim markers, and the legend do not show a count. A province that already has a history transfer keeps that owner until a later snapshot says otherwise, so editing `nation_id` in `world.json` alone does not move it. That is why a count can lag an annexation that was written onto the province record but not into history. The label is unchanged.
+The page does not read `nations[].provinces` or `nations[].province_count`. The only province-count label is the nation popup line (`territoryLine` in `js/map.js`). It counts `appliedProvinceIds`, which calls `territoryIds` in `js/political_fill.js`. The owner of each province is the history fold used for the borders: transfers and integrated colonies up through the selected cycle, otherwise `provinces[].nation_id` when that province has never been transferred. An occupation is counted for the occupier. Concealed provinces are left out. From cycle 2, Bryn and Neth are added to The Iron North. The click highlight uses that same list. Search, the flag card, claim markers, and the legend do not show a count. A province that already has a history transfer keeps that owner until a later snapshot says otherwise, so editing `nation_id` in `world.json` alone does not move it. The deploy gate runs `tests/political_fill.test.js` and fails if a displayed count differs from that applied fold, or if the popup goes back to the static `nations[].provinces` list.
 
 ```bash
 python3 tools/nb.py counts
@@ -588,7 +588,22 @@ python3 tools/nb.py settle-check --sheet export.csv
 
 ## Batch sheet writes
 
-`tools/sheets_writer.py` writes absolute cell values to a Google Sheet for jobs such as a batch of XP updates. It uses the Sheets API (`google-api-python-client`). Pass a service-account JSON file with `--credentials`, or set `SHEETS_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS` to that path. Do not commit the file.
+`tools/sheets_writer.py` writes absolute cell values to a Google Sheet for jobs such as a batch of XP updates. It uses the Sheets API (`google-api-python-client`). `--credentials` accepts either a service-account JSON file or an authorized-user token JSON. The file's `type` selects which: `service_account`, or `authorized_user` with `refresh_token`, `client_id`, and `client_secret`. `--token` is the same authorized-user file and refuses a service-account JSON. `SHEETS_CREDENTIALS` or `GOOGLE_APPLICATION_CREDENTIALS` may point at either kind. An authorized-user token is refreshed when the access token is missing or expired. Do not commit the file.
+
+```bash
+python3 tools/sheets_writer.py \
+  --spreadsheet SPREADSHEET_ID \
+  --token /path/to/authorized-user.json \
+  --checkpoint /tmp/xp.sheets-checkpoint.json \
+  --input xp.json \
+  --dry-run
+```
+
+`authorized-user.json` is the file `google.oauth2.credentials.Credentials.to_json()` writes, or any JSON object with those three fields:
+
+```json
+{"type": "authorized_user", "client_id": "...", "client_secret": "...", "refresh_token": "..."}
+```
 
 Values go out with `valueInputOption=RAW`, in batches, so a second run of the same cells does not append and does not depend on what was there. HTTP 429 and quota responses wait and retry. A checkpoint file records the ranges that landed, and a re-run skips those ranges unless the values changed. The run then reads the ranges back and reports any cell that does not match. `--dry-run` prints the ranges and does not call the API or update the checkpoint.
 
@@ -600,6 +615,8 @@ python3 tools/sheets_writer.py \
   --input xp.json \
   --dry-run
 ```
+
+`--credentials /path/to/authorized-user.json` is the same token file as `--token`. The checkpoint and the read-back are unchanged.
 
 `xp.json` is a list of ranges:
 

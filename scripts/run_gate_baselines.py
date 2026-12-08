@@ -2,7 +2,9 @@
 """Run the political-fill and road-ends gates with the known baselines.
 
 The workflow passes the same names this file lists. A new failure, a renamed
-case, or a baseline that starts passing all exit non-zero.
+case, or a baseline that starts passing all exit non-zero. The political-fill
+file also checks that each nation's displayed province count matches the
+history fold used for borders, not the static list in world.json.
 """
 
 from __future__ import annotations

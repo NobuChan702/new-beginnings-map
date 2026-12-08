@@ -415,6 +415,8 @@ class StateTests(unittest.TestCase):
         self.assertIn("STALE source", iskel_text)
         self.assertNotIn("STALE source", pelmora_text)
         self.assertIn("source: Resources export", pelmora_text)
+        self.assertIn("DIVERGES from economy_state by gold +30, iron -5, food +1", pelmora_text)
+        self.assertNotIn("DIVERGES", iskel_text)
         self.assertIn("This cycle: builds.", pelmora_text)
         self.assertIn("This cycle: spend, research.", quelmor_text)
         self.assertNotIn("\nVesper Hold\n", text)
