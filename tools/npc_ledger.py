@@ -1044,6 +1044,9 @@ def build_npc_report(
     if world is None:
         world = private_ledger.load_world(data_dir)
     resolver = name_key.load_resolver(ledger, data_dir, world=world, economy=economy)
+    import npc_relations
+
+    subject_keys = npc_relations.subject_nation_keys(ledger, resolver)
     index = private_ledger.nation_index(world)
     economy_rows = parse_economy(economy) if economy is not None else []
     resource_rows = parse_resources(resources) if resources is not None else []
@@ -1232,6 +1235,7 @@ def build_npc_report(
                 "builds": bundle["builds"],
                 "empty": empty,
                 "income_positive": income_positive,
+                "see_subjects": bundle["key"] in subject_keys,
             }
         )
     seen_unresolved = []
@@ -1500,6 +1504,8 @@ def format_npc_state(report: dict) -> str:
             if row["builds"]:
                 bits.append("builds")
             lines.append("This cycle: " + ", ".join(bits) + ".")
+        if row.get("see_subjects"):
+            lines.append("see npc subjects")
     lines.append("")
     lines.append(format_npc_summary(report, include_unresolved=False))
     return "\n".join(lines)

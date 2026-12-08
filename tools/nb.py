@@ -7,8 +7,10 @@ backs up the target file, runs scripts/check_history.py, then saves (or restores
 builds, ledger, state, settle-check, npc, and xp do not write map files. They read
 and append a private ledger outside this repo (--ledger or NB_LEDGER_DIR) and
 refuse a path inside the working tree. Game-sheet CSV paths are refused the
-same way. NPC stocks, building imports, and experience checks read those
-exports; they do not copy them into this repository.
+same way. NPC stocks, building imports, experience checks, subject views, and
+the special-NPC checklist read those exports; they do not copy them into this
+repository. npc subjects and npc specials-due read world.json and history from
+this repo's data/, or from --world.
 
 Build finishes are computed on every read from data/build_classes.json. Standard
 work finishes at the end of the same season it was ordered in. Heavy work finishes
@@ -2035,6 +2037,33 @@ def _optional_export(explicit: str | None, ledger: Path, name: str) -> Path | No
     return None
 
 
+def _collect_exports(args: argparse.Namespace, ledger: Path, specs: tuple[tuple[str, str], ...]) -> tuple[dict[str, Path | None], list[str]]:
+    """Explicit paths are refused inside the repo. A missing default file is reported, not created."""
+    paths: dict[str, Path | None] = {}
+    missing: list[str] = []
+    for attr, filename in specs:
+        explicit = getattr(args, attr, None)
+        if explicit:
+            paths[attr] = _outside_file(explicit)
+            continue
+        candidate = ledger / filename
+        if candidate.is_file():
+            paths[attr] = candidate
+        else:
+            paths[attr] = None
+            missing.append(filename)
+    return paths, missing
+
+
+def _emit_report(text: str, dest: Path | None) -> None:
+    print(text)
+    if dest is None:
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(text + "\n", encoding="utf-8")
+    print(f"Wrote {dest}")
+
+
 def _cycle_season(args: argparse.Namespace, clock: dict, *, season_required: bool) -> tuple[int, str | None]:
     import season_clock
 
@@ -2114,11 +2143,78 @@ def cmd_npc_state(args: argparse.Namespace) -> None:
         text = json.dumps(payload, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_npc_summary(report)
     else:
         text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_ledger.format_npc_state(report)
-    print(text)
-    if dest is not None:
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_text(text + "\n", encoding="utf-8")
-        print(f"Wrote {dest}")
+    _emit_report(text, dest)
+
+
+def cmd_npc_subjects(args: argparse.Namespace) -> None:
+    import json
+
+    import npc_relations
+    import private_ledger
+
+    ledger = _ledger_dir(args)
+    dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
+    paths, missing = _collect_exports(
+        args,
+        ledger,
+        (
+            ("vassals", npc_relations.VASSAL_NAME),
+            ("coalitions", npc_relations.COALITION_NAME),
+            ("unions", npc_relations.UNION_NAME),
+        ),
+    )
+    report = npc_relations.build_subjects_report(
+        ledger,
+        DATA,
+        ROOT,
+        args.cycle,
+        args.season,
+        world=args.world,
+        vassals=paths["vassals"],
+        coalitions=paths["coalitions"],
+        unions=paths["unions"],
+        nation=args.nation,
+        missing_files=missing,
+    )
+    text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_relations.format_subjects(report)
+    _emit_report(text, dest)
+
+
+def cmd_npc_specials(args: argparse.Namespace) -> None:
+    import json
+
+    import npc_relations
+    import private_ledger
+
+    ledger = _ledger_dir(args)
+    dest = private_ledger.refuse_repo_output(Path(args.out), ROOT) if args.out else None
+    paths, missing = _collect_exports(
+        args,
+        ledger,
+        (
+            ("personalities", npc_relations.PERSONALITY_NAME),
+            ("growth", npc_relations.GROWTH_NAME),
+            ("armies", npc_relations.ARMIES_NAME),
+            ("tech", npc_relations.TECH_NAME),
+            ("traits", npc_relations.TRAITS_NAME),
+        ),
+    )
+    report = npc_relations.build_specials_report(
+        ledger,
+        DATA,
+        ROOT,
+        args.cycle,
+        args.season,
+        world=args.world,
+        personalities=paths["personalities"],
+        growth=paths["growth"],
+        armies=paths["armies"],
+        tech=paths["tech"],
+        traits=paths["traits"],
+        missing_files=missing,
+    )
+    text = json.dumps(report, indent=2, ensure_ascii=False) if args.as_json else npc_relations.format_specials(report)
+    _emit_report(text, dest)
 
 
 def cmd_xp_check(args: argparse.Namespace) -> None:
@@ -2468,7 +2564,7 @@ def build_parser() -> argparse.ArgumentParser:
     settle.set_defaults(func=cmd_settle_check)
 
     npc_help = (
-        "NPC stocks, tech, buildings, and wars from private exports. "
+        "NPC stocks, subjects, and the special-NPC checklist from private exports. "
         "An NPC with no spend, research, or builds this cycle is still listed."
     )
     npc = sub.add_parser("npc", help=npc_help, description=npc_help)
@@ -2490,6 +2586,35 @@ def build_parser() -> argparse.ArgumentParser:
     npc_state.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
     npc_state.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
     npc_state.set_defaults(func=cmd_npc_state)
+    npc_subjects = npc_sub.add_parser(
+        "subjects",
+        help="Vassal loyalty, unions, and coalitions for one cycle. --nation shows both sides.",
+    )
+    npc_subjects.add_argument("--nation", default=None, help="One nation, by name or id. Shows it as overlord and as subject.")
+    npc_subjects.add_argument("--cycle", type=int, required=True, help="Cycle to judge loyalty rolls, union timers, and lockouts.")
+    npc_subjects.add_argument("--season", default=None, help="Optional season, recorded on the report.")
+    npc_subjects.add_argument("--vassals", default=None, help="vassal_loyalty.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_subjects.add_argument("--coalitions", default=None, help="coalitions.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_subjects.add_argument("--unions", default=None, help="unions.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_subjects.add_argument("--world", default=None, help="world.json, or a directory with world.json and history/. Default: this repo's data/.")
+    npc_subjects.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
+    npc_subjects.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
+    npc_subjects.set_defaults(func=cmd_npc_subjects)
+    npc_specials = npc_sub.add_parser(
+        "specials-due",
+        help="GM-only checklist for expansionist, colonizer, and underdog NPCs. Prints to stdout.",
+    )
+    npc_specials.add_argument("--cycle", type=int, required=True, help="Cycle whose growth pass, if any, is already logged.")
+    npc_specials.add_argument("--season", default=None, help="Optional season, recorded on the report. The check is the cycle.")
+    npc_specials.add_argument("--personality", dest="personalities", default=None, help="npc_personality.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--growth", default=None, help="specials_growth.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--armies", default=None, help="starting_armies.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--tech", default=None, help="npc_tech.csv. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--traits", default=None, help="special-npc-traits-GM-ONLY.md. Outside the repo. Default: that file in the ledger directory.")
+    npc_specials.add_argument("--world", default=None, help="world.json, or a directory with world.json and history/. Default: this repo's data/.")
+    npc_specials.add_argument("--out", default=None, help="Also write the report here. The path must be outside the repo.")
+    npc_specials.add_argument("--json", action="store_true", dest="as_json", help="Print a JSON object.")
+    npc_specials.set_defaults(func=cmd_npc_specials)
 
     xp_help = (
         "Experience Ledger checks. Confirms a cycle entry exists. Does not compute XP amounts. "
