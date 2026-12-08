@@ -163,7 +163,7 @@ python3 tools/nb.py settle-check --sheet export.csv --cycle 6
 
 ## NPC tools
 
-NPC stocks, tech, buildings, wars, and experience checks use the same private directory. The repository stays public. Put the exports in `NB_LEDGER_DIR` (or pass a path outside the clone). A path inside the working tree, including a symlink that lands there, is refused. `tests/fixtures/npc/` is a fake campaign (Pelmora, Tarmeld, Quelmor, and the rest). It is not game data.
+NPC stocks, tech, buildings, wars, experience checks, subject views, and the special-NPC checklist use the same private directory. The repository stays public. Put the exports in `NB_LEDGER_DIR` (or pass a path outside the clone). A path inside the working tree, including a symlink that lands there, is refused. `tests/fixtures/npc/` is a fake campaign (Pelmora, Tarmeld, Quelmor, and the rest). It is not game data.
 
 Names are resolved in one place. The normaliser strips a trailing ` (Player)` or ` (Name)`, a leading `The `, and a trailing ` — ANNEXED`, then casefolds. `nation_id_map.csv` (`nation_name,nation_id,sheet_id,capital_province,tier,provinces`) and `claims.csv` (`map_name,nation_id,ledger_name,player,...`) live in the ledger directory. An optional `aliases.csv` there is `alias,canonical`. A name that matches two ids, or none, is reported. It is not guessed.
 
@@ -176,6 +176,13 @@ Names are resolved in one place. The normaliser strips a trailing ` (Player)` or
 | `wars.csv` | Game Sheet, Wars tab. Row 1 is a note. Row 2 is `War Name,Attackers (incl. allies),Defenders (incl. allies),Started (Cycle),War Score (0–100%, attacker's view),Score Bar,Status,Peace Terms,Casualties`. |
 | `experience.csv` | Experience Ledger sheet. Passed to `xp check`. Row 1 is the header. Row 2 is a rules banner with only column A filled, and it is skipped. |
 | `nation_id_map.csv`, `claims.csv`, `aliases.csv` | Name key. Aliases are optional. |
+| `vassal_loyalty.csv` | One subject row. Header `subject,overlord,tier,origin_class,since_cycle,cycles_served,support_pts,leniency_pts,overlord_threat,discontent,basis,last_roll,last_outcome,last_cycle_rolled,notes`. |
+| `unions.csv` | One integration. Header `senior,junior,type,cycle_formed,cycles_left,status`. `type` is the kind of union, such as `annex`. `status` is `integrating` while it runs and `complete` when it is finished. |
+| `coalitions.csv` | One candidate or row aimed at a target. Header `row_type,target,target_threat,candidate,ring,links,candidate_provinces,target_provinces,grievance_pts,relations_pts,war_pts,basis,last_roll,last_outcome,last_cycle_rolled,status,members,feasibility,notes,lockout_until_cycle,diplomacy_penalty`. |
+| `npc_personality.csv` | Header `nation,personality,cycle_rolled,seed`. A special class is `expansionist`, `colonizer`, or `underdog`. |
+| `starting_armies.csv` | Opening army baseline. Header `nation,tier,provinces,coastal,levy,infantry,cavalry,siege,warship,transport,land_units,army_size,fleet_size,location,upkeep_gold,upkeep_food`. |
+| `specials_growth.csv` | A log of growth passes. Header `nation,cycle,type,provinces,levels_before,levels_after,note`. `cycle` may be omitted when the note names the cycle (`C6` or `cycle 6`, not `C16`). A note such as `no backfill` is printed as written. |
+| `special-npc-traits-GM-ONLY.md` | Private trait sheet. A preamble, then one heading per class (`Expansionists`, `Colonizers`, `Underdogs`). Under each class, one heading per nation. Bullets are `Trait name: description`, with the turn effect in that same line. The weakness bullet starts with `Weakness — `. Each nation has 7 trait bullets and 1 weakness. |
 
 CSV may be CRLF or LF, with or without a UTF-8 BOM.
 
@@ -201,6 +208,8 @@ No spend / No research / No builds this cycle
 It is not dropped. Spend and research come from `ledger.jsonl` lines in that cycle (a spend line, or any non-opening research line). Builds come from queue orders placed in that cycle and from buildings rows whose parsed order is that cycle. `npc state --summary` counts the NPC nations that have income and none of those three. That count is the cycle failure detector: income was recorded, and nothing was spent, researched, or built.
 
 `--all` also lists nations whose tier is not NPC. The failure count stays the NPC nations. `--nation` prints one nation of any tier.
+
+A nation that is an overlord, a subject, a senior, or a junior in `vassal_loyalty.csv` or `unions.csv` gets one extra line: `see npc subjects`. A coalition row alone does not add it.
 
 ### Building import
 
@@ -245,4 +254,50 @@ A nation is checked when it is a party to a war that is Ongoing, that Ended in t
 - ledger nations with no Home Fleet row
 - duplicate nation and force pairs
 
-`--json` on `npc state` and `xp check` prints the same facts as a JSON object.
+### Subjects
+
+```bash
+python3 tools/nb.py npc subjects --cycle 6
+python3 tools/nb.py npc subjects --nation Pelmora --cycle 6
+python3 tools/nb.py npc subjects --cycle 6 --season Autumn --json
+python3 tools/nb.py npc subjects --nation "Pelmora (Ada)" --cycle 6 \
+  --vassals /path/outside/vassal_loyalty.csv \
+  --unions /path/outside/unions.csv \
+  --coalitions /path/outside/coalitions.csv
+```
+
+One block per overlord and subject. A vassal row and a union row for the same pair are one block. The loyalty lines are the tier, cycles served, discontent, last roll, last outcome, and whether a loyalty roll is due. A roll is due when `last_cycle_rolled` is blank or lower than `--cycle`. The union lines are the type, `cycles_left`, and status. `cycles_left` of 0 with a status other than `complete` or `completed` is flagged `finishes this cycle`. A negative `cycles_left` on that same kind of status is flagged `overdue`.
+
+With no `--nation`, every pair is listed and every coalition row is listed. `--nation` prints two sides. `As overlord` is the pairs where that nation is the overlord or the senior. `As subject` is the pairs where it is the subject or the junior. Coalitions are then only the rows whose target is that nation, with the lockout. A lockout is in force when `lockout_until_cycle` is greater than `--cycle`. When the number is equal or earlier, the lockout has ended. A blank cell is no lockout. A row that names a nation the key does not know is listed under `Unknown nations`. The command does not guess.
+
+An overlord cell may carry a player suffix, such as `Pelmora (Ada)`. The same normaliser strips that suffix before the name is matched, and `aliases.csv` / `nation_id_map.csv` still apply, so `Quelmor Annex` can match Quelmor when the alias file says so.
+
+With no `--vassals`, `--unions`, or `--coalitions`, the command reads those filenames from the ledger directory. A file that is not there is named under `Missing files` and is not created. An explicit path inside the repo is refused.
+
+### Specials due
+
+```bash
+python3 tools/nb.py npc specials-due --cycle 6 --season Autumn
+python3 tools/nb.py npc specials-due --cycle 6 --out /path/outside/this/clone/specials-due.md
+python3 tools/nb.py npc specials-due --cycle 6 \
+  --personality /path/outside/npc_personality.csv \
+  --growth /path/outside/specials_growth.csv \
+  --armies /path/outside/starting_armies.csv \
+  --tech /path/outside/npc_tech.csv \
+  --traits /path/outside/special-npc-traits-GM-ONLY.md
+```
+
+This is a private GM checklist. The text report starts with `GM ONLY`. It goes to stdout. `--out` also writes that text, and a path inside the repo is refused. `--json` carries the same header field.
+
+The nations are the `expansionist`, `colonizer`, and `underdog` rows in `npc_personality.csv`. Any other personality is listed under `Other personalities` and is not checked. For each special nation the report says:
+
+- growth pass due, when `specials_growth.csv` has no row for that nation and cycle. A row whose `cycle` cell is that cycle counts, including a note that says `no backfill`. The note is shown. The command does not invent a backfill from the map. If the file has no `cycle` column, or the cell is blank, a note of `C6` or `cycle 6` is what ties the row to the cycle. The cycle cell wins over the note when both are set.
+- trait sheet: missing nation section, trait count other than 7, missing weakness, or a section filed under the wrong class. A weakness is only the bullet that starts with `Weakness — ` (an em dash, an en dash, or a hyphen).
+- missing starting armies baseline, when `starting_armies.csv` has no row.
+- missing tech row, when `npc_tech.csv` has no row. That file is the same export `npc state` reads.
+
+`npc subjects` and `npc specials-due` read `data/world.json` and `data/history` in this clone. Province counts use history through `--cycle`, then the province's nation in `world.json`. `--world` may be another `world.json`, or a directory that contains `world.json` and `history/`. That file is public map data, so a path inside this clone is allowed.
+
+Muse's `specials_growth.py` is not in this repository. A copy that still points at `map-push-autumn/data/` is reading a stale tree. Point that script at `data/` in a current clone of this repo, the same `world.json` and `history/` these commands read.
+
+`--json` on `npc state`, `npc subjects`, `npc specials-due`, and `xp check` prints the same facts as a JSON object.

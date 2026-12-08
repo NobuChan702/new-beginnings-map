@@ -14,3 +14,12 @@ sync/
 builds.jsonl
 ledger.jsonl
 state-of-play.md
+
+# Private GM sheets at the repo root. tests/fixtures keeps invented copies.
+/vassal_loyalty.csv
+/coalitions.csv
+/unions.csv
+/npc_personality.csv
+/starting_armies.csv
+/specials_growth.csv
+/special-npc-traits-GM-ONLY.md

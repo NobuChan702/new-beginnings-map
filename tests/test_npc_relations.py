@@ -1,0 +1,448 @@
+#!/usr/bin/env python3
+"""Subject views and the special-NPC checklist. Fixtures are invented."""
+
+import json
+import os
+import shutil
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+import sys
+
+sys.path.insert(0, str(ROOT / "tools"))
+
+import nb  # noqa: E402
+import npc_ledger  # noqa: E402
+import npc_relations  # noqa: E402
+
+FIXTURES = ROOT / "tests" / "fixtures" / "npc"
+SHEETS = (
+    "vassal_loyalty.csv",
+    "unions.csv",
+    "coalitions.csv",
+    "npc_personality.csv",
+    "starting_armies.csv",
+    "specials_growth.csv",
+    "special-npc-traits-GM-ONLY.md",
+    "npc_tech.csv",
+    "nation_id_map.csv",
+    "claims.csv",
+    "aliases.csv",
+)
+
+
+def seed(ledger: Path) -> None:
+    for name in SHEETS:
+        shutil.copy(FIXTURES / name, ledger / name)
+
+
+def block(text: str, heading: str) -> str:
+    return text.split(f"\n{heading}\n", 1)[1].split("\n\n", 1)[0]
+
+
+class RuleTests(unittest.TestCase):
+    def test_loyalty_union_and_lockout_rules(self) -> None:
+        self.assertTrue(npc_relations.loyalty_due(5, 6))
+        self.assertFalse(npc_relations.loyalty_due(6, 6))
+        self.assertTrue(npc_relations.loyalty_due(None, 6))
+        self.assertEqual(npc_relations.union_flag(0, "integrating"), "finishes this cycle")
+        self.assertEqual(npc_relations.union_flag(-2, "Integrating"), "overdue")
+        self.assertIsNone(npc_relations.union_flag(0, "complete"))
+        self.assertIsNone(npc_relations.union_flag(0, "Completed"))
+        self.assertIsNone(npc_relations.union_flag(1, "integrating"))
+        self.assertEqual(npc_relations.lockout_label(8, 6), "lockout until cycle 8 (in force)")
+        self.assertEqual(npc_relations.lockout_label(6, 6), "lockout until cycle 6 (ended)")
+        self.assertEqual(npc_relations.lockout_label(None, 6), "no lockout")
+
+    def test_a_note_names_c6_and_not_c16(self) -> None:
+        self.assertTrue(npc_relations.note_names_cycle("no backfill C6", 6))
+        self.assertTrue(npc_relations.note_names_cycle("cycle 6 held", 6))
+        self.assertFalse(npc_relations.note_names_cycle("C16", 6))
+        self.assertFalse(npc_relations.note_names_cycle("cycle 16", 6))
+        self.assertFalse(npc_relations.note_names_cycle("no backfill", 6))
+        self.assertTrue(npc_relations.growth_matches({"cycle": 6, "note": "no backfill"}, 6, True))
+        self.assertFalse(npc_relations.growth_matches({"cycle": 5, "note": "C6"}, 6, True))
+        self.assertTrue(npc_relations.growth_matches({"cycle": None, "note": "cycle 6"}, 6, True))
+        self.assertTrue(npc_relations.growth_matches({"cycle": None, "note": "C6 held"}, 6, False))
+
+    def test_a_weakness_needs_the_dash(self) -> None:
+        folder = Path(tempfile.mkdtemp())
+        path = folder / "traits.md"
+        path.write_text(
+            "## Underdogs\n\n### Quelmor\n- Weakness: not this shape\n- Weakness - Real gap: short\n",
+            encoding="utf-8",
+        )
+        try:
+            sections = npc_relations.parse_traits(path)
+        finally:
+            shutil.rmtree(folder)
+        self.assertEqual(len(sections[0]["traits"]), 1)
+        self.assertEqual(sections[0]["traits"][0]["name"], "Weakness")
+        self.assertEqual(sections[0]["weaknesses"], ["Real gap: short"])
+
+    def test_union_columns_can_be_reordered_and_notes_can_hold_commas(self) -> None:
+        folder = Path(tempfile.mkdtemp())
+        path = folder / "unions.csv"
+        path.write_text(
+            "status,cycles_left,cycle_formed,type,junior,senior\nintegrating,0,4,annex,Tarmeld,Pelmora\n",
+            encoding="utf-8",
+        )
+        vassal = folder / "vassal_loyalty.csv"
+        vassal.write_text(
+            "subject,overlord,tier,origin_class,since_cycle,cycles_served,support_pts,leniency_pts,"
+            "overlord_threat,discontent,basis,last_roll,last_outcome,last_cycle_rolled,notes\n"
+            'Tarmeld,Pelmora,march,oath,2,4,3,1,2,5,border,11,hold,5,"oath, kept"\n',
+            encoding="utf-8",
+        )
+        try:
+            union = npc_relations.parse_unions(path)[0]
+            loyalty = npc_relations.parse_vassals(vassal)[0]
+        finally:
+            shutil.rmtree(folder)
+        self.assertEqual((union["senior"], union["junior"], union["cycles_left"]), ("Pelmora", "Tarmeld", 0))
+        self.assertEqual(loyalty["notes"], "oath, kept")
+
+
+class ReportTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.ledger = Path(tempfile.mkdtemp())
+        seed(self.ledger)
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.ledger)
+
+    def subjects(self, **kwargs):
+        return npc_relations.build_subjects_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            kwargs.pop("cycle", 6),
+            kwargs.pop("season", None),
+            vassals=self.ledger / "vassal_loyalty.csv",
+            coalitions=self.ledger / "coalitions.csv",
+            unions=self.ledger / "unions.csv",
+            **kwargs,
+        )
+
+    def test_one_view_combines_loyalty_and_the_union(self) -> None:
+        report = self.subjects()
+        pairs = {(rel["overlord"]["name"], rel["subject"]["name"]): rel for rel in report["relationships"]}
+        pelmora = pairs[("Pelmora", "Tarmeld")]
+        self.assertEqual(pelmora["loyalty"][0]["tier"], "march")
+        self.assertEqual(pelmora["loyalty"][0]["cycles_served"], 4)
+        self.assertEqual(pelmora["loyalty"][0]["discontent"], 5)
+        self.assertTrue(pelmora["loyalty"][0]["roll_due"])
+        self.assertEqual(pelmora["unions"][0]["flag"], "finishes this cycle")
+        self.assertEqual(pelmora["overlord"]["name"], "Pelmora")
+        self.assertTrue(pelmora["overlord"]["resolved"])
+        quelmor = pairs[("Quelmor", "Yarveth")]
+        self.assertFalse(quelmor["loyalty"][0]["roll_due"])
+        self.assertEqual(quelmor["unions"][0]["flag"], "overdue")
+        self.assertEqual(quelmor["overlord"]["name"], "Quelmor")
+        vesper = pairs[("Vesper Hold", "Yarveth")]
+        self.assertEqual(vesper["loyalty"], [])
+        self.assertIsNone(vesper["unions"][0]["flag"])
+        self.assertEqual(vesper["unions"][0]["status"], "complete")
+        tarmeld = pairs[("Tarmeld", "Yarveth")]
+        self.assertEqual(tarmeld["unions"][0]["cycles_left"], 1)
+        self.assertIsNone(tarmeld["unions"][0]["flag"])
+        self.assertEqual(report["world"]["label"], "data/world.json")
+        self.assertTrue(report["history"]["label"].startswith("data/history"))
+        self.assertGreater(report["history"]["snapshots"], 0)
+        unknown = {row["name"]: row for row in report["unknown"]}
+        self.assertEqual(set(unknown), {"Dunmere (Pat)", "Dunmere"})
+        self.assertEqual(unknown["Dunmere (Pat)"]["role"], "overlord")
+        self.assertEqual(unknown["Dunmere"]["role"], "target")
+        text = npc_relations.format_subjects(report)
+        self.assertIn("Pelmora -> Tarmeld", text)
+        self.assertNotIn("Pelmora (Ada) ->", text)
+        self.assertIn("Loyalty roll due: yes", text)
+        self.assertIn("Flag: finishes this cycle", text)
+        self.assertIn("Flag: overdue", text)
+        self.assertIn("lockout until cycle 8 (in force)", text)
+        self.assertIn("lockout until cycle 6 (ended)", text)
+        self.assertIn("no lockout", text)
+        self.assertIn("not on the published map", text)
+
+    def test_nation_shows_both_sides_and_only_coalitions_that_target_it(self) -> None:
+        pelmora = self.subjects(nation="Pelmora (Ada)")
+        self.assertEqual(pelmora["nation"], "Pelmora")
+        self.assertEqual([(rel["overlord"]["name"], rel["subject"]["name"]) for rel in pelmora["as_overlord"]], [("Pelmora", "Tarmeld")])
+        self.assertEqual([(rel["overlord"]["name"], rel["subject"]["name"]) for rel in pelmora["as_subject"]], [("Dunmere", "Pelmora")])
+        self.assertEqual([row["candidate"]["name"] for row in pelmora["coalitions"]], ["Iskel"])
+        self.assertEqual({row["name"] for row in pelmora["unknown"]}, {"Dunmere (Pat)"})
+        text = npc_relations.format_subjects(pelmora)
+        self.assertIn("As overlord:", text)
+        self.assertIn("As subject:", text)
+        self.assertNotIn("lockout until cycle 6 (ended)", text)
+        iskel = self.subjects(nation="Iskel")
+        self.assertEqual(iskel["as_overlord"], [])
+        self.assertEqual(iskel["as_subject"], [])
+        self.assertEqual(iskel["coalitions"], [])
+        iskel_text = npc_relations.format_subjects(iskel)
+        self.assertIn("As overlord:\nNone.", iskel_text)
+        self.assertIn("As subject:\nNone.", iskel_text)
+        self.assertIn("Coalitions:\nNone.", iskel_text)
+        vesper = npc_relations.format_subjects(self.subjects(nation="Vesper Hold (Player)"))
+        vesper_block = vesper.split("As overlord:\n", 1)[1].split("As subject:", 1)[0]
+        self.assertIn("Union status: complete", vesper_block)
+        self.assertIn("Flag: none", vesper_block)
+        self.assertNotIn("finishes this cycle", vesper_block)
+        self.assertNotIn("overdue", vesper_block)
+        with self.assertRaises(ValueError):
+            self.subjects(nation="Dunmere")
+
+    def test_specials_checklist_shows_notes_and_does_not_backfill(self) -> None:
+        report = npc_relations.build_specials_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            6,
+            "Autumn",
+            personalities=self.ledger / "npc_personality.csv",
+            growth=self.ledger / "specials_growth.csv",
+            armies=self.ledger / "starting_armies.csv",
+            tech=self.ledger / "npc_tech.csv",
+            traits=self.ledger / "special-npc-traits-GM-ONLY.md",
+        )
+        self.assertEqual(report["header"], "GM ONLY")
+        by_name = {row["name"]: row for row in report["specials"]}
+        self.assertEqual(set(by_name), {"Pelmora", "Quelmor", "Tarmeld", "Yarveth"})
+        self.assertEqual([row["name"] for row in report["others"]], ["Iskel"])
+        pelmora = by_name["Pelmora"]
+        self.assertFalse(pelmora["growth_due"])
+        self.assertEqual(pelmora["growth"][0]["note"], "no backfill")
+        self.assertEqual(pelmora["traits"]["trait_count"], 7)
+        self.assertEqual(pelmora["traits"]["weaknesses"], 1)
+        self.assertFalse(pelmora["armies_missing"])
+        self.assertFalse(pelmora["tech_missing"])
+        tarmeld = by_name["Tarmeld"]
+        self.assertTrue(tarmeld["growth_due"])
+        self.assertEqual(tarmeld["last_growth_cycle"], 5)
+        self.assertEqual(tarmeld["traits"]["sections"], 0)
+        self.assertTrue(tarmeld["armies_missing"])
+        self.assertFalse(tarmeld["tech_missing"])
+        quelmor = by_name["Quelmor"]
+        self.assertEqual(quelmor["personality"], "underdog")
+        self.assertEqual(quelmor["traits"]["trait_count"], 6)
+        self.assertEqual(quelmor["traits"]["weaknesses"], 0)
+        yarveth = by_name["Yarveth"]
+        self.assertEqual(yarveth["traits"]["wrong_class"], "colonizer")
+        self.assertTrue(yarveth["tech_missing"])
+        text = npc_relations.format_specials(report)
+        self.assertTrue(text.startswith("GM ONLY\n"))
+        self.assertIn("map-push-autumn/data/", text)
+        self.assertIn("data/world.json", text)
+        pelmora_text = block(text, "Pelmora")
+        self.assertIn("note: no backfill", pelmora_text)
+        self.assertNotIn("growth pass due", pelmora_text)
+        self.assertIn("Traits: 7 turn-effect traits, weakness present.", pelmora_text)
+        self.assertIn("Starting armies: present (tier NPC, provinces 4, army 10, fleet 2).", pelmora_text)
+        self.assertIn("Tech row: present.", pelmora_text)
+        tarmeld_text = block(text, "Tarmeld")
+        self.assertIn("growth pass due", tarmeld_text)
+        self.assertIn("Last logged cycle: 5", tarmeld_text)
+        self.assertIn("Missing nation section.", tarmeld_text)
+        self.assertIn("Missing starting armies baseline.", tarmeld_text)
+        self.assertNotIn("earlier pass", tarmeld_text)
+        self.assertIn("Trait count 6, expected 7.", block(text, "Quelmor"))
+        self.assertIn("Missing weakness.", block(text, "Quelmor"))
+        yarveth_text = block(text, "Yarveth")
+        self.assertIn("Trait section is under colonizer, expected expansionist.", yarveth_text)
+        self.assertIn("Missing tech row.", yarveth_text)
+        self.assertIn("Iskel\tmerchant", text)
+
+    def test_a_growth_note_can_name_the_cycle_when_the_column_is_absent(self) -> None:
+        path = self.ledger / "note_growth.csv"
+        path.write_text(
+            "nation,type,provinces,levels_before,levels_after,note\n"
+            "Yarveth,expansionist,2,1,2,cycle 6 no backfill\n",
+            encoding="utf-8",
+        )
+        report = npc_relations.build_specials_report(
+            self.ledger,
+            ROOT / "data",
+            ROOT,
+            6,
+            None,
+            personalities=self.ledger / "npc_personality.csv",
+            growth=path,
+            armies=self.ledger / "starting_armies.csv",
+            tech=self.ledger / "npc_tech.csv",
+            traits=self.ledger / "special-npc-traits-GM-ONLY.md",
+        )
+        yarveth = next(row for row in report["specials"] if row["name"] == "Yarveth")
+        self.assertFalse(yarveth["growth_due"])
+        self.assertIn("no backfill", yarveth["growth_lines"][0])
+        tarmeld = next(row for row in report["specials"] if row["name"] == "Tarmeld")
+        self.assertTrue(tarmeld["growth_due"])
+
+    def test_history_changes_the_province_count(self) -> None:
+        world = self.ledger / "map"
+        history = world / "history"
+        history.mkdir(parents=True)
+        (world / "world.json").write_text(
+            json.dumps(
+                {
+                    "nations": [
+                        {"id": 701, "name": "Pelmora", "short_name": "Pelmora", "provinces": [1]},
+                        {"id": 702, "name": "Tarmeld", "short_name": "Tarmeld", "provinces": [2]},
+                    ],
+                    "provinces": {"1": {"nation_id": 701}, "2": {"nation_id": 702}},
+                }
+            ),
+            encoding="utf-8",
+        )
+        (history / "index.json").write_text(json.dumps({"snapshots": ["cycle-1.json"]}), encoding="utf-8")
+        (history / "cycle-1.json").write_text(
+            json.dumps({"cycle": 1, "transfers": [{"province": 2, "owner": 701}]}),
+            encoding="utf-8",
+        )
+        report = self.subjects(world=str(world))
+        pairs = {(rel["overlord"]["name"], rel["subject"]["name"]): rel for rel in report["relationships"]}
+        self.assertEqual(pairs[("Pelmora", "Tarmeld")]["overlord"]["provinces"], "2 (history through cycle 6)")
+        self.assertEqual(pairs[("Pelmora", "Tarmeld")]["subject"]["provinces"], "0 (history through cycle 6)")
+        self.assertEqual(report["world"]["nations"], 2)
+        self.assertEqual(report["history"]["snapshots"], 1)
+        self.assertEqual(report["history"]["latest_cycle"], 1)
+        text = npc_relations.format_subjects(report)
+        self.assertIn("Latest history snapshot is cycle 1.", text)
+        self.assertIn("(2 nations).", text)
+
+    def test_a_missing_sheet_is_reported_and_not_created(self) -> None:
+        empty = Path(tempfile.mkdtemp())
+        try:
+            for name in ("nation_id_map.csv", "claims.csv", "aliases.csv"):
+                shutil.copy(FIXTURES / name, empty / name)
+            report = npc_relations.build_subjects_report(
+                empty,
+                ROOT / "data",
+                ROOT,
+                6,
+                None,
+                missing_files=["vassal_loyalty.csv", "coalitions.csv", "unions.csv"],
+            )
+        finally:
+            shutil.rmtree(empty)
+        self.assertEqual(report["relationships"], [])
+        self.assertEqual(report["missing_files"], ["vassal_loyalty.csv", "coalitions.csv", "unions.csv"])
+        self.assertIn("Missing files:", npc_relations.format_subjects(report))
+        self.assertFalse((empty / "vassal_loyalty.csv").exists())
+
+
+class CommandTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp())
+        self.ledger = self.tmp / "ledger"
+        self.ledger.mkdir()
+        seed(self.ledger)
+        self.env = os.environ.get("NB_LEDGER_DIR")
+        os.environ["NB_LEDGER_DIR"] = str(self.ledger)
+
+    def tearDown(self) -> None:
+        if self.env is None:
+            os.environ.pop("NB_LEDGER_DIR", None)
+        else:
+            os.environ["NB_LEDGER_DIR"] = self.env
+        shutil.rmtree(self.tmp)
+
+    def run_nb(self, argv: list[str]) -> str:
+        out = StringIO()
+        err = StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            nb.main(argv)
+        self.err = err.getvalue()
+        return out.getvalue()
+
+    def test_cli_subjects_and_specials_use_the_ledger_names(self) -> None:
+        text = self.run_nb(["npc", "subjects", "--cycle", "6", "--nation", "Pelmora"])
+        self.assertIn("Nation: Pelmora", text)
+        self.assertIn("Flag: finishes this cycle", text)
+        self.assertIn("Dunmere (Pat)", text)
+        raw = self.run_nb(["npc", "subjects", "--cycle", "6", "--json"])
+        payload = json.loads(raw)
+        self.assertEqual(payload["command"], "npc subjects")
+        self.assertGreaterEqual(len(payload["relationships"]), 4)
+        specials = self.run_nb(["npc", "specials-due", "--cycle", "6", "--season", "Autumn"])
+        self.assertTrue(specials.startswith("GM ONLY\n"))
+        self.assertIn("Class: expansionist", specials)
+        dest = self.tmp / "specials-due.md"
+        self.run_nb(["npc", "specials-due", "--cycle", "6", "--out", str(dest)])
+        self.assertTrue(dest.read_text(encoding="utf-8").startswith("GM ONLY\n"))
+        state = self.run_nb(["npc", "state", "--nation", "Pelmora", "--cycle", "6", "--season", "Autumn"])
+        self.assertIn("see npc subjects", state)
+        iskel = self.run_nb(["npc", "state", "--nation", "Iskel", "--cycle", "6", "--season", "Autumn"])
+        self.assertNotIn("see npc subjects", iskel)
+        (self.ledger / "vassal_loyalty.csv").unlink()
+        (self.ledger / "unions.csv").unlink()
+        quiet = self.run_nb(["npc", "state", "--nation", "Pelmora", "--cycle", "6", "--season", "Autumn"])
+        self.assertNotIn("see npc subjects", quiet)
+
+    def test_paths_inside_the_repo_are_refused(self) -> None:
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "subjects", "--cycle", "6", "--vassals", str(FIXTURES / "vassal_loyalty.csv")])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("inside the repo", err.getvalue())
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "specials-due", "--cycle", "6", "--out", str(ROOT / "specials-due.md")])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("inside the repo", err.getvalue())
+        self.assertFalse((ROOT / "specials-due.md").exists())
+        link_dir = Path(tempfile.mkdtemp())
+        link = link_dir / "out.md"
+        link.symlink_to(ROOT / "specials-due.md")
+        try:
+            err = StringIO()
+            with redirect_stderr(err):
+                with self.assertRaises(SystemExit) as ctx:
+                    nb.main(["npc", "specials-due", "--cycle", "6", "--out", str(link)])
+            self.assertEqual(ctx.exception.code, 2)
+            self.assertIn("inside the repo", err.getvalue())
+        finally:
+            shutil.rmtree(link_dir)
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "subjects", "--cycle", "6", "--vassals", str(self.ledger / "missing-columns.csv")])
+        self.assertEqual(ctx.exception.code, 2)
+        bad = self.ledger / "bad-unions.csv"
+        bad.write_text("senior,junior\nPelmora,Tarmeld\n", encoding="utf-8")
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "subjects", "--cycle", "6", "--unions", str(bad)])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("missing", err.getvalue())
+
+    def test_world_inside_the_repo_is_the_public_map(self) -> None:
+        text = self.run_nb(["npc", "subjects", "--cycle", "6", "--world", str(ROOT / "data" / "world.json")])
+        self.assertIn("World: data/world.json", text)
+        self.assertIn("History: data/history", text)
+
+    def test_state_pointer_follows_a_subject_row(self) -> None:
+        report = npc_ledger.build_npc_report(
+            self.ledger,
+            ROOT / "data",
+            6,
+            "Autumn",
+            world={"nations": []},
+        )
+        by_name = {row["name"]: row for row in report["nations"]}
+        self.assertTrue(by_name["Pelmora"]["see_subjects"])
+        self.assertTrue(by_name["Yarveth"]["see_subjects"])
+        self.assertFalse(by_name["Iskel"]["see_subjects"])
+        text = npc_ledger.format_npc_state(report)
+        self.assertIn("see npc subjects", text.split("\nPelmora\n", 1)[1].split("\nQuelmor\n", 1)[0])
+        self.assertNotIn("see npc subjects", text.split("\nIskel\n", 1)[1].split("\nPelmora\n", 1)[0])
+
+
+if __name__ == "__main__":
+    unittest.main()

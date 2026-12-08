@@ -1,0 +1,4 @@
+row_type,target,target_threat,candidate,ring,links,candidate_provinces,target_provinces,grievance_pts,relations_pts,war_pts,basis,last_roll,last_outcome,last_cycle_rolled,status,members,feasibility,notes,lockout_until_cycle,diplomacy_penalty
+candidate,Pelmora (Ada),4,Iskel,near,2,1,4,3,1,0,border,9,watch,5,open,Iskel,low,sample,8,1
+candidate,Tarmeld,2,Quelmor,far,1,2,3,1,2,0,trade,3,pass,4,open,Quelmor,low,sample,6,0
+candidate,Dunmere,9,Yarveth,near,1,2,0,5,0,2,raid,1,fail,2,open,Yarveth,low,unknown target,,0
