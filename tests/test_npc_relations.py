@@ -258,7 +258,75 @@ class ReportTests(unittest.TestCase):
         yarveth_text = block(text, "Yarveth")
         self.assertIn("Trait section is under colonizer, expected expansionist.", yarveth_text)
         self.assertIn("Missing tech row.", yarveth_text)
+        self.assertIn("Starting armies: present (tier NPC, provinces 2, army Small, fleet Large).", yarveth_text)
         self.assertIn("Iskel\tmerchant", text)
+
+    def test_army_and_fleet_sizes_keep_the_word_the_rank_and_the_integer(self) -> None:
+        rows = {row["nation"]: row for row in npc_relations.parse_armies(self.ledger / "starting_armies.csv")}
+        pelmora = rows["Pelmora"]["army_size"]
+        self.assertEqual(pelmora, {"text": "10", "class": None, "rank": None, "integer": 10})
+        self.assertEqual(npc_relations.force_number(pelmora), 10)
+        self.assertEqual(npc_relations.force_text(pelmora), "10")
+        self.assertEqual(npc_relations.force_number(rows["Pelmora"]["fleet_size"]), 2)
+        yarveth_army = rows["Yarveth"]["army_size"]
+        yarveth_fleet = rows["Yarveth"]["fleet_size"]
+        self.assertEqual(yarveth_army, {"text": "Small", "class": "Small", "rank": 2, "integer": None})
+        self.assertEqual(yarveth_fleet["class"], "Large")
+        self.assertEqual(yarveth_fleet["rank"], 4)
+        self.assertIsNone(yarveth_fleet["integer"])
+        self.assertEqual(npc_relations.force_number(yarveth_army), 2)
+        self.assertEqual(npc_relations.force_number(yarveth_fleet), 4)
+        self.assertEqual(npc_relations.force_text(yarveth_fleet), "Large")
+        vesper = rows["Vesper Hold"]
+        self.assertEqual(vesper["army_size"]["integer"], 12)
+        self.assertEqual(vesper["fleet_size"]["integer"], 4)
+        self.assertIsNone(vesper["army_size"]["class"])
+        self.assertEqual(npc_relations.force_number(vesper["army_size"]), 12)
+        self.assertEqual(rows["Quelmor"]["fleet_size"]["integer"], 0)
+        self.assertEqual(npc_relations.force_number(rows["Quelmor"]["fleet_size"]), 0)
+        path = self.ledger / "sized.csv"
+        path.write_text(
+            ",".join(npc_relations.ARMY_COLUMNS)
+            + "\n"
+            + 'Trim,NPC,1,yes,0,0,0,0,0,0,0," Small ",NONE,Here,0,0\n'
+            + "Blank,NPC,1,yes,0,0,0,0,0,0,0,,None,Here,0,0\n"
+            + 'Count,NPC,1,yes,0,0,0,0,0,0,0,"1,000",+3,Here,0,0\n'
+            + "Huge,NPC,1,yes,0,0,0,0,0,0,0,hUgE,tiny,Here,0,0\n",
+            encoding="utf-8",
+        )
+        sized = {row["nation"]: row for row in npc_relations.parse_armies(path)}
+        self.assertEqual(sized["Trim"]["army_size"], {"text": "Small", "class": "Small", "rank": 2, "integer": None})
+        self.assertEqual(sized["Trim"]["fleet_size"]["text"], "NONE")
+        self.assertEqual(sized["Trim"]["fleet_size"]["rank"], 0)
+        self.assertEqual(npc_relations.force_number(sized["Trim"]["fleet_size"]), 0)
+        self.assertEqual(sized["Blank"]["army_size"], {"text": "", "class": None, "rank": 0, "integer": None})
+        self.assertEqual(npc_relations.force_number(sized["Blank"]["army_size"]), 0)
+        self.assertEqual(npc_relations.force_text(sized["Blank"]["army_size"]), "(blank)")
+        self.assertEqual(sized["Blank"]["fleet_size"]["class"], "None")
+        self.assertEqual(npc_relations.force_text(sized["Blank"]["fleet_size"]), "None")
+        self.assertEqual(sized["Count"]["army_size"]["text"], "1,000")
+        self.assertEqual(sized["Count"]["army_size"]["integer"], 1000)
+        self.assertIsNone(sized["Count"]["army_size"]["rank"])
+        self.assertEqual(npc_relations.force_number(sized["Count"]["army_size"]), 1000)
+        self.assertEqual(sized["Count"]["fleet_size"]["integer"], 3)
+        self.assertEqual(sized["Count"]["fleet_size"]["text"], "+3")
+        self.assertEqual(sized["Huge"]["army_size"]["class"], "hUgE")
+        self.assertEqual(sized["Huge"]["army_size"]["rank"], 5)
+        self.assertEqual(npc_relations.force_text(sized["Huge"]["army_size"]), "hUgE")
+        self.assertEqual(sized["Huge"]["fleet_size"]["rank"], 1)
+        bad = self.ledger / "bad_armies.csv"
+        bad.write_text(
+            ",".join(npc_relations.ARMY_COLUMNS)
+            + "\n"
+            + "Pelmora,NPC,4,yes,2,6,1,0,1,1,9,Small,Gigantic,Capital,3,4\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(ValueError) as ctx:
+            npc_relations.parse_armies(bad)
+        message = str(ctx.exception)
+        self.assertIn("bad_armies.csv:2", message)
+        self.assertIn("fleet_size", message)
+        self.assertNotIn("army_size", message)
 
     def test_slash_separated_levels_are_stored_and_a_bad_cell_names_the_line(self) -> None:
         path = self.ledger / "tracks.csv"
@@ -579,6 +647,42 @@ class CommandTests(unittest.TestCase):
                 nb.main(["npc", "specials-due", "--cycle", "6", "--specials-ledger", str(ROOT)])
         self.assertEqual(ctx.exception.code, 2)
         self.assertIn("inside the repo", err.getvalue())
+
+    def test_aliases_and_specials_read_size_words_and_a_bad_cell_exits_two(self) -> None:
+        text = self.run_nb(["npc", "aliases", "--check"])
+        self.assertIn("Name alias check.", text)
+        missing = text.split("No starting_armies row", 1)[1].split("starting_armies names", 1)[0]
+        self.assertIn("Tarmeld", missing)
+        self.assertNotIn("Yarveth", missing)
+        self.assertNotIn("Vesper Hold", missing)
+        specials = self.run_nb(["npc", "specials-due", "--cycle", "6", "--season", "Autumn"])
+        self.assertIn("army Small, fleet Large", block(specials, "Yarveth"))
+        self.assertIn("army 10, fleet 2", block(specials, "Pelmora"))
+        self.assertIn("army 4, fleet 0", block(specials, "Quelmor"))
+        header = ",".join(npc_relations.ARMY_COLUMNS)
+        (self.ledger / "starting_armies.csv").write_text(
+            header + "\nPelmora,NPC,4,yes,2,6,1,0,1,1,9,Giant,2,Capital,3,4\n",
+            encoding="utf-8",
+        )
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "aliases", "--check"])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("starting_armies.csv:2", err.getvalue())
+        self.assertIn("army_size", err.getvalue())
+        bad = self.tmp / "bad_fleet.csv"
+        bad.write_text(
+            header + "\nPelmora,NPC,4,yes,2,6,1,0,1,1,9,Small,Colossal,Capital,3,4\n",
+            encoding="utf-8",
+        )
+        err = StringIO()
+        with redirect_stderr(err):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["npc", "specials-due", "--cycle", "6", "--armies", str(bad)])
+        self.assertEqual(ctx.exception.code, 2)
+        self.assertIn("bad_fleet.csv:2", err.getvalue())
+        self.assertIn("fleet_size", err.getvalue())
 
     def test_alias_check_exits_zero_and_a_bad_level_exits_two(self) -> None:
         text = self.run_nb(["npc", "aliases", "--check"])
