@@ -209,6 +209,8 @@ class ExampleTests(unittest.TestCase):
         self.assertEqual(loaded["player_nations"], [])
         self.assertEqual(loaded["gate_waive_classes"], ["subject", "integrating"])
         self.assertIsNone(loaded["specials_traits_path"])
+        self.assertIsNone(loaded["vassal_loyalty_csv"])
+        self.assertIsNone(loaded["unions_csv"])
         self.assertIn("{nation}", by_name["income"]["argv"])
         self.assertIsNone(by_name["trade_income"].get("foreach"))
         self.assertIsNone(by_name["audit_check"]["argv"][-1])
@@ -1600,6 +1602,150 @@ class RunTests(RunnerCase):
         from_env = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
         self.assertIn(f"Traits: {pointed.resolve()}", from_env)
         self.assertNotIn(f"Traits: {traits.resolve()}", from_env)
+
+    def test_dry_run_class_waivers_read_the_specials_ledger_not_stage_output(self) -> None:
+        import npc_ledger
+
+        names = ["Redexample", "Silverexample", "Greenexample"]
+        self._map(names)
+        fields = list(npc_ledger.ECONOMY_FIELDS)
+        rows = [",".join(fields)]
+        for name in names:
+            cells = ["0"] * len(fields)
+            cells[0] = name
+            cells[1] = "NPC"
+            cells[2] = "2"
+            cells[3] = "4"
+            rows.append(",".join(cells))
+        (self.ledger / "economy_state.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+        self.quiet_gates()
+        specials = self.tmp / "specials"
+        specials.mkdir()
+        (specials / "name_aliases.csv").write_text(
+            "alias,nation_name\nRed Crown,Redexample\n",
+            encoding="utf-8",
+        )
+        header = (
+            "subject,overlord,tier,origin_class,since_cycle,cycles_served,support_pts,leniency_pts,"
+            "overlord_threat,discontent,basis,last_roll,last_outcome,last_cycle_rolled,notes"
+        )
+        blank = "march,oath,2,1,0,0,0,0,border,1,hold,5,sample"
+        vassal = specials / "vassal_loyalty.csv"
+        unions = specials / "unions.csv"
+        vassal.write_text(
+            header + "\n" + f"Red Crown,Greenexample,{blank}\n" + f"The Silverexample,Greenexample,{blank}\n",
+            encoding="utf-8",
+        )
+        unions.write_text(
+            "senior,junior,type,cycle_formed,cycles_left,status\n"
+            "Greenexample,Silverexample,annex,4,1,integrating\n"
+            "Greenexample,Redexample,annex,4,1,annexed\n"
+            "Greenexample,Greenexample,annex,4,0,complete\n",
+            encoding="utf-8",
+        )
+        script = self.script("list.py", "print('subjects 0')\nprint('integrating 0')\n")
+        self.write_config(
+            [
+                stage(
+                    "vassal_loyalty",
+                    argv=[PY, str(script)],
+                    dry_argv=[PY, str(script)],
+                    cwd=str(self.scripts),
+                )
+            ],
+            specials_ledger_dir=str(specials),
+        )
+        text = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertIn("PROVISIONAL (dry run):", text)
+        self.assertIn(f"vassal_loyalty.csv: {vassal.resolve()}", text)
+        self.assertIn(f"unions.csv: {unions.resolve()}", text)
+        self.assertIn(f"Subject rows in {vassal.resolve()}: 2", text)
+        self.assertIn(f"Subject rows in {unions.resolve()}: 2", text)
+        self.assertIn(f"Integrating rows in {vassal.resolve()}: status column not in this file", text)
+        self.assertIn(f"Integrating rows in {unions.resolve()}: 2 (integrating or annexed)", text)
+        economy = (self.ledger / "economy_state.csv").resolve()
+        self.assertIn(f"Integrating rows in {economy}: status column not in this file", text)
+        self.assertIn("Class waivers (subject): 2", text)
+        self.assertIn("Class waivers (integrating): 2", text)
+        self.assertNotIn("Class waivers (subject): 0", text)
+        self.assertNotIn("Class waivers (integrating): 0", text)
+        blocked = self._blocked(text)
+        self.assertIn("Greenexample", blocked)
+        self.assertNotIn("Redexample", blocked)
+        self.assertNotIn("Silverexample", blocked)
+        vassal.unlink()
+        unions.unlink()
+        missed = self.invoke(["--dry-run", "npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertIn("WARNING: vassal_loyalty.csv was not found", missed)
+        self.assertIn("WARNING: unions.csv was not found", missed)
+        self.assertIn("The class waiver is inactive for this file.", missed)
+        self.assertIn(str(self.ledger.resolve()), missed)
+        self.assertIn(str(specials.resolve()), missed)
+        self.assertIn("Class waivers (subject): inactive", missed)
+        self.assertIn("Class waivers (integrating): inactive", missed)
+        self.assertNotIn("Class waivers (subject): 0", missed)
+        self.assertNotIn("Class waivers (integrating): 0", missed)
+        closed = self._blocked(missed)
+        for name in names:
+            self.assertIn(name, closed)
+
+    def test_gate_reports_traits_and_weakness_apart(self) -> None:
+        self._map(["Redexample", "Blueexample"])
+        self.quiet_gates()
+        personalities = ["nation,personality,cycle_rolled,seed"]
+        armies = [",".join(npc_relations.ARMY_COLUMNS)]
+        tech = ["nation,arms,sail,crown,craft,lore,focus"]
+        growth = ["nation,cycle,type,provinces,levels_before,levels_after,note"]
+        traits = ["## Expansionists"]
+        red = [f"- Trait{index}: each turn, does one thing" for index in range(7)]
+        red.extend(
+            [
+                "Weakness: Thin ice on the first levy",
+                "- Signature: Ada",
+                "- Notes: drafted early",
+            ]
+        )
+        blue = [f"- Trait{index}: each turn, does one thing" for index in range(8)]
+        blue.append("- Notes: not a trait")
+        for name, bullets in (("Redexample", red), ("Blueexample", blue)):
+            personalities.append(f"{name},expansionist,1,11")
+            tech.append(f"{name},1,1,1,1,1,arms")
+            growth.append(f"{name},6,expansionist,2,1,2,held")
+            traits.append(f"### {name}")
+            traits.extend(bullets)
+            cells = []
+            for column in npc_relations.ARMY_COLUMNS:
+                if column == "nation":
+                    cells.append(name)
+                elif column == "tier":
+                    cells.append("NPC")
+                elif column == "army_size":
+                    cells.append("Small")
+                elif column == "fleet_size":
+                    cells.append("None")
+                elif column == "coastal":
+                    cells.append("no")
+                elif column == "location":
+                    cells.append("Capital")
+                else:
+                    cells.append("0")
+            armies.append(",".join(cells))
+        (self.ledger / "npc_personality.csv").write_text("\n".join(personalities) + "\n", encoding="utf-8")
+        (self.ledger / "special-npc-traits-GM-ONLY.md").write_text("\n".join(traits) + "\n", encoding="utf-8")
+        (self.ledger / "starting_armies.csv").write_text("\n".join(armies) + "\n", encoding="utf-8")
+        (self.ledger / "npc_tech.csv").write_text("\n".join(tech) + "\n", encoding="utf-8")
+        (self.ledger / "specials_growth.csv").write_text("\n".join(growth) + "\n", encoding="utf-8")
+        script = self.script("ok.py", "raise SystemExit(0)\n")
+        self.write_config([stage("ok", argv=[PY, str(script)], cwd=str(self.scripts))])
+        text = self.invoke(["npc", "run", "--mode", "settlement", "--cycle", "6", "--season", "Winter"])
+        self.assertEqual(self.code, 1, text + self.err)
+        report = (self.ledger / "runs" / self.run_id(text) / "logs" / "gates-specials.txt").read_text(encoding="utf-8")
+        self.assertIn("traits 7/7, weakness 1/1", report)
+        self.assertIn("traits 8/7, weakness 0/1", report)
+        self.assertIn("Blueexample: traits 8/7, weakness 0/1", text)
+        self.assertNotIn("Redexample: traits", text)
+        self.assertNotIn("trait count", text)
+        self.assertNotIn("weakness count", text)
 
 
 if __name__ == "__main__":

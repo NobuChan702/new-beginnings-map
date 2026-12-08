@@ -7,6 +7,8 @@
   "income_only_allowlist": [],
   "gate_waive_classes": ["subject", "integrating"],
   "specials_traits_path": null,
+  "vassal_loyalty_csv": null,
+  "unions_csv": null,
   "reconcile": {
     "enabled": false,
     "threshold": 0,
