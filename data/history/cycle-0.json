@@ -1066,6 +1066,54 @@
   {
    "province": 3032,
    "owner": 134
+  },
+  {
+   "province": 479,
+   "owner": 273
+  },
+  {
+   "province": 480,
+   "owner": 273
+  },
+  {
+   "province": 481,
+   "owner": 273
+  },
+  {
+   "province": 875,
+   "owner": 285
+  },
+  {
+   "province": 890,
+   "owner": 285
+  },
+  {
+   "province": 895,
+   "owner": 285
+  },
+  {
+   "province": 896,
+   "owner": 285
+  },
+  {
+   "province": 903,
+   "owner": 285
+  },
+  {
+   "province": 906,
+   "owner": 285
+  },
+  {
+   "province": 908,
+   "owner": 285
+  },
+  {
+   "province": 1730,
+   "owner": 161
+  },
+  {
+   "province": 2157,
+   "owner": 230
   }
  ],
  "alliances": []

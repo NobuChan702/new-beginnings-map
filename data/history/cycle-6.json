@@ -1,0 +1,151 @@
+{
+ "id": "cycle-6",
+ "cycle": 6,
+ "label": "Cycle 6 (1105)",
+ "transfers": [
+  {
+   "province": 84,
+   "owner": 30
+  },
+  {
+   "province": 479,
+   "owner": 16
+  },
+  {
+   "province": 480,
+   "owner": 16
+  },
+  {
+   "province": 481,
+   "owner": 16
+  },
+  {
+   "province": 875,
+   "owner": 156
+  },
+  {
+   "province": 890,
+   "owner": 156
+  },
+  {
+   "province": 895,
+   "owner": 156
+  },
+  {
+   "province": 896,
+   "owner": 156
+  },
+  {
+   "province": 903,
+   "owner": 156
+  },
+  {
+   "province": 906,
+   "owner": 156
+  },
+  {
+   "province": 908,
+   "owner": 156
+  },
+  {
+   "province": 1730,
+   "owner": 128
+  },
+  {
+   "province": 2157,
+   "owner": 207
+  },
+  {
+   "province": 3011,
+   "owner": 21
+  },
+  {
+   "province": 3012,
+   "owner": 21
+  },
+  {
+   "province": 3013,
+   "owner": 21
+  },
+  {
+   "province": 3014,
+   "owner": 21
+  },
+  {
+   "province": 3015,
+   "owner": 21
+  },
+  {
+   "province": 3018,
+   "owner": 21
+  },
+  {
+   "province": 3022,
+   "owner": 21
+  },
+  {
+   "province": 3023,
+   "owner": 21
+  },
+  {
+   "province": 3024,
+   "owner": 21
+  },
+  {
+   "province": 3026,
+   "owner": 21
+  },
+  {
+   "province": 3027,
+   "owner": 21
+  },
+  {
+   "province": 3028,
+   "owner": 21
+  },
+  {
+   "province": 3029,
+   "owner": 21
+  },
+  {
+   "province": 3031,
+   "owner": 21
+  },
+  {
+   "province": 3032,
+   "owner": 21
+  }
+ ],
+ "occupations": [
+  {
+   "province": 950,
+   "occupier": 40,
+   "war": "Miradorpra-Nobgamar"
+  },
+  {
+   "province": 1345,
+   "occupier": 12,
+   "war": "Marbre-Torvonob"
+  },
+  {
+   "province": 2070,
+   "occupier": 278,
+   "war": "Gaka-Mormoreth"
+  },
+  {
+   "province": 2136,
+   "occupier": 217,
+   "war": "Rynith-Terselar"
+  },
+  {
+   "province": 2160,
+   "occupier": 207,
+   "war": "Onvara-Onmorela"
+  },
+  {
+   "province": 3055,
+   "occupier": 37,
+   "war": "Valenia-Halryn"
+  }
+ ]
+}
