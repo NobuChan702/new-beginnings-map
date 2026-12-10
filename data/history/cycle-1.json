@@ -1,7 +1,7 @@
 {
   "id": "cycle-1",
-  "cycle": 1,
-  "label": "Cycle 1 (1100)",
+  "cycle": 1, "season": "Winter",
+  "label": "Cycle 1, Winter",
   "transfers": [
     {
       "province": 2200,

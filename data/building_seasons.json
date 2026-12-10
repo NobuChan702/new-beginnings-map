@@ -1,0 +1,10438 @@
+{
+ "seasons": [
+  "Spring",
+  "Summer",
+  "Autumn",
+  "Winter"
+ ],
+ "rows": [
+  {
+   "province": 7,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 7,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 7,
+   "type": "Port",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 9,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 9,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 9,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 9,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 12,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 12,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 12,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 12,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 13,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 13,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 13,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 13,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 15,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 15,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 19,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 19,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 19,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 27,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 34,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 34,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 40,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 40,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 42,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 43,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 43,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 43,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 46,
+   "type": "Fort",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 48,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 50,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 50,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 50,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 54,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 54,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 54,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 54,
+   "type": "Road",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 55,
+   "type": "Lumber Camp",
+   "cycle": 5,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 55,
+   "type": "Road",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 57,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 61,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 66,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 76,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 76,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 76,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 76,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 76,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 84,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 84,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 84,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 84,
+   "type": "Road",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 85,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 85,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 85,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 88,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 89,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 92,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 92,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 97,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 97,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 112,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 116,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 116,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 116,
+   "type": "Port",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 116,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 119,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 119,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 119,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 119,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 120,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 125,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 125,
+   "type": "Fort",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 125,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 125,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 126,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 126,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 126,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 126,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 128,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 128,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 128,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 128,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 128,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 129,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 129,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 129,
+   "type": "Market",
+   "cycle": 4,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 129,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 129,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 130,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 130,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 130,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 130,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 131,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 131,
+   "type": "Port",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 131,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 132,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 132,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 143,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 146,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 146,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 146,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 158,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 158,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 158,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 158,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 163,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 164,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 165,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 165,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 165,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 165,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 166,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 169,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 175,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 175,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 175,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 175,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 180,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 180,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 181,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 181,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 181,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 181,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 187,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 187,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 188,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 189,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 190,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 191,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 191,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 191,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Fort",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 192,
+   "type": "Guildhall",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Market",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Port",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "Print Shop",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 192,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 193,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 194,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 195,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 199,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 199,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 199,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 200,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 201,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 202,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 202,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 206,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 209,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 209,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 209,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 209,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 211,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 211,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 219,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 219,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 219,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 219,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Farm",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Fort",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Lumber Camp",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Market",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Port",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 339,
+   "type": "Road",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 350,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 352,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 353,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 353,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 353,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 370,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 370,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 370,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 370,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 375,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 377,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 377,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 377,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 382,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 382,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 382,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 388,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 389,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 389,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 389,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 399,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 399,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 399,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 399,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 399,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 405,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 408,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 408,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 408,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 408,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 411,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 412,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 413,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 413,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 413,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 416,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 416,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 416,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 416,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 418,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 431,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 431,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 431,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 431,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 432,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 432,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 432,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 432,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 434,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 439,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 439,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 439,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 439,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 439,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 441,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 441,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 441,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 441,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 446,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 447,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 447,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 447,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 447,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 448,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 449,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 453,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 453,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 453,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 453,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 453,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 455,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 455,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 455,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 456,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 458,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 458,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 458,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 458,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 458,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 463,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 463,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 463,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 463,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 464,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 469,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 469,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 469,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 470,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 472,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 472,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 472,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 472,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 474,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 474,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 474,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 476,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 477,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 477,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 481,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 481,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 481,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 481,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 481,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 482,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 483,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 485,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 486,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 487,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 487,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 487,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 487,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 488,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 491,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 499,
+   "type": "Market",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 499,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 499,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 499,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 500,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 500,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 500,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 500,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 502,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 504,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 504,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 504,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 504,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 504,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 510,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 510,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 510,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 514,
+   "type": "Lumber Camp",
+   "cycle": 1,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 514,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 517,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 518,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 519,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 519,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 519,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 522,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 522,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 522,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 522,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 522,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 530,
+   "type": "Lumber Camp",
+   "cycle": 1,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 534,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 546,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 549,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 553,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 553,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 553,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 558,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 559,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 559,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 560,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 560,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 560,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 561,
+   "type": "Lumber Camp",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 561,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 562,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 567,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 567,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 567,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 815,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 815,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 815,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 815,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 817,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 829,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 840,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 840,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 840,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 840,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 841,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 843,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 845,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 847,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 851,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 854,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 854,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 855,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 855,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 855,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 871,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 874,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 874,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 874,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 874,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 877,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 886,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 889,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 889,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 890,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 892,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 892,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 892,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 892,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 896,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 896,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 896,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 897,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 904,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 911,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 914,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 915,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 919,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 919,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 919,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 919,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 921,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 921,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 921,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 921,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 930,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 930,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 930,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 930,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 931,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 931,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 931,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 931,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 946,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 951,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 951,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 951,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 951,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 954,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 954,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 954,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 954,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 956,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 956,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 956,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 957,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 960,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 960,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 962,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 970,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 970,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 970,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 970,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 970,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 972,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 975,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 975,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 975,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 975,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 975,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 976,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 976,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 986,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 989,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 989,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 990,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 990,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 990,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 990,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 991,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 994,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 994,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 994,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 994,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 995,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1000,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1005,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1005,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1005,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1005,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1005,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1006,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1006,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1006,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1006,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1008,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1024,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1025,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 3,
+   "season": "Winter"
+  },
+  {
+   "province": 1025,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1025,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1029,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1029,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1029,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1029,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1029,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1044,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1044,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1044,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1044,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1044,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1046,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1046,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1046,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1046,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1052,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1060,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1060,
+   "type": "Market",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1060,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1060,
+   "type": "Port",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1060,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1061,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1061,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1062,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1063,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1070,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1074,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1079,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1139,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1139,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1139,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1139,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1149,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1149,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1149,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1149,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1150,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1150,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1154,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1158,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1160,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1164,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1164,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1164,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1166,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1172,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1176,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1176,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1179,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1179,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1179,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1181,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1181,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1181,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1181,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1188,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1188,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1188,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1192,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1192,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1192,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1192,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1193,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1195,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1206,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1206,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1214,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1215,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1216,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1221,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1221,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1221,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1221,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1221,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1223,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1226,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1226,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1228,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1228,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 1229,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1230,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1231,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1231,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1231,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1231,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1232,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1232,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1232,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1232,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1238,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1238,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1238,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1242,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1242,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1242,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1247,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1247,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1247,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1250,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1251,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1254,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1254,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1254,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1254,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1254,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1258,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1258,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1258,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1258,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1258,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1291,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1291,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1291,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1291,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1292,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1292,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1292,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1295,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1295,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1295,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1300,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1310,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1312,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1314,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1314,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1315,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1316,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1316,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1317,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1318,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1318,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1318,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1319,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1319,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1319,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1319,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1321,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1322,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1322,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1323,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1324,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1326,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1327,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1331,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1332,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1333,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1333,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1333,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1333,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1333,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1333,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1333,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1333,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1333,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1339,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1339,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1349,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1349,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1349,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1349,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1357,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1361,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1361,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1361,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1361,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1361,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1368,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1368,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1377,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1385,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1386,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1386,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1386,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1386,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1399,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1399,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1399,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1399,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1400,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1406,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1406,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1406,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1406,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1408,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1409,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1411,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1411,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1411,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1411,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1412,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1412,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1412,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1412,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1413,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1413,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1413,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1413,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1414,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1417,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1417,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1423,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1425,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1425,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1425,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1426,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1430,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1432,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1432,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1432,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1432,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1443,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1443,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1443,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1443,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1444,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1448,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1451,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1452,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1456,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1459,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1459,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1459,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1462,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1462,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1462,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1462,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1463,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1463,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1463,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1463,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1473,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 1473,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1473,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1473,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1473,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1476,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1483,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1483,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1483,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1483,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1487,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1488,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1489,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1492,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1493,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1493,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1493,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1493,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1496,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1500,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1500,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1500,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1500,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1502,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1504,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1504,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1512,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1512,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1512,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1512,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1516,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1516,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1516,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1517,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1517,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1517,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1517,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1518,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1519,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1519,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1519,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1519,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1519,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1521,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1524,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1524,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1524,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1528,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1528,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1528,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1528,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1529,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1529,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1529,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1529,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1536,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1536,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1536,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1536,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1536,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1537,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1539,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1539,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1539,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1539,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1539,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1541,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1542,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1542,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1542,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1542,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1543,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1562,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1562,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1562,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1563,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1563,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1563,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1564,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1564,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1565,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1574,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1577,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1578,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1578,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1578,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1578,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1583,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1584,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1584,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1584,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1585,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1598,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1598,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1598,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1608,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1611,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1611,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1612,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1613,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1613,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1613,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1613,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1616,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1616,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1617,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1617,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1617,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1618,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1620,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1623,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1627,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1627,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1627,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1627,
+   "type": "Scriptorium",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1627,
+   "type": "University",
+   "cycle": 6,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 1628,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1630,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1631,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1631,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1631,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1632,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1633,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1633,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1634,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1636,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1639,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1643,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1645,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1646,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1646,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1648,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1651,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1651,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1655,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1655,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1657,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1657,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1668,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1668,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1668,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1672,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1672,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1672,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1674,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1675,
+   "type": "Road",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1677,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1677,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1677,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1677,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1687,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1689,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1689,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1689,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1689,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1689,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1705,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1705,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1705,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1727,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1727,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1727,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1727,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1727,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1730,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1730,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1730,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1730,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1732,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1736,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1736,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1736,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1736,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1739,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1844,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1848,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1848,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1848,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1848,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1849,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1855,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1855,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1861,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1861,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1861,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1861,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1862,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1865,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1866,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1866,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1866,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1866,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1871,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1871,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1871,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1871,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1871,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1873,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1875,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1880,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1881,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1881,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1881,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1881,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1882,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1888,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1888,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1888,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1898,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1898,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1898,
+   "type": "Fort",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1900,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1900,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1900,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1900,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1904,
+   "type": "Fort",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1906,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1906,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1906,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1906,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1912,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1913,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1914,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1914,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1918,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1919,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1924,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1924,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1924,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1924,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1924,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1927,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1927,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1927,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1927,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1929,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1939,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1939,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1939,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1939,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1940,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1944,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1944,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1944,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1944,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1953,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1956,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1956,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1956,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1956,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1961,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1961,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1961,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1961,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1961,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1962,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1962,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1962,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1962,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1964,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1967,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1967,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1967,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1967,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1967,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1973,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1973,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1973,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1973,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1979,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1981,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1981,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1981,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1981,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1987,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1990,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1990,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1990,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 1990,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1990,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2002,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2002,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2002,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2004,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2004,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2004,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2004,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2004,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2005,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2005,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2005,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2005,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2011,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2011,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2011,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2011,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2011,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2022,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2022,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2022,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2030,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2030,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2030,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2031,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2032,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2032,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2032,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2032,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2041,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2049,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2050,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2050,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2055,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2055,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2056,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2056,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2057,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2058,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2061,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2061,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2061,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2061,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2061,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2062,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2063,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2063,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2063,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2068,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2068,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2068,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2068,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2071,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2074,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2074,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2075,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2076,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2076,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2077,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2079,
+   "type": "Fort",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2079,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2081,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "University",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2082,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2083,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2084,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2085,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2087,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2087,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2087,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2096,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2096,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2096,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2096,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2099,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2099,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2099,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2099,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2100,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2110,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2110,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2110,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2118,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2118,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2118,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2121,
+   "type": "Guildhall",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2121,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2121,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2121,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2121,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2121,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2126,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2126,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2126,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2129,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2129,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2129,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2129,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2130,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2130,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2130,
+   "type": "Road",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2131,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2131,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2131,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2135,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2135,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2135,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2144,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2152,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2152,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2152,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2152,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2157,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2157,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2157,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2165,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2167,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2167,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2167,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2167,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2169,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2174,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2174,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2174,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2174,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2175,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2183,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2183,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2183,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2183,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2183,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2189,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2189,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2189,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2189,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2190,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2190,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2190,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2190,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2190,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2192,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2194,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2194,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2194,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2194,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2200,
+   "type": "Market",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2200,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2200,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2201,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2201,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2201,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2201,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2201,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2202,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2204,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2204,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2205,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2206,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2206,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2206,
+   "type": "University",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2209,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2211,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2216,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2216,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2217,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2221,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2222,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2222,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2222,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2223,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2223,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2223,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2223,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2224,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2224,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2224,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2224,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2224,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2225,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2228,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2228,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2230,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2230,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2234,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2244,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2244,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2245,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "Guildhall",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2246,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2246,
+   "type": "University",
+   "cycle": 5,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2252,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2253,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2254,
+   "type": "Market",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2254,
+   "type": "Mine",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2254,
+   "type": "Road",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2261,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2261,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2265,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2270,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2275,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2276,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2276,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2281,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2283,
+   "type": "Road",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2291,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2291,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2291,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2291,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2296,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2301,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2301,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2301,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2301,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2307,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2310,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2310,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2310,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2310,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2310,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2314,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2314,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2314,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2314,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2317,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2319,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2319,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2319,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2321,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2322,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2324,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2324,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2324,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2330,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2331,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2331,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2331,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2339,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2339,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2339,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2339,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2344,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2344,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2344,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2344,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2349,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2350,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2351,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2351,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2351,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2351,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2352,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2369,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2369,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2369,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2376,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2381,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2381,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2381,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2381,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2391,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2391,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2391,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2391,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2392,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2392,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2392,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2392,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2397,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2398,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2398,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2398,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2398,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2398,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2399,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2400,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2400,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2400,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2400,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2405,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2415,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2415,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2415,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2415,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2417,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2417,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2417,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2418,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2424,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2424,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2424,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2424,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2437,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2438,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2438,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2438,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2438,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2447,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2456,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2456,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2456,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2456,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2458,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2461,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2461,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2461,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2461,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2463,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2470,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2470,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2470,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2470,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2470,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2478,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2479,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2479,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2479,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2479,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2665,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2665,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2665,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2667,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2667,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2667,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2667,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2669,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2670,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2675,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2675,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2675,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2675,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2678,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2680,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2682,
+   "type": "Farm",
+   "cycle": 1,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2682,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2690,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2690,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2690,
+   "type": "Port",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2690,
+   "type": "Road",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2694,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2714,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2714,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2714,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2715,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2716,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2719,
+   "type": "Lumber Camp",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2719,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2719,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Guildhall",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2720,
+   "type": "Lumber Camp",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2720,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2721,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2721,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2728,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2729,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2729,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2730,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2730,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2730,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2730,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2731,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2732,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2733,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2735,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2738,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2738,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2746,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2746,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2746,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2747,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2748,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2750,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2750,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2750,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2750,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2751,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2752,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2752,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2756,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2757,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2759,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2765,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2768,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2772,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2772,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2772,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2772,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2772,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2789,
+   "type": "Port",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2793,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2798,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2798,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2798,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2798,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2809,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2809,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2809,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2809,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2810,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2814,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2814,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2814,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2814,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2814,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2818,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2818,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2818,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2818,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2818,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2822,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2845,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2845,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2845,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2845,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2846,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2883,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2889,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2889,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2889,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2896,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2896,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2896,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2896,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2896,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2897,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2898,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2898,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2898,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2902,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2902,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2903,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2905,
+   "type": "Farm",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2905,
+   "type": "Market",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2905,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2905,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 2,
+   "season": "Winter"
+  },
+  {
+   "province": 2905,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2906,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2906,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2906,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2908,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2908,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2908,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2909,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2909,
+   "type": "Road",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2910,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2910,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2911,
+   "type": "Market",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2911,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2913,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2914,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2914,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2914,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2914,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2923,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2923,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2923,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2923,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2924,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2925,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2925,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2925,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2925,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2926,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2926,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2926,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2926,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2928,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2944,
+   "type": "Lumber Camp",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2948,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2951,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2952,
+   "type": "Guildhall",
+   "cycle": 6,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2952,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2952,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2952,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2952,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2952,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2954,
+   "type": "Farm",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2954,
+   "type": "Farm",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2954,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2954,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2954,
+   "type": "Road",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2956,
+   "type": "Market",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2956,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2958,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2958,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2959,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2959,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 2959,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2959,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2966,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2967,
+   "type": "Mine",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2968,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2972,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2972,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2972,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2972,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2974,
+   "type": "Market",
+   "cycle": 5,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2980,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2981,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3010,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3010,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3010,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3010,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3011,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3011,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3012,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3013,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3014,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3016,
+   "type": "Lumber Camp",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3024,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3024,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3024,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3024,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3024,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3027,
+   "type": "Farm",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3029,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3029,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3029,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3029,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3037,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3037,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3037,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3037,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3039,
+   "type": "Mine",
+   "cycle": 3,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3043,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3043,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3043,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3043,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3044,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3045,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3045,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3045,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3045,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3048,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3048,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3048,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3048,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3049,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3049,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3049,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3049,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3050,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3050,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3050,
+   "type": "Mine",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3050,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3052,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3054,
+   "type": "Farm",
+   "cycle": 2,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3054,
+   "type": "Market",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 3054,
+   "type": "Mine",
+   "cycle": 0,
+   "count": 1
+  },
+  {
+   "province": 3054,
+   "type": "Mine",
+   "cycle": 4,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 3057,
+   "type": "Mine",
+   "cycle": 6,
+   "count": 1,
+   "season": "Autumn"
+  }
+ ]
+}

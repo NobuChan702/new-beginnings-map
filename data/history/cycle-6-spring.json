@@ -1,0 +1,68 @@
+{
+ "id": "cycle-6-spring",
+ "cycle": 6,
+ "season": "Spring",
+ "label": "Cycle 6, Spring",
+ "transfers": [
+  {
+   "province": 3011,
+   "owner": 21
+  },
+  {
+   "province": 3012,
+   "owner": 21
+  },
+  {
+   "province": 3013,
+   "owner": 21
+  },
+  {
+   "province": 3014,
+   "owner": 21
+  },
+  {
+   "province": 3015,
+   "owner": 21
+  },
+  {
+   "province": 3018,
+   "owner": 21
+  },
+  {
+   "province": 3022,
+   "owner": 21
+  },
+  {
+   "province": 3023,
+   "owner": 21
+  },
+  {
+   "province": 3024,
+   "owner": 21
+  },
+  {
+   "province": 3026,
+   "owner": 21
+  },
+  {
+   "province": 3027,
+   "owner": 21
+  },
+  {
+   "province": 3028,
+   "owner": 21
+  },
+  {
+   "province": 3029,
+   "owner": 21
+  },
+  {
+   "province": 3031,
+   "owner": 21
+  },
+  {
+   "province": 3032,
+   "owner": 21
+  }
+ ]
+}
