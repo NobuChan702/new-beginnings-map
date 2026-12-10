@@ -134,3 +134,4 @@
 {"date":"2026-12-09","pr":151,"commit":null,"files":["data/world.json"],"summary":"The Sevarian League (nation 30) is regional."}
 {"date":"2026-12-09","pr":152,"commit":null,"files":["data/history/cycle-0.json","data/history/cycle-5.json","data/history/cycle-6.json","data/history/cycle-7.json","data/history/index.json","data/wars.csv","data/world.json"],"summary":"Reconciled C7 opening state."}
 {"date":"2026-12-09","pr":null,"commit":null,"files":["data/world.json"],"summary":"Update launch-era province_count in world.json for 28 nations still in play to the Cycle 6 history counts."}
+{"date":"2026-12-10","pr":null,"commit":null,"files":["data/province_slots.json","data/buildings.csv"],"summary":"Update built building counts to the Cycle 6 settlement. Lumber Camps converted to Mines are Mines, and the popup cycle is 6. Starting Mines the ledger does not list stay at the map count."}
