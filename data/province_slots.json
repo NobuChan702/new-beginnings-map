@@ -1,7 +1,7 @@
 {
  "meta": {
   "generated": "2026-12-01",
-  "cycle": 6,
+  "cycle": 7,
   "rules": "Each province can have 1 of each building type. Its largest settlement raises that to 2 of each (village), 3 (town) or 5 (city). Fort, Port and Road: max 1 per province. Lumber Camp and Port still need the right terrain or a coast. A Mine can go anywhere: +2 iron with 20%+ hills/mountains, otherwise +1 (bog iron).",
   "provinces": 2026
  },
@@ -10407,7 +10407,7 @@
      "max": 3
     },
     "Market": {
-     "built": 1,
+     "built": 2,
      "max": 3
     },
     "Fort": {
@@ -10419,7 +10419,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 2,
      "max": 3
     },
     "Guildhall": {
@@ -10455,7 +10455,10 @@
     "Guildhall",
     "Port",
     "Print Shop",
-    "University"
+    "University",
+    "Market",
+    "Mine",
+    "Mine"
    ],
    "sectors": [
     {
@@ -10469,7 +10472,9 @@
       "Port",
       "Print Shop",
       "University",
-      "Fort"
+      "Fort",
+      "Mine",
+      "Mine"
      ]
     },
     {
@@ -10478,6 +10483,7 @@
      "map_label": "town",
      "level": "none",
      "buildings": [
+      "Market",
       "Market"
      ]
     }
@@ -49569,8 +49575,8 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 2,
-     "max": 2
+     "built": 3,
+     "max": 3
     },
     "Market": {
      "built": 3,
@@ -49585,8 +49591,8 @@
      "max": 1
     },
     "Mine": {
-     "built": 1,
-     "max": 2
+     "built": 3,
+     "max": 3
     },
     "University": {
      "built": 1,
@@ -49606,6 +49612,9 @@
     "Road",
     "University",
     "Market",
+    "Mine",
+    "Farm",
+    "Mine",
     "Mine"
    ],
    "sectors": [
@@ -49621,6 +49630,9 @@
       "University",
       "Market",
       "Market",
+      "Mine",
+      "Farm",
+      "Mine",
       "Mine"
      ]
     },
@@ -69496,7 +69508,7 @@
      "max": 1
     },
     "Road": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Lumber Camp": {
@@ -69516,14 +69528,18 @@
     "Lumber Camp",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Road"
+   ],
    "sectors": [
     {
      "sector": "1675-A",
      "name": "Sanbresanbresan",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Road"
+     ]
     },
     {
      "sector": "1675-B",
@@ -111703,7 +111719,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 2,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -111731,7 +111747,6 @@
    ],
    "built": [
     "Farm",
-    "Farm",
     "Mine"
    ],
    "sectors": [
@@ -111741,7 +111756,6 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Farm",
       "Farm",
       "Mine"
      ]
@@ -112197,7 +112211,7 @@
    "largest_settlement": "town",
    "limits": {
     "Farm": {
-     "built": 3,
+     "built": 0,
      "max": 3
     },
     "Market": {
@@ -112227,9 +112241,6 @@
     "Mine"
    ],
    "built": [
-    "Farm",
-    "Farm",
-    "Farm",
     "Market",
     "Road",
     "Mine",
@@ -112242,8 +112253,6 @@
      "map_label": "capital",
      "level": "town",
      "buildings": [
-      "Farm",
-      "Farm",
       "Port",
       "Road",
       "Mine"
@@ -112255,7 +112264,6 @@
      "map_label": "town",
      "level": "none",
      "buildings": [
-      "Farm",
       "Market"
      ]
     }
