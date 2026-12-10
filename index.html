@@ -8,7 +8,7 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
-  <link rel="stylesheet" href="css/map.css?v=7">
+  <link rel="stylesheet" href="css/map.css?v=8">
   <link rel="preload" href="data/meta.json?v=4" as="fetch" crossorigin>
   <link rel="preload" href="data/world.json?v=4" as="fetch" crossorigin>
   <link rel="preload" href="data/lookup.png" as="image">
@@ -37,9 +37,13 @@
   </div>
   <div id="timeline">
     <button type="button" id="timeline-prev" aria-label="Earlier">‹</button>
+    <button type="button" id="timeline-play" aria-label="Play history" aria-pressed="false">▶</button>
     <div class="timeline-main">
       <div id="timeline-label">Start (Cycle 0)</div>
-      <input id="timeline-range" type="range" min="0" max="0" value="0" aria-label="Map history" aria-valuetext="Start (Cycle 0)">
+      <div class="timeline-slider">
+        <div id="timeline-ticks" aria-hidden="true"></div>
+        <input id="timeline-range" type="range" min="0" max="0" value="0" aria-label="Map history" aria-valuetext="Start (Cycle 0)">
+      </div>
     </div>
     <button type="button" id="timeline-next" aria-label="Later">›</button>
   </div>
@@ -47,9 +51,9 @@
   <noscript><p class="noscript">New Beginnings needs JavaScript to show the map.</p></noscript>
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="js/config.js"></script>
-  <script src="js/history.js?v=7"></script>
+  <script src="js/history.js?v=8"></script>
   <script src="js/political_fill.js?v=7"></script>
   <script src="js/building_yields.js?v=1"></script>
-  <script src="js/map.js?v=30"></script>
+  <script src="js/map.js?v=31"></script>
 </body>
 </html>

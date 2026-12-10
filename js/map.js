@@ -1664,6 +1664,7 @@
         html += "<ul>";
         types.forEach(function (type) {
           const count = limitNumbers(limits[type]);
+          if (count.built != null) count.built = builtAtView(id, type, count.built);
           if (count.built == null && count.max == null) return;
           let line = esc(String(type));
           if (count.built != null && count.max != null) line += " " + count.built + "/" + count.max;
@@ -1677,8 +1678,10 @@
         node.remove();
         return;
       }
+      const viewLabel = state.historyView && state.historyView.label;
       const cycle = data.meta && data.meta.cycle != null ? data.meta.cycle : "";
-      if (cycle !== "") html += '<p class="meta nb-asof">Building limits as of Cycle ' + esc(String(cycle)) + "</p>";
+      const asof = viewLabel || (cycle !== "" ? "Cycle " + cycle : "");
+      if (asof) html += '<p class="meta nb-asof">Building limits as of ' + esc(asof) + "</p>";
       node.innerHTML = html;
     });
   }
@@ -3182,11 +3185,58 @@ const claim = claimOf(nation);
     return state.infraCatalog;
   }
 
+  function viewRank() {
+    const view = state.historyView || { cycle: 0 };
+    return window.NB_HISTORY.rankOf(view.cycle, view.season);
+  }
+
+  function indexBuildingSeasons(doc) {
+    const map = new Map();
+    ((doc && doc.rows) || []).forEach(function (row) {
+      if (!row || row.province == null || !row.type) return;
+      const key = String(row.province);
+      const list = map.get(key) || [];
+      list.push({
+        type: String(row.type),
+        count: Number(row.count) || 0,
+        rank: window.NB_HISTORY.rankOf(row.cycle, row.season),
+      });
+      map.set(key, list);
+    });
+    return map;
+  }
+
+  function builtAtView(provinceId, type, fallback) {
+    const rows = state.buildingByProvince && state.buildingByProvince.get(String(provinceId));
+    if (!rows) return fallback;
+    let seen = false;
+    let sum = 0;
+    const rank = viewRank();
+    rows.forEach(function (row) {
+      if (row.type !== type) return;
+      seen = true;
+      if (row.rank <= rank) sum += row.count;
+    });
+    if (!seen || fallback == null) return seen ? sum : fallback;
+    return Math.min(sum, fallback);
+  }
+
   function buildingVisible(row) {
+    const rows = state.buildingByProvince && state.buildingByProvince.get(String(row.province));
+    if (rows) {
+      const forts = rows.filter(function (item) {
+        return item.type === "Fort";
+      });
+      if (forts.length) {
+        const rank = viewRank();
+        return forts.some(function (item) {
+          return item.rank <= rank;
+        });
+      }
+    }
     const cycle = Number(row.cycle);
     if (!isFinite(cycle)) return false;
-    const view = state.historyView && state.historyView.cycle != null ? Number(state.historyView.cycle) : 0;
-    return cycle <= view;
+    return window.NB_HISTORY.rankOf(cycle, "Winter") <= viewRank();
   }
 
   function ringsOf(geom) {
@@ -5202,10 +5252,11 @@ const claim = claimOf(nation);
 
   function activeController(id, owner) {
     const list = (state.sectorRows && state.sectorRows.get(id)) || [];
-    const cycle = state.historyView && state.historyView.cycle != null ? Number(state.historyView.cycle) : 0;
+    const rank = viewRank();
     let chosen = null;
     list.forEach(function (row) {
-      if (row.cycle > cycle) return;
+      const rowRank = row.cycle <= 0 ? window.NB_HISTORY.rankOf(0, null) : window.NB_HISTORY.rankOf(row.cycle, "Winter");
+      if (rowRank > rank) return;
       if (!chosen || row.cycle >= chosen.cycle) chosen = row;
     });
     if (!chosen) return owner == null ? null : owner;
@@ -7032,23 +7083,85 @@ const claim = claimOf(nation);
     refreshFlagCard();
   }
 
+  function stopTimelinePlay() {
+    if (state.timelinePlay) {
+      window.clearInterval(state.timelinePlay);
+      state.timelinePlay = 0;
+    }
+    const play = document.getElementById("timeline-play");
+    if (!play) return;
+    play.setAttribute("aria-pressed", "false");
+    play.setAttribute("aria-label", "Play history");
+    play.textContent = "\u25b6";
+  }
+
+  function startTimelinePlay() {
+    const snaps = state.historySnapshots || [];
+    const max = Math.max(0, snaps.length - 1);
+    if ((state.historyIndex || 0) >= max) goToHistory(0);
+    function step() {
+      const limit = Math.max(0, (state.historySnapshots || []).length - 1);
+      if ((state.historyIndex || 0) >= limit) {
+        stopTimelinePlay();
+        return;
+      }
+      goToHistory(state.historyIndex + 1);
+    }
+    step();
+    state.timelinePlay = window.setInterval(step, 700);
+    const play = document.getElementById("timeline-play");
+    if (!play) return;
+    play.setAttribute("aria-pressed", "true");
+    play.setAttribute("aria-label", "Pause history");
+    play.textContent = "\u25a0";
+  }
+
+  function renderTimelineTicks() {
+    const box = document.getElementById("timeline-ticks");
+    const snaps = state.historySnapshots || [];
+    if (!box) return;
+    box.innerHTML = "";
+    const max = Math.max(1, snaps.length - 1);
+    const seen = {};
+    snaps.forEach(function (snap, index) {
+      const cycle = Number(snap && snap.cycle) || 0;
+      if (seen[cycle]) return;
+      seen[cycle] = true;
+      const mark = document.createElement("i");
+      mark.style.left = (index / max) * 100 + "%";
+      mark.title = cycle === 0 ? "Start" : "Cycle " + cycle;
+      box.appendChild(mark);
+    });
+  }
+
   function installTimeline() {
     if (state.timelineReady) return;
     state.timelineReady = true;
     const range = document.getElementById("timeline-range");
     const prev = document.getElementById("timeline-prev");
     const nextButton = document.getElementById("timeline-next");
+    const play = document.getElementById("timeline-play");
     if (!range || !prev || !nextButton) return;
     document.body.classList.add("has-timeline");
+    renderTimelineTicks();
     range.addEventListener("input", function () {
+      stopTimelinePlay();
       goToHistory(Number(range.value));
     });
     prev.addEventListener("click", function () {
+      stopTimelinePlay();
       goToHistory(state.historyIndex - 1);
     });
     nextButton.addEventListener("click", function () {
+      stopTimelinePlay();
       goToHistory(state.historyIndex + 1);
     });
+    if (play) {
+      play.addEventListener("click", function () {
+        if (state.timelinePlay) stopTimelinePlay();
+        else startTimelinePlay();
+      });
+    }
   }
 
   async function loadHistory() {
@@ -7466,7 +7579,7 @@ const claim = claimOf(nation);
   }
 
   // Stable data URL. A Date.now() query forced a full download on every visit.
-  var DATA_REV = "4";
+  var DATA_REV = "5";
   function dataUrl(path) {
     return path + (path.indexOf("?") >= 0 ? "&" : "?") + "v=" + DATA_REV;
   }
@@ -7572,6 +7685,7 @@ const claim = claimOf(nation);
     state.slotsData = slots;
     state.sectorLevels = loadSectorLevels(slots);
     await pause();
+    state.buildingByProvince = indexBuildingSeasons(await loadJson("data/building_seasons.json", { rows: [] }));
     state.historySnapshots = await loadHistory();
     installTimeline();
     goToHistory(Math.max(0, state.historySnapshots.length - 1), { force: true, silent: true });

@@ -20,6 +20,17 @@ const index = readJson("data/history/index.json");
 const snaps = index.map(function (name) {
   return readJson(path.join("data/history", name));
 });
+
+function cycleTurn(cycle) {
+  let found = 0;
+  snaps.forEach(function (snap, index) {
+    if (Number(snap.cycle) === cycle) found = index;
+  });
+  return found;
+}
+const C1 = cycleTurn(1);
+const C2 = cycleTurn(2);
+const C3 = cycleTurn(3);
 const flat = readJson("data/flat.geojson");
 const baked = new Map();
 flat.features.forEach(function (feature) {
@@ -116,7 +127,7 @@ test("resolved owner prefers a history transfer over the current world owner", f
 });
 
 test("slider 0 to 1 to 2 to 1 to 0 restores annexed owners", function () {
-  const sequence = [0, 1, 2, 1, 0];
+  const sequence = [0, C1, C2, C1, 0];
   const verillian = sequence.map(function (turn) {
     return ownersAt(turn, VERILLIAN).join(",");
   });
@@ -135,7 +146,7 @@ test("cycle 0 keeps the baked colour and later turns cover it", function () {
     assert.equal(start.hidesBaked, false);
     assert.equal(start.ownColor, baked.get(id).color);
   });
-  [1, 2].forEach(function (turn) {
+  [C1, C2].forEach(function (turn) {
     VERILLIAN.forEach(function (id) {
       const painted = decision(turn, id);
       assert.equal(painted.owner, 21);
@@ -149,9 +160,9 @@ test("cycle 0 keeps the baked colour and later turns cover it", function () {
   });
   TERRILLIA.forEach(function (id) {
     assert.equal(decision(0, id).hidesBaked, false);
-    assert.equal(decision(1, id).hidesBaked, false);
-    assert.equal(decision(1, id).ownColor, "#b0579a");
-    const conquered = decision(2, id);
+    assert.equal(decision(C1, id).hidesBaked, false);
+    assert.equal(decision(C1, id).ownColor, "#b0579a");
+    const conquered = decision(C2, id);
     assert.equal(conquered.owner, 229);
     assert.equal(conquered.ownColor, "#75813b");
     assert.equal(conquered.paintColor, "#3efec9");
@@ -162,17 +173,17 @@ test("cycle 0 keeps the baked colour and later turns cover it", function () {
 });
 
 test("going back to cycle 0 drops the conquest plate", function () {
-  assert.equal(decision(2, 2200).hidesBaked, true);
-  assert.equal(decision(2, 2127).hidesBaked, true);
+  assert.equal(decision(C2, 2200).hidesBaked, true);
+  assert.equal(decision(C2, 2127).hidesBaked, true);
   assert.equal(decision(0, 2200).hidesBaked, false);
   assert.equal(decision(0, 2127).hidesBaked, false);
-  assert.equal(decision(1, 2127).owner, 368);
-  assert.equal(decision(1, 2127).hidesBaked, false);
+  assert.equal(decision(C1, 2127).owner, 368);
+  assert.equal(decision(C1, 2127).hidesBaked, false);
 });
 
 test("occupation does not change the owner plate", function () {
   OCCUPIED.concat([VOSUR_OCCUPIED]).forEach(function (id) {
-    [0, 1, 2].forEach(function (turn) {
+    [0, C1, C2].forEach(function (turn) {
       const painted = decision(turn, id);
       assert.equal(painted.annexed, false);
       assert.equal(painted.hidesBaked, false);
@@ -181,9 +192,9 @@ test("occupation does not change the owner plate", function () {
     });
   });
   const cycle0 = fold(0);
-  const cycle1 = fold(1);
-  const cycle2 = fold(2);
-  const cycle1Again = fold(1);
+  const cycle1 = fold(C1);
+  const cycle2 = fold(C2);
+  const cycle1Again = fold(C1);
   const back = fold(0);
   function occIds(view) {
     return view.occupations.map(function (row) {
@@ -202,19 +213,19 @@ test("occupation does not change the owner plate", function () {
   assert.equal(cycle2.occupations.find(function (row) {
     return row.province === 1642;
   }).occupier, 23);
-  assert.equal(decision(2, 1642).owner, 83);
-  assert.equal(decision(2, 2242).owner, 275);
+  assert.equal(decision(C2, 1642).owner, 83);
+  assert.equal(decision(C2, 2242).owner, 275);
 });
 
 test("claim and occupation toggles do not change the political fill", function () {
-  const on = decision(2, 2200, { claimsOn: true, occupiedOn: true });
-  const off = decision(2, 2200, { claimsOn: false, occupiedOn: false });
+  const on = decision(C2, 2200, { claimsOn: true, occupiedOn: true });
+  const off = decision(C2, 2200, { claimsOn: false, occupiedOn: false });
   assert.equal(on.ownColor, off.ownColor);
   assert.equal(on.plateOpacity, off.plateOpacity);
   assert.equal(on.claimsChangeFill, false);
   assert.equal(off.claimsChangeFill, false);
-  const occupiedOn = decision(2, 1642, { occupiedOn: true });
-  const occupiedOff = decision(2, 1642, { occupiedOn: false });
+  const occupiedOn = decision(C2, 1642, { occupiedOn: true });
+  const occupiedOff = decision(C2, 1642, { occupiedOn: false });
   assert.equal(occupiedOn.ownColor, occupiedOff.ownColor);
   assert.equal(occupiedOn.plate, false);
   assert.equal(occupiedOff.plate, false);
@@ -257,27 +268,27 @@ test("coast fringe recolors old paint and leaves the sea and neighbours", functi
 });
 
 test("auto uses the political tint and still blocks the baked paint", function () {
-  const faded = decision(2, 2200, { mode: "auto", flat: 0, politicalOpacity: 0.28 });
+  const faded = decision(C2, 2200, { mode: "auto", flat: 0, politicalOpacity: 0.28 });
   assert.equal(faded.plateOpacity, 0);
   assert.equal(faded.autoTintOpacity, 0.28);
   assert.equal(faded.maskBaked, true);
   assert.equal(faded.hidesBaked, true);
-  const home = decision(2, HOME.verillian, { mode: "auto", flat: 0, politicalOpacity: 0.28 });
+  const home = decision(C2, HOME.verillian, { mode: "auto", flat: 0, politicalOpacity: 0.28 });
   assert.equal(home.plate, false);
   assert.equal(home.autoTintOpacity, 0);
   assert.equal(home.maskBaked, false);
   assert.equal(faded.autoTintOpacity, 0.28);
-  const solid = decision(2, 2200, { mode: "auto", flat: 0, politicalOpacity: 1 });
+  const solid = decision(C2, 2200, { mode: "auto", flat: 0, politicalOpacity: 1 });
   assert.equal(solid.plateOpacity, 0);
   assert.equal(solid.autoTintOpacity, 1);
   assert.equal(solid.maskBaked, false);
   assert.equal(solid.hidesBaked, true);
-  const political = decision(2, 2200, { mode: "political", flat: 0, politicalOpacity: 0.28 });
+  const political = decision(C2, 2200, { mode: "political", flat: 0, politicalOpacity: 0.28 });
   assert.equal(political.plateOpacity, 1);
   assert.equal(political.autoTintOpacity, 0);
   assert.equal(political.maskBaked, false);
   assert.equal(political.hidesBaked, true);
-  const mid = decision(2, 2127, { mode: "auto", flat: 0.25, politicalOpacity: 0.5 });
+  const mid = decision(C2, 2127, { mode: "auto", flat: 0.25, politicalOpacity: 0.5 });
   assert.equal(mid.autoTintOpacity, 0.375);
   assert.equal(mid.maskBaked, true);
   assert.equal(mid.plateOpacity, 0);
@@ -285,45 +296,45 @@ test("auto uses the political tint and still blocks the baked paint", function (
 });
 
 test("terrain and depth hide the plate; the flat board takes over up close", function () {
-  assert.equal(decision(2, 2200, { mode: "terrain" }).plateOpacity, 0);
-  assert.equal(decision(2, 2200, { mode: "terrain" }).autoTintOpacity, 0);
-  assert.equal(decision(2, 2200, { mode: "depth" }).plateOpacity, 0);
-  assert.equal(decision(2, 2127, { mode: "terrain" }).hidesBaked, false);
-  assert.equal(decision(2, 2200, { mode: "auto", flat: 0 }).hidesBaked, true);
-  assert.equal(decision(2, 2200, { mode: "political", flat: 0.98 }).plateOpacity, 0);
-  const home = decision(2, HOME.terrillia);
+  assert.equal(decision(C2, 2200, { mode: "terrain" }).plateOpacity, 0);
+  assert.equal(decision(C2, 2200, { mode: "terrain" }).autoTintOpacity, 0);
+  assert.equal(decision(C2, 2200, { mode: "depth" }).plateOpacity, 0);
+  assert.equal(decision(C2, 2127, { mode: "terrain" }).hidesBaked, false);
+  assert.equal(decision(C2, 2200, { mode: "auto", flat: 0 }).hidesBaked, true);
+  assert.equal(decision(C2, 2200, { mode: "political", flat: 0.98 }).plateOpacity, 0);
+  const home = decision(C2, HOME.terrillia);
   assert.equal(home.annexed, false);
   assert.equal(home.ownColor.toLowerCase(), "#75813b");
   assert.equal(home.wash, true);
-  assert.equal(decision(2, 2118, { mode: "terrain" }).plateOpacity, 0);
-  assert.equal(decision(2, 2118, { mode: "terrain" }).hidesBaked, false);
-  assert.equal(decision(2, 2118, { mode: "depth" }).plateOpacity, 0);
-  assert.equal(decision(2, HOME.verillian).plate, false);
-  assert.equal(decision(2, HOME.verillian).wash, false);
+  assert.equal(decision(C2, 2118, { mode: "terrain" }).plateOpacity, 0);
+  assert.equal(decision(C2, 2118, { mode: "terrain" }).hidesBaked, false);
+  assert.equal(decision(C2, 2118, { mode: "depth" }).plateOpacity, 0);
+  assert.equal(decision(C2, HOME.verillian).plate, false);
+  assert.equal(decision(C2, HOME.verillian).wash, false);
 });
 
 test("Terrillia core keeps its owner and vassal wash on every cycle", function () {
-  [0, 1, 2, 3].forEach(function (turn) {
+  [0, C1, C2, C3].forEach(function (turn) {
     const core = decision(turn, HOME.terrillia);
     assert.equal(core.owner, 229);
     assert.equal(core.annexed, false);
     assert.equal(core.ownColor.toLowerCase(), "#75813b");
   });
   assert.equal(decision(0, HOME.terrillia).wash, false);
-  assert.equal(decision(3, HOME.terrillia).wash, true);
-  assert.equal(decision(3, HOME.terrillia).paintColor.toLowerCase(), "#3efec9");
+  assert.equal(decision(C3, HOME.terrillia).wash, true);
+  assert.equal(decision(C3, HOME.terrillia).paintColor.toLowerCase(), "#3efec9");
 });
 
 // The baked colour of province 2118 now matches the nation colour, so the
 // plate stays off. These two cases stay expected failures. See docs/known-failures.md.
 test("known baseline: province 2118 flat board expects a recolor plate", { todo: "known baseline" }, function () {
-  const home = decision(2, HOME.terrillia);
+  const home = decision(C2, HOME.terrillia);
   assert.equal(home.plate, true);
   assert.equal(home.hidesBaked, true);
 });
 
 test("known baseline: province 2118 is plated on every cycle", { todo: "known baseline" }, function () {
-  [0, 1, 2, 3].forEach(function (turn) {
+  [0, C1, C2, C3].forEach(function (turn) {
     const core = decision(turn, HOME.terrillia);
     assert.equal(core.plate, true);
     assert.equal(core.hidesBaked, true);
@@ -361,19 +372,19 @@ function heldBy(turn, nationId) {
 test("popup territory follows transfers and occupations, not the static list", function () {
   const base = nations.get(37).provinces.slice();
   assert.equal(base.length, 7);
-  assert.deepEqual(heldBy(2, 37).filter(function (id) {
+  assert.deepEqual(heldBy(C2, 37).filter(function (id) {
     return base.indexOf(id) < 0;
   }), []);
-  const cycle3 = heldBy(3, 37);
+  const cycle3 = heldBy(C3, 37);
   [2881, 2882, 3039, 3044, 3047, 3051].forEach(function (id) {
     assert.ok(cycle3.indexOf(id) >= 0);
     assert.equal(base.indexOf(id), -1);
   });
   assert.equal(cycle3.length, 13);
   assert.equal(heldBy(0, 111).length, 9);
-  assert.deepEqual(heldBy(3, 111), [484, 492, 512, 527, 537, 540, 541, 547, 559]);
+  assert.deepEqual(heldBy(C3, 111), [484, 492, 512, 527, 537, 540, 541, 547, 559]);
   [484, 492, 512, 527, 537, 540, 541, 547].forEach(function (id) {
-    assert.equal(heldBy(3, 25).indexOf(id), -1);
+    assert.equal(heldBy(C3, 25).indexOf(id), -1);
   });
 });
 
@@ -409,7 +420,7 @@ test("Bryn and Neth halls stripe both colours from cycle 2", function () {
   const vassal = fill.confederationFill({
     cycle: 3,
     ownerName: "Ulgaltel",
-    alliances: fold(3).alliances,
+    alliances: fold(C3).alliances,
     memberColors: ["#3efec9", "#75813b"],
   });
   assert.equal(vassal, null);
@@ -484,7 +495,7 @@ test("displayed province counts match the applied history fold", function () {
 
 test("Eternea's folded count includes the Kahal provinces annexed in cycle 3", function () {
   const annexed = [1314, 1327, 1341];
-  const before = countedProvinces(2, 75);
+  const before = countedProvinces(C2, 75);
   annexed.forEach(function (pid) {
     assert.equal(before.indexOf(pid), -1, "cycle 2 should not count province " + pid + " for Eternea");
   });

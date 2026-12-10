@@ -181,9 +181,9 @@
    "role": "vassal"
   }
  ],
- "cycle": 4,
+ "cycle": 4, "season": "Winter",
  "id": "cycle-4",
- "label": "Cycle 4 (1103)",
+ "label": "Cycle 4, Winter",
  "transfers": [
   {
    "owner": 21,

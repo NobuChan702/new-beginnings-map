@@ -16,6 +16,7 @@
   "use strict";
 
   var WORK_ID_MIN = 9000;
+  var SEASON_ORDER = { Spring: 0, Summer: 1, Autumn: 2, Winter: 3 };
 
   function labelOf(snap) {
     if (!snap) return "Start (Cycle 0)";
@@ -23,8 +24,17 @@
     var cycle = Number(snap.cycle);
     if (!isFinite(cycle)) cycle = 0;
     if (snap.round != null && snap.round !== "") return "Cycle " + cycle + " · Round " + snap.round;
+    if (snap.season) return "Cycle " + cycle + ", " + snap.season;
     if (cycle === 0) return "Start (Cycle 0)";
     return "Cycle " + cycle;
+  }
+
+  function rankOf(cycle, season) {
+    var c = num(cycle);
+    if (c == null) c = 0;
+    var index = SEASON_ORDER[String(season || "")];
+    if (index == null) return c * 4 - 1;
+    return c * 4 + index;
   }
 
   function num(value) {
@@ -525,6 +535,7 @@
       snapshot: snapNow,
       label: labelOf(snapNow),
       cycle: Number(snapNow.cycle) || 0,
+      season: snapNow.season ? String(snapNow.season) : null,
       round: isFinite(round) ? round : null,
       war: war,
       owners: owners,
@@ -574,6 +585,7 @@
   root.NB_HISTORY = {
     WORK_ID_MIN: WORK_ID_MIN,
     labelOf: labelOf,
+    rankOf: rankOf,
     fold: fold,
     workIndex: workIndex,
     pointInRings: pointInRings,

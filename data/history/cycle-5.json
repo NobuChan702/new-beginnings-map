@@ -1,7 +1,7 @@
 {
- "cycle": 5,
+ "cycle": 5, "season": "Winter",
  "id": "cycle-5",
- "label": "Cycle 5 (1104)",
+ "label": "Cycle 5, Winter",
  "transfers": [
   {
    "owner": 21,
