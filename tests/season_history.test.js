@@ -52,6 +52,19 @@ const END_HASH = {
   7: "2921ac9b24d50c81",
 };
 
+test("folding a turn twice reuses that turn's computed view", function () {
+  const winter = history.fold(snaps, 4, 3592);
+  assert.equal(history.fold(snaps, 4, 3592), winter);
+  assert.equal(winter.label, "Cycle 1, Winter");
+  const spring = history.fold(snaps, 5, 3592);
+  assert.notEqual(spring, winter);
+  assert.equal(spring.label, "Cycle 2, Spring");
+  assert.equal(history.fold(snaps, 4, 3592), winter);
+  const otherWest = history.fold(snaps, 4, 100);
+  assert.notEqual(otherWest, winter);
+  assert.equal(history.fold(snaps, 4, 3592).label, "Cycle 1, Winter");
+});
+
 test("the slider has one start step and four seasons in every later cycle", function () {
   assert.equal(snaps.length, 29);
   assert.equal(snaps[0].label, "Start (Cycle 0)");

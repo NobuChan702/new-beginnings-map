@@ -1223,6 +1223,9 @@
       if (!claimed.has(legalOwnerId(id, prov))) return;
       if (!isConcealed(id)) ids.push(id);
     });
+    const claimSig = ids.join(",");
+    if (claimSig === state.claimSig && state.claimLayer && state.map.hasLayer(state.claimLayer)) return;
+    state.claimSig = claimSig;
     claimCanvas.width = state.meta.lookup_width;
     claimCanvas.height = state.meta.lookup_height;
     if (!ids.length) {
@@ -1466,15 +1469,62 @@
     return state.alliances || [];
   }
 
+  function dropPoliticsCache() {
+    const alliances = currentAlliances();
+    const renames = state.historyView ? state.historyView.renames : null;
+    if (state.politicsAlliances === alliances && state.politicsRenames === renames) return false;
+    state.politicsAlliances = alliances;
+    state.politicsRenames = renames;
+    state.nationNameMap = null;
+    state.allianceById = null;
+    state.colorById = null;
+    return true;
+  }
+
+  function nationNameIndex() {
+    dropPoliticsCache();
+    if (state.nationNameMap) return state.nationNameMap;
+    const map = new Map();
+    state.nations.forEach(function (nation) {
+      if (nation.short_name && !map.has(nation.short_name)) map.set(nation.short_name, nation);
+    });
+    state.nations.forEach(function (nation) {
+      function add(name) {
+        if (!name || map.has(name)) return;
+        map.set(name, nation);
+      }
+      add(String(nation.name || ""));
+      add(String(nation.name || "").replace(/\s*\([^)]*\)\s*$/, ""));
+      (nation.former_names || []).forEach(function (name) {
+        add(String(name));
+      });
+    });
+    const renames = (state.historyView && state.historyView.renames) || {};
+    Object.keys(renames).forEach(function (id) {
+      const name = renames[id];
+      if (!name || map.has(name)) return;
+      const nation = state.nationsById.get(Number(id));
+      if (nation) map.set(name, nation);
+    });
+    if (!map.has("Telith") && map.has("Valenia")) map.set("Telith", map.get("Valenia"));
+    state.nationNameMap = map;
+    return map;
+  }
+
   function allianceOf(nation) {
     if (!nation) return null;
-    for (let i = 0; i < currentAlliances().length; i++) {
-      const row = currentAlliances()[i];
-      if (row.nation === nation.short_name) return row;
-      const named = nationByName(row.nation);
-      if (named && named.id === nation.id) return row;
+    dropPoliticsCache();
+    if (!state.allianceById) {
+      const byId = new Map();
+      const rows = currentAlliances();
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const named = nationByName(row.nation);
+        if (named && !byId.has(named.id)) byId.set(named.id, row);
+      }
+      state.allianceById = byId;
     }
-    return null;
+    return state.allianceById.get(nation.id) || null;
   }
 
   // A vassal is still integrating: it keeps the leader's colour with stripes.
@@ -1549,29 +1599,7 @@
   function nationByName(name) {
     const want = String(name || "").trim();
     if (!want) return null;
-    let loose = null;
-    for (let i = 0; i < state.nations.length; i++) {
-      const nation = state.nations[i];
-      if (nation.short_name === want) return nation;
-      if (loose) continue;
-      const full = String(nation.name || "");
-      const stripped = full.replace(/\s*\([^)]*\)\s*$/, "");
-      let matched = full === want || stripped === want;
-      const former = nation.former_names || [];
-      for (let j = 0; !matched && j < former.length; j++) {
-        if (String(former[j]) === want) matched = true;
-      }
-      if (matched) loose = nation;
-    }
-    if (loose) return loose;
-    const renames = (state.historyView && state.historyView.renames) || {};
-    const ids = Object.keys(renames);
-    for (let i = 0; i < ids.length; i++) {
-      if (renames[ids[i]] === want) return state.nationsById.get(Number(ids[i])) || null;
-    }
-    // Cycle 2's alliance list still calls Valenia by the name Telith.
-    if (want === "Telith") return nationByName("Valenia");
-    return null;
+    return nationNameIndex().get(want) || null;
   }
 
   function capitalPlaceName(nation) {
@@ -3105,6 +3133,9 @@ const claim = claimOf(nation);
         }
       }
     });
+    state.fogStamp = (state.fogStamp || 0) + 1;
+    state.waterMask = null;
+    state.waterMaskKey = "";
     state.flatParts = indexFlatParts(collection);
     state.bakedProvinces = new Map();
     collection.features.forEach(function (feature) {
@@ -3888,12 +3919,17 @@ const claim = claimOf(nation);
   }
 
   function applyInfra(collection) {
-    if (collection) state.infraRaw = collection;
+    if (collection) {
+      state.infraRaw = collection;
+      // A new infrastructure file can move ports and roads. A history tick
+      // passes no collection: keep the route cache and only restamp the layer.
+      state.tradeGeom = null;
+      state.tradePad = null;
+      if (state.tradeGeomCache) state.tradeGeomCache.clear();
+    }
     state.infraStamp = (state.infraStamp || 0) + 1;
     state.infraPad = null;
     state.infraCatalog = null;
-    state.tradeGeom = null;
-    state.tradePad = null;
     renderInfra();
     renderVillages();
   }
@@ -3951,30 +3987,34 @@ const claim = claimOf(nation);
     return routes;
   }
 
+  function placeCatalog() {
+    const items = collectInfra();
+    if (state.placeCatalogKey === state.infraCatalogKey && state.placeByName && state.portByNation) return;
+    const byName = new Map();
+    const portByNation = new Map();
+    Object.keys(items.places).forEach(function (id) {
+      const place = items.places[id];
+      const nation = Number(place.nation);
+      const name = String(place.name || "").trim().toLowerCase();
+      if (name) byName.set(nation + "|" + name, place);
+      if (place.type === "port") portByNation.set(nation, place);
+    });
+    state.placeByName = byName;
+    state.portByNation = portByNation;
+    state.placeCatalogKey = state.infraCatalogKey;
+  }
+
   function findSettlement(endpoint) {
     const want = String(endpoint.settlement || "").trim().toLowerCase();
     const nation = Number(endpoint.nation);
     if (!want || !isFinite(nation)) return null;
-    const places = collectInfra().places;
-    let found = null;
-    Object.keys(places).forEach(function (id) {
-      const place = places[id];
-      if (Number(place.nation) !== nation) return;
-      if (String(place.name || "").trim().toLowerCase() !== want) return;
-      found = place;
-    });
-    return found;
+    placeCatalog();
+    return state.placeByName.get(nation + "|" + want) || null;
   }
 
   function findPort(nationId) {
-    const places = collectInfra().places;
-    let found = null;
-    Object.keys(places).forEach(function (id) {
-      const place = places[id];
-      if (Number(place.nation) !== Number(nationId) || place.type !== "port") return;
-      found = place;
-    });
-    return found;
+    placeCatalog();
+    return state.portByNation.get(Number(nationId)) || null;
   }
 
   function resolveTradeEnd(endpoint, kind) {
@@ -3986,32 +4026,118 @@ const claim = claimOf(nation);
     return xy ? { place: place, xy: xy } : null;
   }
 
+  // Open water and known land, one byte per lookup cell. Route search used to
+  // test fog polygons and wrap the x index on every visited cell.
+  function ensureWaterMask() {
+    const lut = state.lut;
+    const meta = state.meta;
+    if (!lut || !meta) return null;
+    const key = String(state.fogStamp || 0) + ":" + lut.length;
+    if (state.waterMask && state.waterMaskKey === key) return state.waterMask;
+    const w = meta.lookup_width;
+    const h = meta.lookup_height;
+    const scale = meta.lookup_scale;
+    const wrap = !!meta.wrap_x;
+    const boxes = [];
+    if (wrap) {
+      (state.fogRings || []).forEach(function (rings) {
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        rings.forEach(function (ring) {
+          for (let i = 0; i < ring.length; i++) {
+            const x = ring[i][0];
+            const y = ring[i][1];
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        });
+        if (minX !== Infinity) boxes.push([minX, minY, maxX, maxY, rings]);
+      });
+    }
+    function inFog(x, y) {
+      for (let i = 0; i < boxes.length; i++) {
+        const box = boxes[i];
+        if (x < box[0] || y < box[1] || x > box[2] || y > box[3]) continue;
+        if (window.NB_HISTORY && window.NB_HISTORY.pointInRings(x, y, box[4])) return true;
+      }
+      return false;
+    }
+    const mask = new Uint8Array(lut.length);
+    for (let ly = 0; ly < h; ly++) {
+      const y = ly * scale + scale / 2;
+      if (y < 0 || y > meta.height) continue;
+      const row = ly * w;
+      for (let lx = 0; lx < w; lx++) {
+        if ((lut[row + lx] || 0) !== 0) continue;
+        const x = lx * scale + scale / 2;
+        if (!wrap) {
+          if (lx * scale < meta.hidden_west_of || x > meta.width) continue;
+        } else if (boxes.length && inFog(x, y)) continue;
+        mask[row + lx] = 1;
+      }
+    }
+    state.waterMask = mask;
+    state.waterMaskKey = key;
+    return mask;
+  }
+
+  function ensureLandMask() {
+    const lut = state.lut;
+    const meta = state.meta;
+    if (!lut || !meta) return null;
+    if (state.landMask && state.landMask.length === lut.length) return state.landMask;
+    const w = meta.lookup_width;
+    const scale = meta.lookup_scale;
+    const wrap = !!meta.wrap_x;
+    const mask = new Uint8Array(lut.length);
+    for (let i = 0; i < lut.length; i++) {
+      const id = lut[i] || 0;
+      if (!id || !state.provinces.has(id)) continue;
+      if (!wrap && (i % w) * scale < meta.hidden_west_of) continue;
+      mask[i] = 1;
+    }
+    state.landMask = mask;
+    return mask;
+  }
+
   function landCell(lx, ly) {
     const meta = state.meta;
     const lut = state.lut;
     if (!meta || !lut) return false;
-    if (ly < 0 || ly >= meta.lookup_height) return false;
-    if (meta.wrap_x) lx = tileX(lx, meta.lookup_width);
-    else if (lx < 0 || lx >= meta.lookup_width) return false;
-    if (!meta.wrap_x && lx * meta.lookup_scale < meta.hidden_west_of) return false;
-    const id = lut[ly * meta.lookup_width + lx] || 0;
-    return !!(id && state.provinces.has(id) && !isConcealed(id));
+    const h = meta.lookup_height;
+    const w = meta.lookup_width;
+    if (ly < 0 || ly >= h) return false;
+    if (lx < 0 || lx >= w) {
+      if (!meta.wrap_x) return false;
+      lx = tileX(lx, w);
+    } else if (!meta.wrap_x && lx * meta.lookup_scale < meta.hidden_west_of) return false;
+    const mask = ensureLandMask();
+    const index = ly * w + lx;
+    if (!mask || mask[index] !== 1) return false;
+    return !isConcealed(lut[index]);
   }
 
   function seaCell(lx, ly) {
     const meta = state.meta;
     const lut = state.lut;
     if (!meta || !lut) return false;
-    if (ly < 0 || ly >= meta.lookup_height) return false;
-    if (meta.wrap_x) lx = tileX(lx, meta.lookup_width);
-    else if (lx < 0 || lx >= meta.lookup_width) return false;
-    if (!meta.wrap_x && lx * meta.lookup_scale < meta.hidden_west_of) return false;
-    if ((lut[ly * meta.lookup_width + lx] || 0) !== 0) return false;
-    const x = lx * meta.lookup_scale + meta.lookup_scale / 2;
-    const y = ly * meta.lookup_scale + meta.lookup_scale / 2;
-    if (y < 0 || (!meta.wrap_x && x > meta.width) || y > meta.height) return false;
-    if (meta.wrap_x && fogCovers(x, y)) return false;
-    return !concealedSeaAt(x, y);
+    const h = meta.lookup_height;
+    const w = meta.lookup_width;
+    if (ly < 0 || ly >= h) return false;
+    if (lx < 0 || lx >= w) {
+      if (!meta.wrap_x) return false;
+      lx = tileX(lx, w);
+    } else if (!meta.wrap_x && lx * meta.lookup_scale < meta.hidden_west_of) return false;
+    const mask = ensureWaterMask();
+    if (!mask || mask[ly * w + lx] !== 1) return false;
+    const seas = state.historyView && state.historyView.concealedSeas;
+    if (!seas || !seas.length) return true;
+    const scale = meta.lookup_scale;
+    return !concealedSeaAt(lx * scale + scale / 2, ly * scale + scale / 2);
   }
 
   function nearestCell(lx, ly, walk, radius) {
@@ -4131,7 +4257,7 @@ const claim = claimOf(nation);
     return out;
   }
 
-  function bfsCells(start, goal, walk, pad) {
+  function bfsCells(start, goal, walk, pad, mask) {
     const meta = state.meta;
     const westCell = meta.wrap_x ? 0 : Math.ceil(meta.hidden_west_of / meta.lookup_scale);
     const minX = Math.max(westCell, Math.min(start[0], goal[0]) - pad);
@@ -4148,6 +4274,12 @@ const claim = claimOf(nation);
     parent.fill(-1);
     function at(x, y) {
       return (y - minY) * spanX + (x - minX);
+    }
+    const gridW = meta.lookup_width;
+    const gridH = meta.lookup_height;
+    function open(x, y) {
+      if (mask) return y >= 0 && x >= 0 && y < gridH && x < gridW && mask[y * gridW + x] === 1;
+      return walk(x, y);
     }
     const source = at(start[0], start[1]);
     parent[source] = source;
@@ -4181,8 +4313,8 @@ const claim = claimOf(nation);
         const nx = x + dirs[d][0];
         const ny = y + dirs[d][1];
         if (nx < minX || ny < minY || nx > maxX || ny > maxY) continue;
-        if (!walk(nx, ny)) continue;
-        if (dirs[d][0] && dirs[d][1] && (!walk(x + dirs[d][0], y) || !walk(x, y + dirs[d][1]))) continue;
+        if (!open(nx, ny)) continue;
+        if (dirs[d][0] && dirs[d][1] && (!open(x + dirs[d][0], y) || !open(x, y + dirs[d][1]))) continue;
         const next = at(nx, ny);
         if (parent[next] !== -1) continue;
         parent[next] = at(x, y);
@@ -4212,6 +4344,14 @@ const claim = claimOf(nation);
     if (!meta || !state.lut) return null;
     const scale = meta.lookup_scale;
     const walk = mode === "sea" ? seaCell : landCell;
+    let mask = null;
+    if (mode === "sea") {
+      const seas = state.historyView && state.historyView.concealedSeas;
+      if (!seas || !seas.length) mask = ensureWaterMask();
+    } else {
+      const hidden = state.historyView && state.historyView.concealedProvinces;
+      if (!hidden || !Object.keys(hidden).length) mask = ensureLandMask();
+    }
     const radius = mode === "sea" ? 8 : 6;
     const start = nearestCell(Math.floor(ax / scale), Math.floor(ay / scale), walk, radius);
     const goal = nearestCell(Math.floor(bx / scale), Math.floor(by / scale), walk, radius);
@@ -4220,7 +4360,7 @@ const claim = claimOf(nation);
     let pad = Math.max(40, Math.ceil(sep));
     let cells = null;
     for (let attempt = 0; attempt < 3 && !cells; attempt++) {
-      cells = bfsCells(start, goal, walk, pad);
+      cells = bfsCells(start, goal, walk, pad, mask);
       pad *= 2;
     }
     if (!cells || !cells.length) return null;
@@ -4509,9 +4649,74 @@ const claim = claimOf(nation);
     return surfacePath(a[0], a[1], b[0], b[1], "land");
   }
 
+  function concealmentKey() {
+    const view = state.historyView;
+    if (!view) return "";
+    const provinces = Object.keys(view.concealedProvinces || {}).sort().join(",");
+    const seas = (view.concealedSeas || [])
+      .map(function (sea) {
+        return sea.id;
+      })
+      .sort()
+      .join(",");
+    return provinces + "|" + seas;
+  }
+
+  // Paths depend on the ports, roads, and fog that are actually visible, not
+  // on the slider index. Most turns share one geometry.
+  function tradeContentSig() {
+    const items = collectInfra();
+    const routes = collectTrade();
+    const ids = Object.keys(routes).sort();
+    let sig = "f" + String(state.fogStamp || 0) + "|c" + concealmentKey();
+    const placeIds = Object.keys(items.places).sort();
+    for (let i = 0; i < placeIds.length; i++) {
+      const place = items.places[placeIds[i]];
+      sig += "|p" + place.id + ":" + place.type + ":" + place.x + ":" + place.y + ":" + place.name + ":" + place.nation;
+    }
+    const roadIds = Object.keys(items.roads).sort();
+    for (let i = 0; i < roadIds.length; i++) {
+      const road = items.roads[roadIds[i]];
+      const pts = road.points || [];
+      const provinces = road.provinces || [];
+      sig += "|r" + road.id + ":" + provinces.join(".");
+      if (pts.length) {
+        const a = pts[0];
+        const b = pts[pts.length - 1];
+        sig += ":" + pts.length + ":" + a[0] + "," + a[1] + ":" + b[0] + "," + b[1];
+      }
+    }
+    for (let i = 0; i < ids.length; i++) {
+      const route = routes[ids[i]];
+      sig +=
+        "|t" +
+        route.id +
+        ":" +
+        route.kind +
+        ":" +
+        route.status +
+        ":" +
+        route.from.nation +
+        ":" +
+        route.from.settlement +
+        ":" +
+        route.to.nation +
+        ":" +
+        route.to.settlement;
+    }
+    return sig;
+  }
+
   function tradeGeometry() {
-    const sig = String(state.infraStamp || 0) + ":" + String(state.historyIndex || 0) + ":" + String(state.tradeStamp || 0);
+    const sig = tradeContentSig();
     if (state.tradeGeom && state.tradeGeomSig === sig) return state.tradeGeom;
+    if (!state.tradeGeomCache) state.tradeGeomCache = new Map();
+    const cached = state.tradeGeomCache.get(sig);
+    if (cached) {
+      state.tradeGeom = cached;
+      state.tradeGeomSig = sig;
+      return cached;
+    }
     const routes = collectTrade();
     const ids = Object.keys(routes);
     const lines = [];
@@ -4534,6 +4739,7 @@ const claim = claimOf(nation);
     }
     state.tradeGeom = lines;
     state.tradeGeomSig = sig;
+    state.tradeGeomCache.set(sig, lines);
     return lines;
   }
 
@@ -4582,7 +4788,7 @@ const claim = claimOf(nation);
       if (state.tradeLayer && map.hasLayer(state.tradeLayer)) map.removeLayer(state.tradeLayer);
       return;
     }
-    const sig = String(state.infraStamp || 0) + ":" + String(state.historyIndex || 0) + ":" + String(state.tradeStamp || 0);
+    const sig = tradeContentSig();
     const view = map.getBounds();
     const pad = state.tradePad;
     if (pad && state.tradeLayer && map.hasLayer(state.tradeLayer) && pad.sig === sig && padHolds(pad, view)) return;
@@ -4706,6 +4912,7 @@ const claim = claimOf(nation);
     state.tradeStamp = (state.tradeStamp || 0) + 1;
     state.tradeGeom = null;
     state.tradePad = null;
+    if (state.tradeGeomCache) state.tradeGeomCache.clear();
     renderTrade();
   }
 
@@ -4737,10 +4944,13 @@ const claim = claimOf(nation);
   }
 
   function nationColor(id) {
+    dropPoliticsCache();
+    if (!state.colorById) state.colorById = new Map();
+    if (state.colorById.has(id)) return state.colorById.get(id);
     const nation = id && state.nationsById.get(id);
-    if (!nation) return "#E6E6EA";
-    const leader = unionLeader(nation);
-    return safeColor((leader || nation).color);
+    const color = nation ? safeColor((unionLeader(nation) || nation).color) : "#E6E6EA";
+    state.colorById.set(id, color);
+    return color;
   }
 
   function provinceFillColor(id) {
@@ -7083,6 +7293,52 @@ const claim = claimOf(nation);
     refreshFlagCard();
   }
 
+  function previewHistoryLabel(index) {
+    const snaps = state.historySnapshots || [];
+    const max = Math.max(0, snaps.length - 1);
+    const next = snaps.length ? Math.max(0, Math.min(Number(index) || 0, max)) : 0;
+    const snap = snaps[next];
+    const text = window.NB_HISTORY && snap ? window.NB_HISTORY.labelOf(snap) : "";
+    if (!text) return next;
+    const label = document.getElementById("timeline-label");
+    const range = document.getElementById("timeline-range");
+    if (label) label.textContent = text;
+    if (range) range.setAttribute("aria-valuetext", text);
+    return next;
+  }
+
+  function cancelHistoryFrame() {
+    if (state.historyFrame) {
+      cancelAnimationFrame(state.historyFrame);
+      state.historyFrame = 0;
+    }
+    state.historyPending = null;
+  }
+
+  function displayedHistoryIndex() {
+    return state.historyPending == null ? state.historyIndex || 0 : state.historyPending;
+  }
+
+  // The thumb can fire many times per frame. Paint the label immediately and
+  // draw the map once on the next frame. Buttons and the pointer release draw now.
+  function queueHistory(index, immediate) {
+    const next = previewHistoryLabel(index);
+    if (immediate) {
+      cancelHistoryFrame();
+      goToHistory(next);
+      return;
+    }
+    state.historyPending = next;
+    if (state.historyFrame) return;
+    state.historyFrame = requestAnimationFrame(function () {
+      state.historyFrame = 0;
+      const pending = state.historyPending;
+      state.historyPending = null;
+      if (pending == null) return;
+      goToHistory(pending);
+    });
+  }
+
   function stopTimelinePlay() {
     if (state.timelinePlay) {
       window.clearInterval(state.timelinePlay);
@@ -7096,6 +7352,11 @@ const claim = claimOf(nation);
   }
 
   function startTimelinePlay() {
+    if (state.historyPending != null) {
+      const pending = state.historyPending;
+      cancelHistoryFrame();
+      goToHistory(pending);
+    }
     const snaps = state.historySnapshots || [];
     const max = Math.max(0, snaps.length - 1);
     if ((state.historyIndex || 0) >= max) goToHistory(0);
@@ -7105,6 +7366,7 @@ const claim = claimOf(nation);
         stopTimelinePlay();
         return;
       }
+      cancelHistoryFrame();
       goToHistory(state.historyIndex + 1);
     }
     step();
@@ -7146,15 +7408,19 @@ const claim = claimOf(nation);
     renderTimelineTicks();
     range.addEventListener("input", function () {
       stopTimelinePlay();
-      goToHistory(Number(range.value));
+      queueHistory(Number(range.value), false);
+    });
+    range.addEventListener("change", function () {
+      stopTimelinePlay();
+      queueHistory(Number(range.value), true);
     });
     prev.addEventListener("click", function () {
       stopTimelinePlay();
-      goToHistory(state.historyIndex - 1);
+      queueHistory(displayedHistoryIndex() - 1, true);
     });
     nextButton.addEventListener("click", function () {
       stopTimelinePlay();
-      goToHistory(state.historyIndex + 1);
+      queueHistory(displayedHistoryIndex() + 1, true);
     });
     if (play) {
       play.addEventListener("click", function () {
