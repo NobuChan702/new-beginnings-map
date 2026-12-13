@@ -307,11 +307,24 @@
     if (has(work, "owner")) prev.owner = work.owner == null || work.owner === "" ? null : num(work.owner);
   }
 
+  // Folded turns are reused. Callers must not mutate the returned objects.
+  var foldMemo = typeof WeakMap === "function" ? new WeakMap() : null;
+
   function fold(snapshots, index, hiddenWest) {
     var list = Array.isArray(snapshots) ? snapshots : [];
     var west = Number(hiddenWest);
     if (!isFinite(west)) west = 3592;
     var end = list.length ? Math.max(0, Math.min(index | 0, list.length - 1)) : -1;
+    var memo = null;
+    if (foldMemo && end >= 0) {
+      memo = foldMemo.get(list);
+      if (!memo || memo.west !== west) {
+        memo = { west: west, rows: [] };
+        foldMemo.set(list, memo);
+      } else if (memo.rows[end]) {
+        return memo.rows[end];
+      }
+    }
     var owners = {};
     var occupations = [];
     var revolts = [];
@@ -530,7 +543,7 @@
 
     var snapNow = end >= 0 ? list[end] : { cycle: 0, label: "Start (Cycle 0)" };
     var round = snapNow.round == null || snapNow.round === "" ? null : Number(snapNow.round);
-    return {
+    var view = {
       index: end < 0 ? 0 : end,
       snapshot: snapNow,
       label: labelOf(snapNow),
@@ -567,6 +580,8 @@
         removed: Object.keys(tradeRemoved),
       },
     };
+    if (memo) memo.rows[end] = view;
+    return view;
   }
 
   function workIndex(snapshots, id, hiddenWest) {
