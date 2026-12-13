@@ -1675,8 +1675,8 @@ def _load_with_reveal(paths: dict[str, Path]):
     _check_hidden_art("political.png", political, canvas_ids, hidden_mask, east_origin)
     _check_hidden_art("terrain.png", terrain, canvas_ids, hidden_mask, east_origin)
     depth_rgb[hidden_mask] = political[hidden_mask]
-    if not revealed_west:
-        depth_rgb[:, :HIDDEN_WEST_OF] = political[:, :HIDDEN_WEST_OF]
+    west_fog = ~bundle_paint[:, :HIDDEN_WEST_OF]
+    depth_rgb[:, :HIDDEN_WEST_OF][west_fog] = political[:, :HIDDEN_WEST_OF][west_fog]
 
     _save_rgb(political, work / "political.png")
     _save_rgb(terrain, work / "terrain.png")
