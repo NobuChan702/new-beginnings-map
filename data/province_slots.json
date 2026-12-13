@@ -28310,8 +28310,8 @@
    ]
   },
   "877": {
-   "nation_id": 32,
-   "nation": "Praru",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -28851,8 +28851,8 @@
    ]
   },
   "886": {
-   "nation_id": 32,
-   "nation": "Praru",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -29023,9 +29023,9 @@
    ]
   },
   "889": {
-   "nation_id": 32,
-   "nation": "Praru",
-   "capital": true,
+   "nation_id": 156,
+   "nation": "Great Yuan",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -29276,8 +29276,8 @@
    ]
   },
   "893": {
-   "nation_id": 32,
-   "nation": "Praru",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {

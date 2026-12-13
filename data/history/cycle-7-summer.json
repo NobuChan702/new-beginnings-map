@@ -2,5 +2,23 @@
  "id": "cycle-7-summer",
  "cycle": 7,
  "season": "Summer",
- "label": "Cycle 7, Summer"
+ "label": "Cycle 7, Summer",
+ "transfers": [
+  {
+   "province": 877,
+   "owner": 156
+  },
+  {
+   "province": 886,
+   "owner": 156
+  },
+  {
+   "province": 889,
+   "owner": 156
+  },
+  {
+   "province": 893,
+   "owner": 156
+  }
+ ]
 }

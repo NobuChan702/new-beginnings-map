@@ -1302,6 +1302,22 @@
   {
    "province": 2438,
    "owner": 314
+  },
+  {
+   "province": 877,
+   "owner": 32
+  },
+  {
+   "province": 886,
+   "owner": 32
+  },
+  {
+   "province": 889,
+   "owner": 32
+  },
+  {
+   "province": 893,
+   "owner": 32
   }
  ],
  "alliances": []
