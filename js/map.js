@@ -1449,7 +1449,12 @@
         const nation = parts[1].trim();
         const role = parts[2].trim().toLowerCase();
         if (!bloc || !nation) return;
-        if (role !== "leader" && role !== "ally" && role !== "vassal") return;
+        const accept = window.NB_FILL && window.NB_FILL.acceptedAllianceRole;
+        if (accept) {
+          if (!accept(role)) return;
+        } else if (role !== "leader" && role !== "ally" && role !== "vassal" && role !== "tributary" && role !== "protectorate") {
+          return;
+        }
         rows.push({ bloc: bloc, nation: nation, role: role });
       });
     return rows;
@@ -1477,6 +1482,7 @@
     state.politicsRenames = renames;
     state.nationNameMap = null;
     state.allianceById = null;
+    state.allianceLeaders = null;
     state.colorById = null;
     return true;
   }
@@ -1511,58 +1517,69 @@
     return map;
   }
 
-  function allianceOf(nation) {
-    if (!nation) return null;
+  function allianceIndex() {
     dropPoliticsCache();
-    if (!state.allianceById) {
-      const byId = new Map();
-      const rows = currentAlliances();
-      for (let i = 0; i < rows.length; i++) {
-        const row = rows[i];
+    if (state.allianceById) return state.allianceById;
+    const byId = new Map();
+    const leaders = new Map();
+    const api = window.NB_FILL;
+    if (api && api.indexMemberships) {
+      const built = api.indexMemberships(currentAlliances(), function (row) {
         const named = nationByName(row.nation);
-        if (named && !byId.has(named.id)) byId.set(named.id, row);
-      }
-      state.allianceById = byId;
+        return named ? named.id : null;
+      });
+      Object.keys(built.byKey).forEach(function (key) {
+        byId.set(Number(key), built.byKey[key]);
+      });
+      Object.keys(built.leaders).forEach(function (bloc) {
+        const name = built.leaders[bloc];
+        leaders.set(bloc, { name: name, nation: nationByName(name) });
+      });
     }
-    return state.allianceById.get(nation.id) || null;
+    state.allianceById = byId;
+    state.allianceLeaders = leaders;
+    return byId;
   }
 
-  // A vassal is still integrating: it keeps the leader's colour with stripes.
-  // Land the leader already owns, including an annexed nation, stays solid.
+  function membershipsOf(nation) {
+    if (!nation) return [];
+    return allianceIndex().get(nation.id) || [];
+  }
+
+  function leaderEntry(bloc) {
+    allianceIndex();
+    return (state.allianceLeaders && state.allianceLeaders.get(bloc)) || null;
+  }
+
+  // A subject is still integrating: vassal, tributary, and protectorate keep
+  // the leader's colour with stripes, including when the nation is also in
+  // another bloc. Land the leader already owns, including an annexed nation,
+  // stays solid.
   function unionLeader(nation) {
-    const row = allianceOf(nation);
-    if (!row || row.role !== "vassal") return null;
-    for (let i = 0; i < currentAlliances().length; i++) {
-      const other = currentAlliances()[i];
-      if (other.bloc !== row.bloc || other.role !== "leader") continue;
-      const leader = nationByName(other.nation);
-      if (leader && leader.id !== nation.id) return leader;
-    }
-    return null;
+    const api = window.NB_FILL;
+    const subject = api && api.subjectMembership ? api.subjectMembership(membershipsOf(nation)) : null;
+    if (!subject) return null;
+    const entry = leaderEntry(subject.bloc);
+    const leader = entry && entry.nation;
+    if (!leader || leader.id === nation.id) return null;
+    return leader;
   }
 
   function allianceLine(nation) {
-    const row = allianceOf(nation);
-    if (!row) return "";
-    const role = row.role === "leader" ? "Leader" : row.role === "vassal" ? "Vassal" : "Ally";
-    let ledBy = "";
-    if (row.role !== "leader") {
-      for (let i = 0; i < currentAlliances().length; i++) {
-        const other = currentAlliances()[i];
-        if (other.bloc === row.bloc && other.role === "leader" && other.nation !== row.nation) {
-          ledBy = other.nation;
-          break;
+    const rows = membershipsOf(nation);
+    if (!rows.length) return "";
+    const api = window.NB_FILL;
+    return rows
+      .map(function (row) {
+        let leaderName = "";
+        if (row.role !== "leader") {
+          const entry = leaderEntry(row.bloc);
+          if (entry && entry.name && entry.name !== row.nation) leaderName = entry.name;
         }
-      }
-    }
-    return (
-      '<p class="meta">' +
-      esc(row.bloc) +
-      " · " +
-      role +
-      (ledBy ? " · Led by " + esc(ledBy) : "") +
-      "</p>"
-    );
+        const phrase = api && api.allianceRolePhrase ? api.allianceRolePhrase(row.role, leaderName) : row.role;
+        return '<p class="meta">' + esc(row.bloc) + " · " + esc(phrase) + "</p>";
+      })
+      .join("");
   }
 
   function allianceLegendItems() {
@@ -5555,11 +5572,12 @@ const claim = claimOf(nation);
   function allianceMembers() {
     const members = new Map();
     const colors = {};
-    (currentAlliances() || []).forEach(function (row) {
-      const nation = nationByName(row.nation);
-      if (!nation) return;
+    const api = window.NB_FILL;
+    allianceIndex().forEach(function (rows, id) {
+      const row = api && api.paintMembership ? api.paintMembership(rows) : rows[rows.length - 1];
+      if (!row) return;
       if (!colors[row.bloc]) colors[row.bloc] = allianceColor(row.bloc);
-      members.set(nation.id, { bloc: row.bloc, role: row.role, color: colors[row.bloc] });
+      members.set(id, { bloc: row.bloc, role: row.role, color: colors[row.bloc] });
     });
     return members;
   }
@@ -6230,11 +6248,8 @@ const claim = claimOf(nation);
     });
     Object.keys(byBloc).forEach(function (bloc) {
       const members = byBloc[bloc];
-      if (members.length < 2) return;
-      if (members.some(function (row) {
-        const role = String(row.role || "").toLowerCase();
-        return role === "leader" || role === "vassal" || (role !== "ally" && role !== "confederation");
-      })) return;
+      const api = window.NB_FILL;
+      if (!api || !api.equalsConfederation || !api.equalsConfederation(members)) return;
       const colors = members.map(function (row) {
         const nation = nationByName(row.nation);
         return nation ? safeColor(nation.color) : null;
@@ -6243,6 +6258,7 @@ const claim = claimOf(nation);
       members.forEach(function (row) {
         const nation = nationByName(row.nation);
         if (!nation) return;
+        if (api.subjectMembership(membershipsOf(nation))) return;
         appliedProvinceIds(nation.id).forEach(function (id) {
           if (features.some(function (feature) { return feature.properties.id === id; })) return;
           const feature = provinceFeature(id, { id: id, colors: [colors[0], colors[1]] });

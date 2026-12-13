@@ -509,3 +509,91 @@ test("Eternea's folded count includes the Kahal provinces annexed in cycle 3", f
     assert.equal(kahal.indexOf(pid), -1, "Kahal should no longer count province " + pid);
   });
 });
+
+test("tributary and protectorate stay subjects, and a second bloc does not hide that stripe", function () {
+  ["leader", "ally", "vassal", "tributary", "protectorate"].forEach(function (role) {
+    assert.equal(fill.acceptedAllianceRole(role), true, role);
+  });
+  assert.equal(fill.acceptedAllianceRole("confederation"), false);
+  assert.equal(fill.isSubjectRole("Tributary"), true);
+  assert.equal(fill.isSubjectRole("protectorate"), true);
+  assert.equal(fill.isSubjectRole("vassal"), true);
+  assert.equal(fill.isSubjectRole("ally"), false);
+  assert.equal(fill.isSubjectRole("leader"), false);
+  assert.equal(fill.allianceRolePhrase("tributary", "Quaethmor"), "Tributary of Quaethmor");
+  assert.equal(fill.allianceRolePhrase("protectorate", "Halarmira Forest Clans"), "Protectorate of Halarmira Forest Clans");
+  assert.equal(fill.allianceRolePhrase("vassal", "Verillian Empire"), "Vassal · Led by Verillian Empire");
+  assert.equal(fill.allianceRolePhrase("ally", "Morelacai"), "Ally · Led by Morelacai");
+  assert.equal(fill.allianceRolePhrase("leader", "Basileia Rhomania"), "Leader");
+  assert.equal(fill.equalsConfederation([{ role: "leader" }, { role: "tributary" }]), false);
+  assert.equal(fill.equalsConfederation([{ role: "ally" }, { role: "protectorate" }]), false);
+  assert.equal(fill.equalsConfederation([{ role: "vassal" }, { role: "leader" }]), false);
+  assert.equal(fill.equalsConfederation([{ role: "ally" }, { role: "ally" }]), true);
+
+  function idOf(row) {
+    if (row.nation === "Torshaqua") return 26;
+    if (row.nation === "Basileia Rhomania") return 25;
+    if (row.nation === "Morelacai") return 111;
+    return null;
+  }
+  const published = [
+    { bloc: "Basileia Rhomania", nation: "Basileia Rhomania", role: "leader" },
+    { bloc: "Basileia Rhomania", nation: "Torshaqua", role: "vassal" },
+    { bloc: "Morelacai + Torshaqua", nation: "Morelacai", role: "leader" },
+    { bloc: "Morelacai + Torshaqua", nation: "Torshaqua", role: "ally" },
+  ];
+  const indexed = fill.indexMemberships(published, idOf);
+  const torshaqua = indexed.byKey["26"];
+  assert.equal(torshaqua.length, 2);
+  assert.equal(torshaqua[0].role, "vassal");
+  assert.equal(torshaqua[1].role, "ally");
+  assert.equal(fill.subjectMembership(torshaqua).bloc, "Basileia Rhomania");
+  assert.equal(fill.paintMembership(torshaqua).role, "vassal");
+  assert.equal(indexed.leaders["Basileia Rhomania"], "Basileia Rhomania");
+  assert.equal(indexed.leaders["Morelacai + Torshaqua"], "Morelacai");
+  assert.deepEqual(torshaqua.map(function (row) {
+    return fill.allianceRolePhrase(row.role, indexed.leaders[row.bloc]);
+  }), ["Vassal · Led by Basileia Rhomania", "Ally · Led by Morelacai"]);
+
+  const allyFirst = [
+    { bloc: "With 111", nation: "Torshaqua", role: "ally" },
+    { bloc: "With 111", nation: "Morelacai", role: "ally" },
+    { bloc: "Overlord", nation: "Basileia Rhomania", role: "leader" },
+    { bloc: "Overlord", nation: "Torshaqua", role: "tributary" },
+  ];
+  const flipped = fill.indexMemberships(allyFirst, idOf);
+  assert.equal(flipped.byKey["26"][0].role, "ally");
+  assert.equal(flipped.byKey["26"][1].role, "tributary");
+  assert.equal(fill.paintMembership(flipped.byKey["26"]).role, "tributary");
+  assert.equal(fill.subjectMembership(flipped.byKey["26"]).bloc, "Overlord");
+  assert.equal(fill.confederationFill({
+    ownerName: "Torshaqua",
+    alliances: allyFirst,
+    memberColors: ["#111111", "#222222"],
+  }), null);
+  assert.equal(fill.confederationFill({
+    ownerName: "Quaven",
+    alliances: [
+      { bloc: "Halarmira Forest Clans", nation: "Halarmira Forest Clans", role: "leader" },
+      { bloc: "Halarmira Forest Clans", nation: "Quaven", role: "protectorate" },
+    ],
+    memberColors: ["#111111", "#222222"],
+  }), null);
+
+  const mapSrc = fs.readFileSync(path.join(ROOT, "js/map.js"), "utf8");
+  const loadStart = mapSrc.indexOf("function loadAlliances");
+  const loadEnd = mapSrc.indexOf("function allianceColor");
+  const loadFn = mapSrc.slice(loadStart, loadEnd);
+  assert.match(loadFn, /acceptedAllianceRole/);
+  assert.match(loadFn, /tributary/);
+  assert.match(loadFn, /protectorate/);
+  const lineStart = mapSrc.indexOf("function allianceLine");
+  const lineEnd = mapSrc.indexOf("function allianceLegendItems");
+  assert.match(mapSrc.slice(lineStart, lineEnd), /allianceRolePhrase/);
+  const unionStart = mapSrc.indexOf("function unionLeader");
+  const unionEnd = mapSrc.indexOf("function allianceLine");
+  assert.match(mapSrc.slice(unionStart, unionEnd), /subjectMembership/);
+  const membersStart = mapSrc.indexOf("function allianceMembers");
+  const membersEnd = mapSrc.indexOf("function politicalCover");
+  assert.match(mapSrc.slice(membersStart, membersEnd), /paintMembership/);
+});

@@ -153,7 +153,9 @@
     // From Cycle 2 they are confederated with The Iron North (nation 236).
     // Alliances do not list them: the halls are not nations, so a bloc row
     // cannot name them. A bloc of equals (role ally or confederation, no
-    // leader and no vassal) is striped the same way when the data has one.
+    // leader and no subject) is striped the same way when the data has one.
+    // Vassal, tributary, and protectorate are subjects, so that bloc is not
+    // hatched as a confederation of equals.
     var CONFEDERATION_FROM_CYCLE = 2;
     var CONFEDERATION_PARTNER = 236;
     var CONFEDERATION_HALLS = { 160: "Bryn", 18: "Neth" };
@@ -174,28 +176,99 @@
       ];
     }
 
+    function allianceRole(role) {
+      return String(role || "").toLowerCase();
+    }
+
+    function acceptedAllianceRole(role) {
+      var value = allianceRole(role);
+      return value === "leader" || value === "ally" || value === "vassal" || value === "tributary" || value === "protectorate";
+    }
+
+    function isSubjectRole(role) {
+      var value = allianceRole(role);
+      return value === "vassal" || value === "tributary" || value === "protectorate";
+    }
+
+    // Every membership, in file order. A later row for the same nation is kept.
+    function indexMemberships(rows, keyOf) {
+      var byKey = {};
+      var leaders = {};
+      (rows || []).forEach(function (row) {
+        if (!row || !row.bloc || row.nation == null || row.nation === "") return;
+        var stored = { bloc: String(row.bloc), nation: String(row.nation), role: allianceRole(row.role) };
+        if (stored.role === "leader" && !Object.prototype.hasOwnProperty.call(leaders, stored.bloc)) {
+          leaders[stored.bloc] = stored.nation;
+        }
+        var key = typeof keyOf === "function" ? keyOf(stored) : stored.nation;
+        if (key == null || key === "") return;
+        var id = String(key);
+        if (!byKey[id]) byKey[id] = [];
+        byKey[id].push(stored);
+      });
+      return { byKey: byKey, leaders: leaders };
+    }
+
+    function subjectMembership(rows) {
+      var list = rows || [];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i] && isSubjectRole(list[i].role)) return list[i];
+      }
+      return null;
+    }
+
+    // Subject stripe wins over another bloc. With no subject row, the last
+    // membership is the one the alliance wash used to keep.
+    function paintMembership(rows) {
+      var list = rows || [];
+      var subject = subjectMembership(list);
+      if (subject) return subject;
+      return list.length ? list[list.length - 1] : null;
+    }
+
+    function allianceRolePhrase(role, leaderName) {
+      var value = allianceRole(role);
+      var leader = leaderName == null ? "" : String(leaderName);
+      if (value === "leader") return "Leader";
+      if (value === "tributary") return leader ? "Tributary of " + leader : "Tributary";
+      if (value === "protectorate") return leader ? "Protectorate of " + leader : "Protectorate";
+      if (value === "vassal") return leader ? "Vassal · Led by " + leader : "Vassal";
+      return leader ? "Ally · Led by " + leader : "Ally";
+    }
+
+    function equalsConfederation(members) {
+      if (!members || members.length < 2) return false;
+      for (var i = 0; i < members.length; i++) {
+        var role = allianceRole(members[i] && members[i].role);
+        if (role === "leader" || isSubjectRole(role)) return false;
+        if (role !== "ally" && role !== "confederation") return false;
+      }
+      return true;
+    }
+
     function allianceConfederation(spec) {
       var alliances = spec.alliances || [];
       var ownerName = spec.ownerName;
       if (!ownerName) return null;
-      var bloc = null;
-      var role = null;
+      var ownerRows = [];
       for (var i = 0; i < alliances.length; i++) {
         if (!alliances[i] || alliances[i].nation !== ownerName) continue;
-        bloc = alliances[i].bloc;
-        role = String(alliances[i].role || "").toLowerCase();
-        break;
+        ownerRows.push(alliances[i]);
+      }
+      if (subjectMembership(ownerRows)) return null;
+      var bloc = null;
+      var role = null;
+      if (ownerRows.length) {
+        bloc = ownerRows[0].bloc;
+        role = allianceRole(ownerRows[0].role);
       }
       if (!bloc || (role !== "ally" && role !== "confederation")) return null;
       var members = [];
       for (var j = 0; j < alliances.length; j++) {
         if (!alliances[j] || alliances[j].bloc !== bloc) continue;
-        var memberRole = String(alliances[j].role || "").toLowerCase();
-        if (memberRole === "leader" || memberRole === "vassal") return null;
-        if (memberRole !== "ally" && memberRole !== "confederation") return null;
         members.push(alliances[j]);
       }
-      if (members.length < 2) return null;
+      if (!equalsConfederation(members)) return null;
       var colors = spec.memberColors || [];
       if (colors.length < 2) return null;
       return { label: String(bloc), colors: [colors[0], colors[1]], partnerId: null, hall: null };
@@ -263,5 +336,12 @@
       controlledTerritory: controlledTerritory,
       confederationHoldings: confederationHoldings,
       confederationFill: confederationFill,
+      acceptedAllianceRole: acceptedAllianceRole,
+      isSubjectRole: isSubjectRole,
+      indexMemberships: indexMemberships,
+      subjectMembership: subjectMembership,
+      paintMembership: paintMembership,
+      allianceRolePhrase: allianceRolePhrase,
+      equalsConfederation: equalsConfederation,
     };
 });
