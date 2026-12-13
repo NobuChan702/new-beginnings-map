@@ -1,63 +1,76 @@
 bloc,nation,role
-Verillian Empire,Verillian Empire,leader
-Verillian Empire,Ulgaltel,vassal
-Verillian Empire,Valenia,vassal
-Verillian Empire,Onvara,vassal
+Atlantis,Atlantis,leader
+Atlantis,Quador,vassal
+Atlantis,Telbreven,vassal
 Basileia Rhomania,Basileia Rhomania,leader
-Basileia Rhomania,Ethitham,vassal
-Basileia Rhomania,Quaamryn,vassal
-Basileia Rhomania,Zaniorzan,vassal
-Basileia Rhomania,Torshaqua,vassal
-Basileia Rhomania,Morelacai,vassal
-Basileia Rhomania,Galiss,vassal
 Basileia Rhomania,Doronryn,vassal
+Basileia Rhomania,Ethitham,vassal
+Basileia Rhomania,Galiss,vassal
 Basileia Rhomania,Halkas,vassal
 Basileia Rhomania,Ioriss,vassal
+Basileia Rhomania,Morelacai,vassal
+Basileia Rhomania,Onkaspra,vassal
+Basileia Rhomania,Quaamryn,vassal
+Basileia Rhomania,Ruli,vassal
+Basileia Rhomania,Shatel,vassal
+Basileia Rhomania,Torshaqua,vassal
+Basileia Rhomania,Zaniorzan,vassal
+Basileia Rhomania,Caihal,tributary
+Basileia Rhomania,Zanela,tributary
+Great Yuan,Great Yuan,leader
+Great Yuan,Nobarven,vassal
+Halarmira Forest Clans,Halarmira Forest Clans,leader
+Halarmira Forest Clans,Quaven,protectorate
+Holy Order of Eternea,Holy Order of Eternea,leader
+Holy Order of Eternea,Onpraryn,vassal
+Holy Order of Eternea,Rurukas,vassal
+Quaethmor,Quaethmor,leader
+Quaethmor,Issryn,tributary
+Scarlet Empire,Scarlet Empire,leader
+Scarlet Empire,Issru,vassal
+Scarlet Empire,Kaam,vassal
+Scarlet Empire,Pranobka,vassal
+Scarlet Empire,Selvellun,vassal
+Scarlet Empire,Tertelden,vassal
 The Sevarian League,The Sevarian League,leader
 The Sevarian League,Halvenbre,vassal
 The Sevarian League,Kasven,vassal
-Scarlet Empire,Scarlet Empire,leader
-Scarlet Empire,Tertelden,vassal
-Holy Order of Eternea,Holy Order of Eternea,leader
-Holy Order of Eternea,Rurukas,vassal
-Holy Order of Eternea,Onpraryn,vassal
-Great Yuan,Great Yuan,leader
-Great Yuan,Nobarven,vassal
-Atlantis,Atlantis,leader
-Atlantis,Telbreven,vassal
-Atlantis,Quador,vassal
-The Iron North + Zanter,The Iron North,leader
-The Iron North + Zanter,Zanter,ally
-Cold Iron Alliance + Amsurior,Cold Iron Alliance,leader
-Cold Iron Alliance + Amsurior,Amsurior,ally
-Quaethmor + Kasosttel,Quaethmor,leader
-Quaethmor + Kasosttel,Kasosttel,ally
-Quaethmor + Kasosttel,Issryn,vassal
+Valenia,Valenia,leader
+Valenia,Issmiraka,vassal
+Verillian Empire,Verillian Empire,leader
+Verillian Empire,Onvara,vassal
+Verillian Empire,Ulgaltel,vassal
+Verillian Empire,Valenia,vassal
+Quagalsel Compact,Quagalsel,leader
+Quagalsel Compact,Elagaleth,ally
+Quagalsel Compact,Ethkaphe,ally
+Quagalsel Compact,Kali,ally
+Quagalsel Compact,Mormoreth,ally
+Quagalsel Compact,Rynter,ally
 Veleth Compact,Veleth,leader
-Veleth Compact,Velior,ally
 Veleth Compact,Artor,ally
 Veleth Compact,Denam,ally
 Veleth Compact,Mirabresha,ally
-Gaul Compact,Gaul,leader
-Gaul Compact,Lunith,ally
-Gaul Compact,Venshaden,ally
-Gaul Compact,Elaru,ally
-Quagalsel Compact,Quagalsel,leader
-Quagalsel Compact,Kali,ally
-Quagalsel Compact,Elagaleth,ally
-Quagalsel Compact,Ethkaphe,ally
-Quagalsel Compact,Mormoreth,ally
-Quagalsel Compact,Rynter,ally
-Kasventel + Surtelcai,Kasventel,leader
-Kasventel + Surtelcai,Surtelcai,ally
-Itheth + Surar,Itheth,leader
-Itheth + Surar,Surar,ally
+Veleth Compact,Velior,ally
+Cold Iron Alliance + Ethzanlun,Cold Iron Alliance,leader
+Cold Iron Alliance + Ethzanlun,Ethzanlun,ally
 Ethon + Onmorlun,Ethon,leader
 Ethon + Onmorlun,Onmorlun,ally
-Mariorlun + Issselkas,Mariorlun,leader
-Mariorlun + Issselkas,Issselkas,ally
 Galrynul + Ithlun,Galrynul,leader
 Galrynul + Ithlun,Ithlun,ally
-Scarlet Empire,Kaam,vassal
-Scarlet Empire,Issru,vassal
-Cold Iron Alliance + Amsurior,Ethzanlun,ally
+Holy Order of Eternea + Kali,Holy Order of Eternea,leader
+Holy Order of Eternea + Kali,Kali,ally
+Itheth + Surar,Itheth,leader
+Itheth + Surar,Surar,ally
+Kasventel + Surtelcai,Kasventel,leader
+Kasventel + Surtelcai,Surtelcai,ally
+Mariorlun + Issselkas,Mariorlun,leader
+Mariorlun + Issselkas,Issselkas,ally
+Morelacai + Torshaqua,Morelacai,leader
+Morelacai + Torshaqua,Torshaqua,ally
+Scarlet Empire + Issselkas,Scarlet Empire,leader
+Scarlet Empire + Issselkas,Issselkas,ally
+Scarlet Empire + The Sevarian League,Scarlet Empire,leader
+Scarlet Empire + The Sevarian League,The Sevarian League,ally
+The Iron North + Zanter,The Iron North,leader
+The Iron North + Zanter,Zanter,ally
