@@ -161,6 +161,12 @@ def markers_by_province(markers: list[dict]) -> dict[int, list[dict]]:
 def match_end(land: Land, grouped: dict[int, list[dict]], x: float, y: float, nation: int | None) -> dict | None:
     province = land.province_at(x, y)
     cands = grouped.get(province) or []
+    # A marker already at the endpoint wins, even if its nation differs from
+    # the road's: a conquest can change a settlement's owner after the road
+    # was laid, and the road still ends on that settlement.
+    exact = [marker for marker in cands if math.hypot(marker["x"] - x, marker["y"] - y) < 0.02]
+    if exact:
+        return min(exact, key=lambda item: item["name"])
     if nation is not None:
         same = [marker for marker in cands if marker["nation"] == nation]
         if same:
