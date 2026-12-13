@@ -57781,6 +57781,16 @@
    "y": 2293.5,
    "cycle": 0,
    "nation": 75
+  },
+  {
+   "id": "city-2081",
+   "type": "city",
+   "name": "Ononkas",
+   "province": 2081,
+   "x": 8954.5,
+   "y": 3438.5,
+   "cycle": 7,
+   "nation": 21
   }
  ],
  "roads": [

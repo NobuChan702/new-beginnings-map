@@ -1114,6 +1114,194 @@
   {
    "province": 2157,
    "owner": 230
+  },
+  {
+   "province": 871,
+   "owner": 284
+  },
+  {
+   "province": 876,
+   "owner": 284
+  },
+  {
+   "province": 879,
+   "owner": 284
+  },
+  {
+   "province": 892,
+   "owner": 284
+  },
+  {
+   "province": 898,
+   "owner": 284
+  },
+  {
+   "province": 905,
+   "owner": 284
+  },
+  {
+   "province": 1352,
+   "owner": 264
+  },
+  {
+   "province": 2074,
+   "owner": 207
+  },
+  {
+   "province": 2076,
+   "owner": 207
+  },
+  {
+   "province": 2077,
+   "owner": 207
+  },
+  {
+   "province": 2078,
+   "owner": 207
+  },
+  {
+   "province": 2079,
+   "owner": 207
+  },
+  {
+   "province": 2081,
+   "owner": 207
+  },
+  {
+   "province": 2082,
+   "owner": 207
+  },
+  {
+   "province": 2083,
+   "owner": 207
+  },
+  {
+   "province": 2084,
+   "owner": 207
+  },
+  {
+   "province": 2085,
+   "owner": 207
+  },
+  {
+   "province": 2086,
+   "owner": 207
+  },
+  {
+   "province": 2088,
+   "owner": 207
+  },
+  {
+   "province": 2132,
+   "owner": 139
+  },
+  {
+   "province": 2133,
+   "owner": 139
+  },
+  {
+   "province": 2134,
+   "owner": 139
+  },
+  {
+   "province": 2135,
+   "owner": 139
+  },
+  {
+   "province": 2136,
+   "owner": 139
+  },
+  {
+   "province": 2137,
+   "owner": 139
+  },
+  {
+   "province": 2138,
+   "owner": 139
+  },
+  {
+   "province": 2139,
+   "owner": 139
+  },
+  {
+   "province": 2140,
+   "owner": 139
+  },
+  {
+   "province": 2143,
+   "owner": 230
+  },
+  {
+   "province": 2145,
+   "owner": 230
+  },
+  {
+   "province": 2146,
+   "owner": 230
+  },
+  {
+   "province": 2148,
+   "owner": 230
+  },
+  {
+   "province": 2149,
+   "owner": 230
+  },
+  {
+   "province": 2150,
+   "owner": 230
+  },
+  {
+   "province": 2151,
+   "owner": 230
+  },
+  {
+   "province": 2153,
+   "owner": 230
+  },
+  {
+   "province": 2154,
+   "owner": 230
+  },
+  {
+   "province": 2155,
+   "owner": 230
+  },
+  {
+   "province": 2156,
+   "owner": 230
+  },
+  {
+   "province": 2158,
+   "owner": 230
+  },
+  {
+   "province": 2159,
+   "owner": 230
+  },
+  {
+   "province": 2160,
+   "owner": 230
+  },
+  {
+   "province": 2337,
+   "owner": 139
+  },
+  {
+   "province": 2338,
+   "owner": 139
+  },
+  {
+   "province": 2388,
+   "owner": 314
+  },
+  {
+   "province": 2437,
+   "owner": 314
+  },
+  {
+   "province": 2438,
+   "owner": 314
   }
  ],
  "alliances": []

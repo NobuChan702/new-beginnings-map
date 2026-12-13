@@ -2,5 +2,287 @@
  "id": "cycle-7-spring",
  "cycle": 7,
  "season": "Spring",
- "label": "Cycle 7, Spring"
+ "label": "Cycle 7, Spring",
+ "transfers": [
+  {
+   "province": 871,
+   "owner": 156
+  },
+  {
+   "province": 876,
+   "owner": 156
+  },
+  {
+   "province": 879,
+   "owner": 156
+  },
+  {
+   "province": 892,
+   "owner": 156
+  },
+  {
+   "province": 898,
+   "owner": 156
+  },
+  {
+   "province": 905,
+   "owner": 156
+  },
+  {
+   "province": 1352,
+   "owner": 12
+  },
+  {
+   "province": 2074,
+   "owner": 21
+  },
+  {
+   "province": 2075,
+   "owner": 21
+  },
+  {
+   "province": 2076,
+   "owner": 21
+  },
+  {
+   "province": 2077,
+   "owner": 21
+  },
+  {
+   "province": 2078,
+   "owner": 21
+  },
+  {
+   "province": 2079,
+   "owner": 21
+  },
+  {
+   "province": 2080,
+   "owner": 21
+  },
+  {
+   "province": 2081,
+   "owner": 21
+  },
+  {
+   "province": 2082,
+   "owner": 21
+  },
+  {
+   "province": 2083,
+   "owner": 21
+  },
+  {
+   "province": 2084,
+   "owner": 21
+  },
+  {
+   "province": 2085,
+   "owner": 21
+  },
+  {
+   "province": 2086,
+   "owner": 21
+  },
+  {
+   "province": 2087,
+   "owner": 21
+  },
+  {
+   "province": 2088,
+   "owner": 21
+  },
+  {
+   "province": 2089,
+   "owner": 21
+  },
+  {
+   "province": 2090,
+   "owner": 21
+  },
+  {
+   "province": 2091,
+   "owner": 21
+  },
+  {
+   "province": 2132,
+   "owner": 217
+  },
+  {
+   "province": 2133,
+   "owner": 217
+  },
+  {
+   "province": 2134,
+   "owner": 217
+  },
+  {
+   "province": 2135,
+   "owner": 217
+  },
+  {
+   "province": 2136,
+   "owner": 217
+  },
+  {
+   "province": 2137,
+   "owner": 217
+  },
+  {
+   "province": 2138,
+   "owner": 217
+  },
+  {
+   "province": 2139,
+   "owner": 217
+  },
+  {
+   "province": 2140,
+   "owner": 217
+  },
+  {
+   "province": 2143,
+   "owner": 207
+  },
+  {
+   "province": 2145,
+   "owner": 207
+  },
+  {
+   "province": 2146,
+   "owner": 207
+  },
+  {
+   "province": 2147,
+   "owner": 207
+  },
+  {
+   "province": 2148,
+   "owner": 207
+  },
+  {
+   "province": 2149,
+   "owner": 207
+  },
+  {
+   "province": 2150,
+   "owner": 207
+  },
+  {
+   "province": 2151,
+   "owner": 207
+  },
+  {
+   "province": 2153,
+   "owner": 207
+  },
+  {
+   "province": 2154,
+   "owner": 207
+  },
+  {
+   "province": 2155,
+   "owner": 207
+  },
+  {
+   "province": 2156,
+   "owner": 207
+  },
+  {
+   "province": 2157,
+   "owner": 207
+  },
+  {
+   "province": 2158,
+   "owner": 207
+  },
+  {
+   "province": 2159,
+   "owner": 207
+  },
+  {
+   "province": 2160,
+   "owner": 207
+  },
+  {
+   "province": 2337,
+   "owner": 217
+  },
+  {
+   "province": 2338,
+   "owner": 217
+  },
+  {
+   "province": 2377,
+   "owner": 108
+  },
+  {
+   "province": 2384,
+   "owner": 108
+  },
+  {
+   "province": 2388,
+   "owner": 108
+  },
+  {
+   "province": 2437,
+   "owner": 108
+  },
+  {
+   "province": 2438,
+   "owner": 108
+  }
+ ],
+ "occupations": [
+  {
+   "province": 950,
+   "occupier": 40,
+   "war": "Miradorpra-Nobgamar"
+  },
+  {
+   "province": 1345,
+   "occupier": 12,
+   "war": "Marbre-Torvonob"
+  },
+  {
+   "province": 2070,
+   "occupier": 278,
+   "war": "Gaka-Mormoreth"
+  },
+  {
+   "province": 3055,
+   "occupier": 37,
+   "war": "Valenia-Halryn"
+  },
+  {
+   "province": 1142,
+   "occupier": 25,
+   "war": "Basileia Rhomania-Velior"
+  },
+  {
+   "province": 1192,
+   "occupier": 25,
+   "war": "Basileia Rhomania-Velior"
+  },
+  {
+   "province": 1662,
+   "occupier": 23,
+   "war": "Holy Empire of Sanbreque-Quagalsel"
+  },
+  {
+   "province": 1721,
+   "occupier": 128,
+   "war": "Kingdom of Foxglade-Toriortel"
+  },
+  {
+   "province": 2955,
+   "occupier": 37,
+   "war": "Valenia-Elaru"
+  },
+  {
+   "province": 3010,
+   "occupier": 21,
+   "war": "Verillian Empire-Gaul"
+  }
+ ]
 }

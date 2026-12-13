@@ -14913,7 +14913,7 @@
      "max": 2
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -14925,14 +14925,18 @@
     "Lumber Camp",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "403-A",
      "name": "Ithethithethitheth",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "403-B",
@@ -15166,7 +15170,7 @@
      "max": 2
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -15178,14 +15182,18 @@
     "Lumber Camp",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "407-A",
      "name": "Ethonethon",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "407-B",
@@ -25068,7 +25076,7 @@
      "max": 2
     },
     "Market": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Fort": {
@@ -25091,14 +25099,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Market"
+   ],
    "sectors": [
     {
      "sector": "572-A",
      "name": "Lunisslu",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Market"
+     ]
     },
     {
      "sector": "572-B",
@@ -27928,8 +27940,8 @@
    ]
   },
   "871": {
-   "nation_id": 284,
-   "nation": "Shashazan",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -28234,8 +28246,8 @@
    ]
   },
   "876": {
-   "nation_id": 284,
-   "nation": "Shashazan",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -28425,8 +28437,8 @@
    ]
   },
   "879": {
-   "nation_id": 284,
-   "nation": "Shashazan",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -29191,9 +29203,9 @@
    ]
   },
   "892": {
-   "nation_id": 284,
-   "nation": "Shashazan",
-   "capital": true,
+   "nation_id": 156,
+   "nation": "Great Yuan",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -29569,8 +29581,8 @@
    ]
   },
   "898": {
-   "nation_id": 284,
-   "nation": "Shashazan",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -30001,8 +30013,8 @@
    ]
   },
   "905": {
-   "nation_id": 284,
-   "nation": "Shashazan",
+   "nation_id": 156,
+   "nation": "Great Yuan",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -41794,7 +41806,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -41805,14 +41817,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "1182-A",
      "name": "Venkas",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "1182-B",
@@ -50289,7 +50305,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -50300,14 +50316,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "1344-A",
      "name": "Zanethzaneth",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "1344-B",
@@ -50749,8 +50769,8 @@
    ]
   },
   "1352": {
-   "nation_id": 264,
-   "nation": "Torvonob",
+   "nation_id": 12,
+   "nation": "Marbre",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62733,7 +62753,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -62744,14 +62764,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "1544-A",
      "name": "Rostmi",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "1544-B",
@@ -77389,7 +77413,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -77416,14 +77440,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Farm"
+   ],
    "sectors": [
     {
      "sector": "1916-A",
      "name": "Galrygal",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Farm"
+     ]
     },
     {
      "sector": "1916-B",
@@ -86063,8 +86091,8 @@
    ]
   },
   "2074": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86128,8 +86156,8 @@
    ]
   },
   "2075": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86184,8 +86212,8 @@
    ]
   },
   "2076": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86249,8 +86277,8 @@
    ]
   },
   "2077": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86317,8 +86345,8 @@
    ]
   },
   "2078": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86376,8 +86404,8 @@
    ]
   },
   "2079": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86440,8 +86468,8 @@
    ]
   },
   "2080": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86499,9 +86527,9 @@
    ]
   },
   "2081": {
-   "nation_id": 207,
-   "nation": "Onvara",
-   "capital": true,
+   "nation_id": 21,
+   "nation": "Verillian Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -86575,8 +86603,8 @@
    ]
   },
   "2082": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86638,8 +86666,8 @@
    ]
   },
   "2083": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86701,8 +86729,8 @@
    ]
   },
   "2084": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86764,8 +86792,8 @@
    ]
   },
   "2085": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86832,8 +86860,8 @@
    ]
   },
   "2086": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -86891,8 +86919,8 @@
    ]
   },
   "2087": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "town",
    "limits": {
@@ -86958,8 +86986,8 @@
    ]
   },
   "2088": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -87017,8 +87045,8 @@
    ]
   },
   "2089": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -87076,8 +87104,8 @@
    ]
   },
   "2090": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -87135,8 +87163,8 @@
    ]
   },
   "2091": {
-   "nation_id": 207,
-   "nation": "Onvara",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -87724,7 +87752,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -87735,14 +87763,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "2101-A",
      "name": "Terryn",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "2101-B",
@@ -89414,8 +89446,8 @@
    ]
   },
   "2132": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89466,8 +89498,8 @@
    ]
   },
   "2133": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89525,8 +89557,8 @@
    ]
   },
   "2134": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89584,9 +89616,9 @@
    ]
   },
   "2135": {
-   "nation_id": 139,
-   "nation": "Terselar",
-   "capital": true,
+   "nation_id": 217,
+   "nation": "Rynith",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -89650,8 +89682,8 @@
    ]
   },
   "2136": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89709,8 +89741,8 @@
    ]
   },
   "2137": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89768,8 +89800,8 @@
    ]
   },
   "2138": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89827,8 +89859,8 @@
    ]
   },
   "2139": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89886,8 +89918,8 @@
    ]
   },
   "2140": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -89945,8 +89977,8 @@
    ]
   },
   "2143": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90067,8 +90099,8 @@
    ]
   },
   "2145": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90126,8 +90158,8 @@
    ]
   },
   "2146": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90178,8 +90210,8 @@
    ]
   },
   "2147": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90237,8 +90269,8 @@
    ]
   },
   "2148": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90296,8 +90328,8 @@
    ]
   },
   "2149": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90355,8 +90387,8 @@
    ]
   },
   "2150": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90407,8 +90439,8 @@
    ]
   },
   "2151": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90527,8 +90559,8 @@
    ]
   },
   "2153": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90586,8 +90618,8 @@
    ]
   },
   "2154": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90645,8 +90677,8 @@
    ]
   },
   "2155": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90704,8 +90736,8 @@
    ]
   },
   "2156": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90756,8 +90788,8 @@
    ]
   },
   "2157": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": true,
    "largest_settlement": "town",
    "limits": {
@@ -90822,8 +90854,8 @@
    ]
   },
   "2158": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90874,8 +90906,8 @@
    ]
   },
   "2159": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -90933,8 +90965,8 @@
    ]
   },
   "2160": {
-   "nation_id": 230,
-   "nation": "Onmorela",
+   "nation_id": 207,
+   "nation": "Onvara",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -101866,8 +101898,8 @@
    ]
   },
   "2337": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -101925,8 +101957,8 @@
    ]
   },
   "2338": {
-   "nation_id": 139,
-   "nation": "Terselar",
+   "nation_id": 217,
+   "nation": "Rynith",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -103075,7 +103107,7 @@
      "max": 1
     },
     "Mine": {
-     "built": 0,
+     "built": 1,
      "max": 2
     }
    },
@@ -103086,14 +103118,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Mine"
+   ],
    "sectors": [
     {
      "sector": "2357-A",
      "name": "Armarar",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Mine"
+     ]
     },
     {
      "sector": "2357-B",
@@ -104978,8 +105014,8 @@
    ]
   },
   "2388": {
-   "nation_id": 314,
-   "nation": "Brezaniss",
+   "nation_id": 108,
+   "nation": "Velden",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -108079,8 +108115,8 @@
    ]
   },
   "2437": {
-   "nation_id": 314,
-   "nation": "Brezaniss",
+   "nation_id": 108,
+   "nation": "Velden",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -108147,9 +108183,9 @@
    ]
   },
   "2438": {
-   "nation_id": 314,
-   "nation": "Brezaniss",
-   "capital": true,
+   "nation_id": 108,
+   "nation": "Velden",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {

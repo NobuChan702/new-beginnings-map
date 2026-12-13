@@ -10433,6 +10433,69 @@
    "cycle": 6,
    "count": 1,
    "season": "Autumn"
+  },
+  {
+   "province": 403,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 407,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 572,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1182,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1344,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1544,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 1916,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2101,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
+  },
+  {
+   "province": 2357,
+   "type": "Mine",
+   "cycle": 7,
+   "count": 1,
+   "season": "Spring"
   }
  ]
 }
