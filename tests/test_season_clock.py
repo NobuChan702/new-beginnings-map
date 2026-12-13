@@ -94,7 +94,7 @@ class SeasonClockTests(unittest.TestCase):
         self.assertEqual(right["season"], "Opening")
         self.assertEqual(right["cycle"], left["cycle"] + 1)
 
-    def test_history_labels_match_the_year_rule(self) -> None:
+    def test_history_labels_match_the_season_rule(self) -> None:
         history = ROOT / "data" / "history"
         index = json.loads((history / "index.json").read_text(encoding="utf-8"))
         for name in index:
@@ -102,7 +102,7 @@ class SeasonClockTests(unittest.TestCase):
             cycle = int(snap["cycle"])
             if cycle < 1:
                 continue
-            self.assertEqual(snap["label"], f"Cycle {cycle} ({1099 + cycle})")
+            self.assertEqual(snap["label"], f"Cycle {cycle}, {snap['season']}")
 
     def test_cli_json_for_a_fixed_instant(self) -> None:
         from io import StringIO
