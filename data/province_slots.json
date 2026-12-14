@@ -46378,8 +46378,8 @@
    ]
   },
   "1262": {
-   "nation_id": 304,
-   "nation": "Shasureth",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -61175,9 +61175,9 @@
    ]
   },
   "1517": {
-   "nation_id": 304,
-   "nation": "Shasureth",
-   "capital": true,
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -62384,8 +62384,8 @@
    ]
   },
   "1537": {
-   "nation_id": 304,
-   "nation": "Shasureth",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -65505,8 +65505,8 @@
    ]
   },
   "1614": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67106,8 +67106,8 @@
    ]
   },
   "1638": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67237,8 +67237,8 @@
    ]
   },
   "1640": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -67760,8 +67760,8 @@
    ]
   },
   "1648": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -68670,8 +68670,8 @@
    ]
   },
   "1662": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69119,8 +69119,8 @@
    ]
   },
   "1669": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -69639,9 +69639,9 @@
    ]
   },
   "1677": {
-   "nation_id": 308,
-   "nation": "Quagalsel",
-   "capital": true,
+   "nation_id": 23,
+   "nation": "Holy Empire of Sanbreque",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -71428,8 +71428,8 @@
    ]
   },
   "1721": {
-   "nation_id": 161,
-   "nation": "Toriortel",
+   "nation_id": 128,
+   "nation": "Kingdom of Foxglade",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -71492,8 +71492,8 @@
    ]
   },
   "1722": {
-   "nation_id": 161,
-   "nation": "Toriortel",
+   "nation_id": 128,
+   "nation": "Kingdom of Foxglade",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -71556,8 +71556,8 @@
    ]
   },
   "1723": {
-   "nation_id": 161,
-   "nation": "Toriortel",
+   "nation_id": 128,
+   "nation": "Kingdom of Foxglade",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -71741,8 +71741,8 @@
    ]
   },
   "1726": {
-   "nation_id": 161,
-   "nation": "Toriortel",
+   "nation_id": 128,
+   "nation": "Kingdom of Foxglade",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
