@@ -121721,8 +121721,8 @@
    ]
   },
   "2945": {
-   "nation_id": 287,
-   "nation": "Elaru",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122331,8 +122331,8 @@
    ]
   },
   "2955": {
-   "nation_id": 287,
-   "nation": "Elaru",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -122579,9 +122579,9 @@
    ]
   },
   "2959": {
-   "nation_id": 287,
-   "nation": "Elaru",
-   "capital": true,
+   "nation_id": 37,
+   "nation": "Valenia",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -123188,8 +123188,8 @@
    ]
   },
   "2969": {
-   "nation_id": 287,
-   "nation": "Elaru",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123784,8 +123784,8 @@
    ]
   },
   "2979": {
-   "nation_id": 287,
-   "nation": "Elaru",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -123892,8 +123892,8 @@
    ]
   },
   "2981": {
-   "nation_id": 287,
-   "nation": "Elaru",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124078,9 +124078,9 @@
    ]
   },
   "3010": {
-   "nation_id": 135,
-   "nation": "Gaul",
-   "capital": true,
+   "nation_id": 21,
+   "nation": "Verillian Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -124459,8 +124459,8 @@
    ]
   },
   "3016": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124527,8 +124527,8 @@
    ]
   },
   "3017": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124643,8 +124643,8 @@
    ]
   },
   "3019": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124702,8 +124702,8 @@
    ]
   },
   "3020": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -124761,8 +124761,8 @@
    ]
   },
   "3021": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -125001,8 +125001,8 @@
    ]
   },
   "3025": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -125307,8 +125307,8 @@
    ]
   },
   "3030": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -125489,8 +125489,8 @@
    ]
   },
   "3036": {
-   "nation_id": 135,
-   "nation": "Gaul",
+   "nation_id": 21,
+   "nation": "Verillian Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {

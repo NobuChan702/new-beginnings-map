@@ -857,21 +857,21 @@ Elaquamira,999,Qua,village,no,999-C
 Elaquamira,1005,Elaquamira,capital,yes,1005-A
 Elaquamira,1005,Mi,town,no,1005-B
 Elaquamira,1005,Elami,village,no,1005-C
-Elaru,2945,Ruelaruela,city,no,2945-A
-Elaru,2945,Elaruelaru,town,no,2945-B
-Elaru,2955,Elaruelaruela,city,no,2955-A
-Elaru,2955,Ela,town,no,2955-B
-Elaru,2955,Elaelaela,village,no,2955-C
-Elaru,2959,Elaru,capital,yes,2959-A
-Elaru,2959,Elaruela,town,no,2959-B
-Elaru,2959,Elaelaru,village,no,2959-C
-Elaru,2969,Ruru,city,no,2969-A
-Elaru,2969,Ru,town,no,2969-B
-Elaru,2979,Ruela,city,no,2979-A
-Elaru,2979,Ruelaru,town,no,2979-B
-Elaru,2981,Ruelaruelaru,city,no,2981-A
-Elaru,2981,Elaela,town,no,2981-B
-Elaru,2981,Elaruru,village,no,2981-C
+Valenia,2945,Ruelaruela,city,no,2945-A
+Valenia,2945,Elaruelaru,town,no,2945-B
+Valenia,2955,Elaruelaruela,city,no,2955-A
+Valenia,2955,Ela,town,no,2955-B
+Valenia,2955,Elaelaela,village,no,2955-C
+Valenia,2959,Elaru,capital,yes,2959-A
+Valenia,2959,Elaruela,town,no,2959-B
+Valenia,2959,Elaelaru,village,no,2959-C
+Valenia,2969,Ruru,city,no,2969-A
+Valenia,2969,Ru,town,no,2969-B
+Valenia,2979,Ruela,city,no,2979-A
+Valenia,2979,Ruelaru,town,no,2979-B
+Valenia,2981,Ruelaruelaru,city,no,2981-A
+Valenia,2981,Elaela,town,no,2981-B
+Valenia,2981,Elaruru,village,no,2981-C
 Terra Dominuram Equus,1367,Etharetharethar,city,no,1367-A
 Terra Dominuram Equus,1367,Etharethar,town,no,1367-B
 Terra Dominuram Equus,1384,Etharethar,city,no,1384-A
@@ -1319,30 +1319,30 @@ Gatel,1462,Gatelgatel,town,no,1462-B
 Gatel,1467,Telgatelga,city,no,1467-A
 Gatel,1467,Gagaga,town,no,1467-B
 Gatel,1467,Telgaga,village,no,1467-C
-Gaul,3010,Gaul,capital,yes,3010-A
-Gaul,3010,Gaulgaul,town,no,3010-B
-Gaul,3010,Gaulgaulgaul,village,no,3010-C
-Gaul,3016,Gaulgaulgaul,city,no,3016-A
-Gaul,3016,Gaulgaulgaulgaul,town,no,3016-B
-Gaul,3016,Gaulgaulgaul,village,no,3016-C
-Gaul,3017,Gaulgaulgaul,city,no,3017-A
-Gaul,3017,Gaulgaulgaul,town,no,3017-B
-Gaul,3019,Gaulgaulgaulgaul,city,no,3019-A
-Gaul,3019,Gaulgaul,town,no,3019-B
-Gaul,3019,Gaulgaulgaul,village,no,3019-C
-Gaul,3020,Gaulgaulgaul,city,no,3020-A
-Gaul,3020,Gaulgaulgaul,town,no,3020-B
-Gaul,3020,Gaulgaul,village,no,3020-C
-Gaul,3021,Gaulgaul,city,no,3021-A
-Gaul,3021,Gaulgaulgaul,town,no,3021-B
-Gaul,3025,Gaulgaulgaulgaul,city,no,3025-A
-Gaul,3025,Gaulgaulgaul,town,no,3025-B
-Gaul,3030,Gaulgaul,city,no,3030-A
-Gaul,3030,Gaulgaul,town,no,3030-B
-Gaul,3030,Gaulgaul,village,no,3030-C
-Gaul,3036,Gaulgaul,city,no,3036-A
-Gaul,3036,Gaulgaulgaul,town,no,3036-B
-Gaul,3036,Gaulgaul,village,no,3036-C
+Verillian Empire,3010,Gaul,capital,yes,3010-A
+Verillian Empire,3010,Gaulgaul,town,no,3010-B
+Verillian Empire,3010,Gaulgaulgaul,village,no,3010-C
+Verillian Empire,3016,Gaulgaulgaul,city,no,3016-A
+Verillian Empire,3016,Gaulgaulgaulgaul,town,no,3016-B
+Verillian Empire,3016,Gaulgaulgaul,village,no,3016-C
+Verillian Empire,3017,Gaulgaulgaul,city,no,3017-A
+Verillian Empire,3017,Gaulgaulgaul,town,no,3017-B
+Verillian Empire,3019,Gaulgaulgaulgaul,city,no,3019-A
+Verillian Empire,3019,Gaulgaul,town,no,3019-B
+Verillian Empire,3019,Gaulgaulgaul,village,no,3019-C
+Verillian Empire,3020,Gaulgaulgaul,city,no,3020-A
+Verillian Empire,3020,Gaulgaulgaul,town,no,3020-B
+Verillian Empire,3020,Gaulgaul,village,no,3020-C
+Verillian Empire,3021,Gaulgaul,city,no,3021-A
+Verillian Empire,3021,Gaulgaulgaul,town,no,3021-B
+Verillian Empire,3025,Gaulgaulgaulgaul,city,no,3025-A
+Verillian Empire,3025,Gaulgaulgaul,town,no,3025-B
+Verillian Empire,3030,Gaulgaul,city,no,3030-A
+Verillian Empire,3030,Gaulgaul,town,no,3030-B
+Verillian Empire,3030,Gaulgaul,village,no,3030-C
+Verillian Empire,3036,Gaulgaul,city,no,3036-A
+Verillian Empire,3036,Gaulgaulgaul,town,no,3036-B
+Verillian Empire,3036,Gaulgaul,village,no,3036-C
 Halarmira,339,Halarmira,capital,yes,339-A
 Halarmira,339,Ha,town,no,339-B
 Basileia Rhomania,482,Adrianopolis,city,no,482-A
