@@ -537,7 +537,7 @@ def _sheet_records(rows: list[dict], table: dict) -> list[dict]:
 def _queue_records(orders: list[dict], table: dict) -> list[dict]:
     records = []
     for order in orders:
-        if order.get("status") == "cancelled":
+        if order.get("status") in {"cancelled", "disbanded"}:
             continue
         source = str(order.get("source") or "")
         records.append(
