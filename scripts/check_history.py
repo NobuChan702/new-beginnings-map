@@ -601,11 +601,11 @@ def check_alliances(nations):
         xy = nation.get("capital_xy") or [0, 0]
         if anchor_secret(box, xy):
             fail(f"alliances.csv:{index}: nation {nation_name} is west of the fog line")
-        if role not in ("leader", "ally", "vassal"):
-            fail(f"alliances.csv:{index}: role must be leader, ally, or vassal")
-        if nation_name in seen:
-            fail(f"alliances.csv:{index}: {nation_name} is already in a bloc")
-        seen.add(nation_name)
+        if role not in ("leader", "ally", "vassal", "tributary", "protectorate"):
+            fail(f"alliances.csv:{index}: role must be leader, ally, vassal, tributary, or protectorate")
+        if (bloc, nation_name) in seen:
+            fail(f"alliances.csv:{index}: {nation_name} is already in bloc {bloc}")
+        seen.add((bloc, nation_name))
 
 
 def check_province_slots(provinces):
