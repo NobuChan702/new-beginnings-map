@@ -207,7 +207,7 @@ def _whole(value, where: str) -> int:
 
 
 def fold_orders(rows: list[dict], table: dict, clock: dict, index: dict | None) -> tuple[list[dict], list[str]]:
-    """Collapse order lines and later complete/cancel lines. Finish is recomputed."""
+    """Collapse order lines and later complete/cancel/disband lines. Finish is recomputed."""
     warnings: list[str] = []
     orders: dict[str, dict] = {}
     sequence: list[str] = []
@@ -263,15 +263,15 @@ def fold_orders(rows: list[dict], table: dict, clock: dict, index: dict | None) 
             }
             sequence.append(ident)
             continue
-        if kind in {"complete", "cancel"}:
+        if kind in {"complete", "cancel", "disband"}:
             if ident not in orders:
                 raise ValueError(f"{where} {kind} has no order {ident}")
-            orders[ident]["status"] = "completed" if kind == "complete" else "cancelled"
+            orders[ident]["status"] = {"complete": "completed", "cancel": "cancelled", "disband": "disbanded"}[kind]
             note = str(row.get("note") or "").strip()
             if note:
                 orders[ident]["status_note"] = note
             continue
-        raise ValueError(f"{where} kind {kind!r} is not order, complete, or cancel")
+        raise ValueError(f"{where} kind {kind!r} is not order, complete, cancel, or disband")
     return [orders[ident] for ident in sequence], warnings
 
 
@@ -489,7 +489,7 @@ def add_order(
 
 
 def mark_order(ledger: Path, data_dir: Path, ident: str, kind: str, note: str, dry_run: bool, index: dict | None) -> str:
-    if kind not in {"complete", "cancel"}:
+    if kind not in {"complete", "cancel", "disband"}:
         raise ValueError(f"unknown mark {kind}")
     orders, warnings = load_orders(ledger, data_dir, index)
     for warning in warnings:
@@ -502,7 +502,7 @@ def mark_order(ledger: Path, data_dir: Path, ident: str, kind: str, note: str, d
     record = {"id": ident, "kind": kind}
     if note:
         record["note"] = note
-    status = "completed" if kind == "complete" else "cancelled"
+    status = {"complete": "completed", "cancel": "cancelled", "disband": "disbanded"}[kind]
     text = f"{ident}\t{status}"
     if dry_run:
         return text + "\n(dry-run: not writing)"

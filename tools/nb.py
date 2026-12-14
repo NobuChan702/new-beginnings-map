@@ -2660,6 +2660,11 @@ def build_parser() -> argparse.ArgumentParser:
     builds_cancel.add_argument("--note", default="", help="Why it was cancelled.")
     builds_cancel.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the mark and do not write it.")
     builds_cancel.set_defaults(func=cmd_builds_mark, mark="cancel")
+    builds_disband = builds_sub.add_parser("disband", help="Mark an open order disbanded: the force was raised and stood down. Appends a line.")
+    builds_disband.add_argument("order_id", help="Order id, such as b-0001.")
+    builds_disband.add_argument("--note", default="", help="Why it was disbanded.")
+    builds_disband.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Print the mark and do not write it.")
+    builds_disband.set_defaults(func=cmd_builds_mark, mark="disband")
     builds_import = builds_sub.add_parser(
         "import-buildings",
         help="Append buildings-current.csv rows to the private queue. Identical rows are skipped. Impossible completions are flagged and left as written.",
@@ -2700,7 +2705,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     ledger_sub = ledger.add_subparsers(dest="ledger_cmd", required=True)
     ledger_add = ledger_sub.add_parser("add", help="Append one income, spend, loss, capture, trade, adjustment, or opening.")
-    ledger_add.add_argument("--kind", required=True, choices=["opening", "income", "spend", "loss", "capture", "trade", "adjustment"])
+    ledger_add.add_argument("--kind", required=True, choices=["opening", "income", "spend", "loss", "capture", "trade", "adjustment", "war", "annexation"])
     ledger_add.add_argument("--nation", required=True)
     ledger_add.add_argument("--resource", required=True, help="gold, food, timber, iron, research, or another name.")
     ledger_add.add_argument("--amount", required=True, help="Whole number. Spend and loss are magnitudes. Trade and adjustment are signed.")

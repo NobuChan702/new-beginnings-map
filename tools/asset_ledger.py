@@ -7,6 +7,12 @@ Amounts on spend and loss are magnitudes: 40 gold spent removes 40. Income
 and capture add a positive amount. Trade and adjustment use a signed amount.
 The balance is the opening plus those deltas. A stored finish or a rewritten
 line is never required.
+
+War and annexation lines are written by the seasonal passes. An annexation
+line carries the annexed nation's stock passing to the annexer, signed as
+written. A war line's goods amounts are signed as written (spoils taken are
+positive), while a war line's manpower amount is the count of men lost,
+removed from the pool at its magnitude whatever sign the pass wrote it with.
 """
 
 from __future__ import annotations
@@ -24,10 +30,10 @@ import private_ledger
 import province_counts
 
 RESOURCES_NAME = "ledger_resources.json"
-KINDS = ("opening", "income", "spend", "loss", "capture", "trade", "adjustment")
+KINDS = ("opening", "income", "spend", "loss", "capture", "trade", "adjustment", "war", "annexation")
 INFLOWS = {"income", "capture"}
 OUTFLOWS = {"spend", "loss"}
-SIGNED = {"trade", "adjustment"}
+SIGNED = {"trade", "adjustment", "annexation"}
 
 NATION_HEADERS = ("nation_id", "nation", "short_name", "name", "player", "id", "short")
 RESOURCE_HEADERS = ("resource", "item", "good")
@@ -83,7 +89,7 @@ def parse_amount(value, where: str) -> int:
     return sign * int(text)
 
 
-def signed_delta(kind: str, amount: int, where: str) -> int:
+def signed_delta(kind: str, amount: int, where: str, resource: str = "") -> int:
     if kind in INFLOWS:
         if amount <= 0:
             raise ValueError(f"{where} {kind} amount must be positive")
@@ -93,6 +99,12 @@ def signed_delta(kind: str, amount: int, where: str) -> int:
             raise ValueError(f"{where} {kind} amount must not be zero")
         return -abs(amount)
     if kind == "opening":
+        return amount
+    if kind == "war":
+        if amount == 0:
+            raise ValueError(f"{where} {kind} amount must not be zero")
+        if str(resource).strip().casefold() == "manpower":
+            return -abs(amount)
         return amount
     if kind in SIGNED:
         if amount == 0:
@@ -146,7 +158,7 @@ def fold_events(rows: list[dict], clock: dict, resources: dict, index: dict | No
         seen_ids.add(ident)
         resource = canon_resource(str(row.get("resource") or ""), resources)
         amount = parse_amount(row.get("amount"), where)
-        delta = signed_delta(kind, amount, where)
+        delta = signed_delta(kind, amount, where, resource)
         key, display = build_queue.canon_pair(str(row.get("nation") or ""), index, where)
         displays.setdefault(key, display)
         if kind == "opening":
@@ -429,7 +441,7 @@ def add_event(
         raise ValueError(
             f"{nation} already has an opening {canon} balance. Corrections are adjustment lines."
         )
-    signed_delta(kind_name, amount, "ledger add")
+    signed_delta(kind_name, amount, "ledger add", canon)
     ident = private_ledger.next_id(private_ledger.read_jsonl(path), "e")
     record = {
         "id": ident,
@@ -444,7 +456,7 @@ def add_event(
     }
     if placed.get("date"):
         record["date"] = placed["date"]
-    delta = signed_delta(kind_name, int(amount), "ledger add")
+    delta = signed_delta(kind_name, int(amount), "ledger add", canon)
     text = (
         f"{ident}\t{kind_name}\t{str(nation).strip()}\t{canon}\t{delta:+d}\t"
         f"Cycle {placed['cycle']} {placed['season']}\t{build_queue._clean(reason)}"

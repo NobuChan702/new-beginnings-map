@@ -216,6 +216,86 @@ class LedgerMathTests(unittest.TestCase):
         self.assertNotIn("timber", text.split("nation\tresource")[1])
 
 
+class PassKindTests(unittest.TestCase):
+    """The seasonal passes write war, annexation and disband lines.
+
+    Summer wrote casualty amounts negative and Autumn wrote them positive;
+    both state the same before/after in their reasons, so a war manpower
+    amount is the count of men lost either way. Goods on war lines and
+    annexation amounts are signed as written.
+    """
+
+    def _events(self, extra: list[dict]) -> list[dict]:
+        rows = [
+            {"id": "e-pk-1", "kind": "opening", "nation": "Redexample", "resource": "manpower", "amount": 1000, "cycle": 1, "season": "Spring", "reason": "FAKE seed", "source": "tests"},
+            {"id": "e-pk-2", "kind": "opening", "nation": "Redexample", "resource": "gold", "amount": 100, "cycle": 1, "season": "Spring", "reason": "FAKE seed", "source": "tests"},
+        ] + extra
+        return asset_ledger.fold_events(rows, CLOCK, RESOURCES, None)
+
+    def _balance(self, events: list[dict], resource: str) -> int:
+        key = (7, season_clock.season_index(CLOCK, "Winter"))
+        return asset_ledger.balances(events, key)[("redexample", resource)]
+
+    def test_war_manpower_negative_amount_is_a_loss(self) -> None:
+        events = self._events([
+            {"id": "e-pk-3", "kind": "war", "nation": "Redexample", "resource": "manpower", "amount": -300, "cycle": 7, "season": "Summer", "reason": "FAKE casualties", "source": "tests"},
+        ])
+        self.assertEqual(self._balance(events, "manpower"), 700)
+
+    def test_war_manpower_positive_amount_is_the_same_loss(self) -> None:
+        events = self._events([
+            {"id": "e-pk-3", "kind": "war", "nation": "Redexample", "resource": "manpower", "amount": 300, "cycle": 7, "season": "Autumn", "reason": "FAKE casualties", "source": "tests"},
+        ])
+        self.assertEqual(self._balance(events, "manpower"), 700)
+
+    def test_war_goods_are_signed_as_written(self) -> None:
+        events = self._events([
+            {"id": "e-pk-3", "kind": "war", "nation": "Redexample", "resource": "gold", "amount": 291, "cycle": 7, "season": "Summer", "reason": "FAKE spoils", "source": "tests"},
+            {"id": "e-pk-4", "kind": "war", "nation": "Redexample", "resource": "gold", "amount": -20, "cycle": 7, "season": "Autumn", "reason": "FAKE war cost", "source": "tests"},
+        ])
+        self.assertEqual(self._balance(events, "gold"), 371)
+
+    def test_annexation_amounts_are_signed_as_written(self) -> None:
+        events = self._events([
+            {"id": "e-pk-3", "kind": "annexation", "nation": "Redexample", "resource": "gold", "amount": 143, "cycle": 7, "season": "Summer", "reason": "FAKE stock passes", "source": "tests"},
+        ])
+        self.assertEqual(self._balance(events, "gold"), 243)
+
+    def test_war_and_annexation_refuse_a_zero_amount(self) -> None:
+        for kind in ("war", "annexation"):
+            with self.assertRaises(ValueError):
+                asset_ledger.signed_delta(kind, 0, "tests", "gold")
+
+    def test_a_disband_line_closes_its_order_as_disbanded(self) -> None:
+        rows = [
+            {"id": "b-pk-1", "kind": "order", "nation": "Redexample", "item": "Farm", "qty": 1, "location": "capital 1", "cycle": 1, "season": "Spring"},
+            {"id": "b-pk-1", "kind": "disband", "nation": "Redexample", "note": "FAKE stood down"},
+        ]
+        orders, _warnings = build_queue.fold_orders(rows, CLASSES, CLOCK, None)
+        self.assertEqual([order["status"] for order in orders], ["disbanded"])
+
+    def test_a_disband_line_without_an_order_is_refused(self) -> None:
+        rows = [{"id": "b-pk-9", "kind": "disband", "nation": "Redexample", "note": "FAKE"}]
+        with self.assertRaises(ValueError) as ctx:
+            build_queue.fold_orders(rows, CLASSES, CLOCK, None)
+        self.assertIn("no order", str(ctx.exception))
+
+    def test_the_cli_accepts_the_pass_kinds(self) -> None:
+        out = StringIO()
+        with redirect_stdout(out):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["ledger", "add", "--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("war", out.getvalue())
+        self.assertIn("annexation", out.getvalue())
+        out = StringIO()
+        with redirect_stdout(out):
+            with self.assertRaises(SystemExit) as ctx:
+                nb.main(["builds", "--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        self.assertIn("disband", out.getvalue())
+
+
 class CommandTests(unittest.TestCase):
     def setUp(self) -> None:
         self.tmp = Path(tempfile.mkdtemp())
