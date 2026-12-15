@@ -7089,7 +7089,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -7108,7 +7108,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -7117,7 +7116,8 @@
     "Mine",
     "Mine",
     "Market",
-    "Lumber Camp"
+    "Lumber Camp",
+    "Fort"
    ],
    "sectors": [
     {
@@ -7130,7 +7130,8 @@
       "Mine",
       "Mine",
       "Market",
-      "Lumber Camp"
+      "Lumber Camp",
+      "Fort"
      ]
     },
     {
@@ -7243,7 +7244,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -7262,7 +7263,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -7270,7 +7270,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Lumber Camp"
+    "Lumber Camp",
+    "Fort"
    ],
    "sectors": [
     {
@@ -7282,7 +7283,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Lumber Camp"
+      "Lumber Camp",
+      "Fort"
      ]
     },
     {
@@ -31582,7 +31584,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -31597,14 +31599,14 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road"
    ],
    "built": [
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -31616,7 +31618,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -37026,7 +37029,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -37045,7 +37048,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -37054,7 +37056,8 @@
     "Mine",
     "Mine",
     "Market",
-    "Lumber Camp"
+    "Lumber Camp",
+    "Fort"
    ],
    "sectors": [
     {
@@ -37067,7 +37070,8 @@
       "Mine",
       "Mine",
       "Market",
-      "Lumber Camp"
+      "Lumber Camp",
+      "Fort"
      ]
     },
     {
@@ -62323,7 +62327,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -62342,7 +62346,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -62351,7 +62354,8 @@
     "Mine",
     "Mine",
     "Market",
-    "Lumber Camp"
+    "Lumber Camp",
+    "Fort"
    ],
    "sectors": [
     {
@@ -62364,7 +62368,8 @@
       "Mine",
       "Mine",
       "Market",
-      "Lumber Camp"
+      "Lumber Camp",
+      "Fort"
      ]
     },
     {
@@ -91404,7 +91409,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -91423,7 +91428,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -91431,7 +91435,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -91443,7 +91448,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -92751,7 +92757,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -92766,14 +92772,14 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road"
    ],
    "built": [
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -92785,7 +92791,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -105678,7 +105685,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -105697,7 +105704,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp",
     "Mine"
@@ -105707,7 +105713,8 @@
     "Mine",
     "Mine",
     "Market",
-    "Lumber Camp"
+    "Lumber Camp",
+    "Fort"
    ],
    "sectors": [
     {
@@ -105720,7 +105727,8 @@
       "Mine",
       "Mine",
       "Market",
-      "Lumber Camp"
+      "Lumber Camp",
+      "Fort"
      ]
     },
     {

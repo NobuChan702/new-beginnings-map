@@ -10496,6 +10496,62 @@
    "cycle": 7,
    "count": 1,
    "season": "Spring"
+  },
+  {
+   "province": 128,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 130,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 930,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1029,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 1536,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2167,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2189,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
+  },
+  {
+   "province": 2398,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Autumn"
   }
  ]
 }
