@@ -120,5 +120,517 @@
    "province": 3036,
    "owner": 21
   }
+ ],
+ "alliances": [
+  {
+   "bloc": "Atlantis",
+   "nation": "Atlantis",
+   "role": "leader"
+  },
+  {
+   "bloc": "Atlantis",
+   "nation": "Quador",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Atlantis",
+   "nation": "Telbreven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Basileia Rhomania",
+   "role": "leader"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Doronryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Ethitham",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Galiss",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Halkas",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Ioriss",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Morelacai",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Onkaspra",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Quaamryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Ruli",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Shatel",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Torshaqua",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Zaniorzan",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Caihal",
+   "role": "tributary"
+  },
+  {
+   "bloc": "Basileia Rhomania",
+   "nation": "Zanela",
+   "role": "tributary"
+  },
+  {
+   "bloc": "Great Yuan",
+   "nation": "Great Yuan",
+   "role": "leader"
+  },
+  {
+   "bloc": "Great Yuan",
+   "nation": "Nobarven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Halarmira Forest Clans",
+   "nation": "Halarmira Forest Clans",
+   "role": "leader"
+  },
+  {
+   "bloc": "Halarmira Forest Clans",
+   "nation": "Quaven",
+   "role": "protectorate"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Holy Order of Eternea",
+   "role": "leader"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Onpraryn",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Holy Order of Eternea",
+   "nation": "Rurukas",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Kingdom of Foxglade",
+   "nation": "Kingdom of Foxglade",
+   "role": "leader"
+  },
+  {
+   "bloc": "Kingdom of Foxglade",
+   "nation": "Toriortel",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Quaethmor",
+   "nation": "Quaethmor",
+   "role": "leader"
+  },
+  {
+   "bloc": "Quaethmor",
+   "nation": "Issryn",
+   "role": "tributary"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Scarlet Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Issru",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Kaam",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Pranobka",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Selvellun",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Scarlet Empire",
+   "nation": "Tertelden",
+   "role": "vassal"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "The Sevarian League",
+   "role": "leader"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "Halvenbre",
+   "role": "vassal"
+  },
+  {
+   "bloc": "The Sevarian League",
+   "nation": "Kasven",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Valenia",
+   "nation": "Valenia",
+   "role": "leader"
+  },
+  {
+   "bloc": "Valenia",
+   "nation": "Issmiraka",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Verillian Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Onvara",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Ulgaltel",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Verillian Empire",
+   "nation": "Valenia",
+   "role": "vassal"
+  },
+  {
+   "bloc": "Kavodor Compact",
+   "nation": "Kavodor",
+   "role": "leader"
+  },
+  {
+   "bloc": "Kavodor Compact",
+   "nation": "Selcairu",
+   "role": "ally"
+  },
+  {
+   "bloc": "Luniss Compact",
+   "nation": "Luniss",
+   "role": "leader"
+  },
+  {
+   "bloc": "Luniss Compact",
+   "nation": "Ulost",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Quagalsel",
+   "role": "leader"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Elagaleth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Ethkaphe",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Kali",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Mormoreth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Rynter",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Veleth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Artor",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Denam",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Denryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Mirabresha",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Ostgalior",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Ruambre",
+   "role": "ally"
+  },
+  {
+   "bloc": "Veleth Compact",
+   "nation": "Velior",
+   "role": "ally"
+  },
+  {
+   "bloc": "Cold Iron Alliance + Ethzanlun",
+   "nation": "Cold Iron Alliance",
+   "role": "leader"
+  },
+  {
+   "bloc": "Cold Iron Alliance + Ethzanlun",
+   "nation": "Ethzanlun",
+   "role": "ally"
+  },
+  {
+   "bloc": "Denqua + Telryn",
+   "nation": "Denqua",
+   "role": "leader"
+  },
+  {
+   "bloc": "Denqua + Telryn",
+   "nation": "Telryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "Ethon + Onmorlun",
+   "nation": "Ethon",
+   "role": "leader"
+  },
+  {
+   "bloc": "Ethon + Onmorlun",
+   "nation": "Onmorlun",
+   "role": "ally"
+  },
+  {
+   "bloc": "Gaeth + Ethzantel",
+   "nation": "Gaeth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Gaeth + Ethzantel",
+   "nation": "Ethzantel",
+   "role": "ally"
+  },
+  {
+   "bloc": "Gaka + Rynpraka",
+   "nation": "Gaka",
+   "role": "leader"
+  },
+  {
+   "bloc": "Gaka + Rynpraka",
+   "nation": "Rynpraka",
+   "role": "ally"
+  },
+  {
+   "bloc": "Galrynul + Ithlun",
+   "nation": "Galrynul",
+   "role": "leader"
+  },
+  {
+   "bloc": "Galrynul + Ithlun",
+   "nation": "Ithlun",
+   "role": "ally"
+  },
+  {
+   "bloc": "Holy Order of Eternea + Kali",
+   "nation": "Holy Order of Eternea",
+   "role": "leader"
+  },
+  {
+   "bloc": "Holy Order of Eternea + Kali",
+   "nation": "Kali",
+   "role": "ally"
+  },
+  {
+   "bloc": "Itheth + Surar",
+   "nation": "Itheth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Itheth + Surar",
+   "nation": "Surar",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kasventel + Surtelcai",
+   "nation": "Kasventel",
+   "role": "leader"
+  },
+  {
+   "bloc": "Kasventel + Surtelcai",
+   "nation": "Surtelcai",
+   "role": "ally"
+  },
+  {
+   "bloc": "Mariorlun + Issselkas",
+   "nation": "Mariorlun",
+   "role": "leader"
+  },
+  {
+   "bloc": "Mariorlun + Issselkas",
+   "nation": "Issselkas",
+   "role": "ally"
+  },
+  {
+   "bloc": "Morelacai + Torshaqua",
+   "nation": "Morelacai",
+   "role": "leader"
+  },
+  {
+   "bloc": "Morelacai + Torshaqua",
+   "nation": "Torshaqua",
+   "role": "ally"
+  },
+  {
+   "bloc": "Mormoreth + Telryn",
+   "nation": "Mormoreth",
+   "role": "leader"
+  },
+  {
+   "bloc": "Mormoreth + Telryn",
+   "nation": "Telryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "Ostiormira + Itharnob",
+   "nation": "Ostiormira",
+   "role": "leader"
+  },
+  {
+   "bloc": "Ostiormira + Itharnob",
+   "nation": "Itharnob",
+   "role": "ally"
+  },
+  {
+   "bloc": "Phekas + Rynpraka",
+   "nation": "Phekas",
+   "role": "leader"
+  },
+  {
+   "bloc": "Phekas + Rynpraka",
+   "nation": "Rynpraka",
+   "role": "ally"
+  },
+  {
+   "bloc": "Scarlet Empire + Issselkas",
+   "nation": "Scarlet Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Scarlet Empire + Issselkas",
+   "nation": "Issselkas",
+   "role": "ally"
+  },
+  {
+   "bloc": "Scarlet Empire + The Sevarian League",
+   "nation": "Scarlet Empire",
+   "role": "leader"
+  },
+  {
+   "bloc": "Scarlet Empire + The Sevarian League",
+   "nation": "The Sevarian League",
+   "role": "ally"
+  },
+  {
+   "bloc": "Surmar + Mormoreth",
+   "nation": "Surmar",
+   "role": "leader"
+  },
+  {
+   "bloc": "Surmar + Mormoreth",
+   "nation": "Mormoreth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Tershanob + Halryn",
+   "nation": "Tershanob",
+   "role": "leader"
+  },
+  {
+   "bloc": "Tershanob + Halryn",
+   "nation": "Halryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "The Iron North + Zanter",
+   "nation": "The Iron North",
+   "role": "leader"
+  },
+  {
+   "bloc": "The Iron North + Zanter",
+   "nation": "Zanter",
+   "role": "ally"
+  },
+  {
+   "bloc": "Velden + Lunith",
+   "nation": "Velden",
+   "role": "leader"
+  },
+  {
+   "bloc": "Velden + Lunith",
+   "nation": "Lunith",
+   "role": "ally"
+  }
  ]
 }
