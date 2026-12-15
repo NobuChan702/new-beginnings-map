@@ -343,13 +343,118 @@
    "role": "vassal"
   },
   {
+   "bloc": "Ambre Compact",
+   "nation": "Ambre",
+   "role": "leader"
+  },
+  {
+   "bloc": "Ambre Compact",
+   "nation": "Caiter",
+   "role": "ally"
+  },
+  {
+   "bloc": "Ambre Compact",
+   "nation": "Shaon",
+   "role": "ally"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Dormor",
+   "role": "leader"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Ethka",
+   "role": "ally"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Halryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Kascaisha",
+   "role": "ally"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Lunith",
+   "role": "ally"
+  },
+  {
+   "bloc": "Dormor Compact",
+   "nation": "Torelaela",
+   "role": "ally"
+  },
+  {
+   "bloc": "Elaam Compact",
+   "nation": "Elaam",
+   "role": "leader"
+  },
+  {
+   "bloc": "Elaam Compact",
+   "nation": "Itharnob",
+   "role": "ally"
+  },
+  {
+   "bloc": "Ethkaphe Compact",
+   "nation": "Ethkaphe",
+   "role": "leader"
+  },
+  {
+   "bloc": "Ethkaphe Compact",
+   "nation": "Surmar",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kasmira Compact",
+   "nation": "Kasmira",
+   "role": "leader"
+  },
+  {
+   "bloc": "Kasmira Compact",
+   "nation": "Rynlun",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kasmira Compact",
+   "nation": "Veleth",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kasmira Compact",
+   "nation": "Velior",
+   "role": "ally"
+  },
+  {
    "bloc": "Kavodor Compact",
    "nation": "Kavodor",
    "role": "leader"
   },
   {
    "bloc": "Kavodor Compact",
+   "nation": "Kali",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kavodor Compact",
    "nation": "Selcairu",
+   "role": "ally"
+  },
+  {
+   "bloc": "Kavodor Compact",
+   "nation": "Voga",
+   "role": "ally"
+  },
+  {
+   "bloc": "Litel Compact",
+   "nation": "Litel",
+   "role": "leader"
+  },
+  {
+   "bloc": "Litel Compact",
+   "nation": "Torelaela",
    "role": "ally"
   },
   {
@@ -359,7 +464,32 @@
   },
   {
    "bloc": "Luniss Compact",
+   "nation": "Kasosttel",
+   "role": "ally"
+  },
+  {
+   "bloc": "Luniss Compact",
    "nation": "Ulost",
+   "role": "ally"
+  },
+  {
+   "bloc": "Lunven Compact",
+   "nation": "Lunven",
+   "role": "leader"
+  },
+  {
+   "bloc": "Lunven Compact",
+   "nation": "Nobvelnob",
+   "role": "ally"
+  },
+  {
+   "bloc": "Lunven Compact",
+   "nation": "Prador",
+   "role": "ally"
+  },
+  {
+   "bloc": "Lunven Compact",
+   "nation": "Torli",
    "role": "ally"
   },
   {
@@ -390,6 +520,41 @@
   {
    "bloc": "Quagalsel Compact",
    "nation": "Rynter",
+   "role": "ally"
+  },
+  {
+   "bloc": "Quagalsel Compact",
+   "nation": "Selcairu",
+   "role": "ally"
+  },
+  {
+   "bloc": "Surmar Compact",
+   "nation": "Surmar",
+   "role": "leader"
+  },
+  {
+   "bloc": "Surmar Compact",
+   "nation": "Kavodor",
+   "role": "ally"
+  },
+  {
+   "bloc": "Terlunul Compact",
+   "nation": "Terlunul",
+   "role": "leader"
+  },
+  {
+   "bloc": "Terlunul Compact",
+   "nation": "Telryn",
+   "role": "ally"
+  },
+  {
+   "bloc": "Tershanob Compact",
+   "nation": "Tershanob",
+   "role": "leader"
+  },
+  {
+   "bloc": "Tershanob Compact",
+   "nation": "Venshaden",
    "role": "ally"
   },
   {
