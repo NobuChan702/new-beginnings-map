@@ -1279,7 +1279,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -1308,7 +1308,8 @@
    ],
    "built": [
     "Market",
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -1317,7 +1318,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -13058,8 +13060,8 @@
    ]
   },
   "372": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13115,8 +13117,8 @@
    ]
   },
   "373": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13179,8 +13181,8 @@
    ]
   },
   "374": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13306,8 +13308,8 @@
    ]
   },
   "376": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13436,8 +13438,8 @@
    ]
   },
   "378": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13500,8 +13502,8 @@
    ]
   },
   "379": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13564,8 +13566,8 @@
    ]
   },
   "380": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13623,8 +13625,8 @@
    ]
   },
   "381": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13680,8 +13682,8 @@
    ]
   },
   "382": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "town",
    "limits": {
@@ -13751,8 +13753,8 @@
    ]
   },
   "383": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13874,8 +13876,8 @@
    ]
   },
   "385": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13938,8 +13940,8 @@
    ]
   },
   "386": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -13995,8 +13997,8 @@
    ]
   },
   "387": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -14127,9 +14129,9 @@
    ]
   },
   "389": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
-   "capital": true,
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -14198,8 +14200,8 @@
    ]
   },
   "390": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -14321,8 +14323,8 @@
    ]
   },
   "392": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -14444,8 +14446,8 @@
    ]
   },
   "394": {
-   "nation_id": 148,
-   "nation": "Ruquaost",
+   "nation_id": 16,
+   "nation": "Scarlet Empire",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -62674,11 +62676,11 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Fort": {
@@ -62707,7 +62709,9 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm",
+    "Market"
    ],
    "sectors": [
     {
@@ -62716,7 +62720,9 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm",
+      "Market"
      ]
     },
     {
@@ -86102,11 +86108,11 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
-     "built": 1,
+     "built": 2,
      "max": 2
     },
     "Fort": {
@@ -86124,14 +86130,15 @@
    },
    "can_build": [
     "Farm",
-    "Market",
     "Fort",
     "Road",
     "Mine"
    ],
    "built": [
     "Market",
-    "Mine"
+    "Mine",
+    "Farm",
+    "Market"
    ],
    "sectors": [
     {
@@ -86141,7 +86148,9 @@
      "level": "village",
      "buildings": [
       "Market",
-      "Mine"
+      "Mine",
+      "Farm",
+      "Market"
      ]
     },
     {
@@ -86167,11 +86176,11 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Fort": {
@@ -86195,7 +86204,9 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm",
+    "Market"
    ],
    "sectors": [
     {
@@ -86204,7 +86215,9 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm",
+      "Market"
      ]
     },
     {
@@ -86288,11 +86301,11 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Fort": {
@@ -86304,7 +86317,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Mine": {
@@ -86321,7 +86334,10 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm",
+    "Lumber Camp",
+    "Market"
    ],
    "sectors": [
     {
@@ -86330,7 +86346,10 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm",
+      "Lumber Camp",
+      "Market"
      ]
     },
     {
@@ -86356,7 +86375,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86383,14 +86402,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Farm"
+   ],
    "sectors": [
     {
      "sector": "2078-A",
      "name": "Onononon",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Farm"
+     ]
     },
     {
      "sector": "2078-B",
@@ -86479,7 +86502,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86506,14 +86529,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Farm"
+   ],
    "sectors": [
     {
      "sector": "2080-A",
      "name": "Praru",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Farm"
+     ]
     },
     {
      "sector": "2080-B",
@@ -86538,15 +86565,15 @@
    "largest_settlement": "town",
    "limits": {
     "Farm": {
-     "built": 0,
-     "max": 3
-    },
-    "Market": {
      "built": 1,
      "max": 3
     },
+    "Market": {
+     "built": 2,
+     "max": 3
+    },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -86565,7 +86592,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "University"
    ],
    "built": [
@@ -86574,7 +86600,10 @@
     "Mine",
     "Market",
     "Road",
-    "University"
+    "University",
+    "Farm",
+    "Fort",
+    "Market"
    ],
    "sectors": [
     {
@@ -86588,7 +86617,10 @@
       "Mine",
       "Market",
       "Road",
-      "University"
+      "University",
+      "Farm",
+      "Fort",
+      "Market"
      ]
     },
     {
@@ -111767,7 +111799,7 @@
      "max": 2
     },
     "Market": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Fort": {
@@ -111791,7 +111823,8 @@
    ],
    "built": [
     "Farm",
-    "Mine"
+    "Mine",
+    "Market"
    ],
    "sectors": [
     {
@@ -111801,7 +111834,8 @@
      "level": "village",
      "buildings": [
       "Farm",
-      "Mine"
+      "Mine",
+      "Market"
      ]
     },
     {
@@ -112518,7 +112552,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 3
     },
     "Mine": {
@@ -112538,7 +112572,8 @@
     "Mine",
     "Farm",
     "Market",
-    "Road"
+    "Road",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -112552,7 +112587,8 @@
       "Mine",
       "Farm",
       "Market",
-      "Road"
+      "Road",
+      "Lumber Camp"
      ]
     },
     {
@@ -126429,8 +126465,8 @@
    ]
   },
   "3052": {
-   "nation_id": 334,
-   "nation": "Halryn",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -126492,8 +126528,8 @@
    ]
   },
   "3053": {
-   "nation_id": 334,
-   "nation": "Halryn",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -126551,9 +126587,9 @@
    ]
   },
   "3054": {
-   "nation_id": 334,
-   "nation": "Halryn",
-   "capital": true,
+   "nation_id": 37,
+   "nation": "Valenia",
+   "capital": false,
    "largest_settlement": "town",
    "limits": {
     "Farm": {
@@ -126613,8 +126649,8 @@
    ]
   },
   "3055": {
-   "nation_id": 334,
-   "nation": "Halryn",
+   "nation_id": 37,
+   "nation": "Valenia",
    "capital": false,
    "largest_settlement": "village",
    "limits": {

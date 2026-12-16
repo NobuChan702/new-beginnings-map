@@ -1,5 +1,92 @@
 {
  "id": "cycle-7",
- "cycle": 7, "season": "Winter",
- "label": "Cycle 7, Winter"
+ "cycle": 7,
+ "season": "Winter",
+ "label": "Cycle 7, Winter",
+ "transfers": [
+  {
+   "province": 372,
+   "owner": 16
+  },
+  {
+   "province": 373,
+   "owner": 16
+  },
+  {
+   "province": 374,
+   "owner": 16
+  },
+  {
+   "province": 376,
+   "owner": 16
+  },
+  {
+   "province": 378,
+   "owner": 16
+  },
+  {
+   "province": 379,
+   "owner": 16
+  },
+  {
+   "province": 380,
+   "owner": 16
+  },
+  {
+   "province": 381,
+   "owner": 16
+  },
+  {
+   "province": 382,
+   "owner": 16
+  },
+  {
+   "province": 383,
+   "owner": 16
+  },
+  {
+   "province": 385,
+   "owner": 16
+  },
+  {
+   "province": 386,
+   "owner": 16
+  },
+  {
+   "province": 387,
+   "owner": 16
+  },
+  {
+   "province": 389,
+   "owner": 16
+  },
+  {
+   "province": 390,
+   "owner": 16
+  },
+  {
+   "province": 392,
+   "owner": 16
+  },
+  {
+   "province": 394,
+   "owner": 16
+  },
+  {
+   "province": 3052,
+   "owner": 37
+  },
+  {
+   "province": 3053,
+   "owner": 37
+  },
+  {
+   "province": 3054,
+   "owner": 37
+  },
+  {
+   "province": 3055,
+   "owner": 37
+  }
+ ]
 }

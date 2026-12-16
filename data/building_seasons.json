@@ -10552,6 +10552,125 @@
    "cycle": 7,
    "count": 1,
    "season": "Autumn"
+  },
+  {
+   "province": 34,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1543,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1543,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2074,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2074,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2075,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2075,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2077,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2077,
+   "type": "Lumber Camp",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2077,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2078,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2080,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Farm",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2081,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2682,
+   "type": "Market",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2694,
+   "type": "Lumber Camp",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
   }
  ]
 }

@@ -508,9 +508,9 @@ Caihal,473,Caihalcai,village,no,473-C
 Caihal,914,Halcaihalcai,city,no,914-A
 Caihal,914,Cai,town,no,914-B
 Caihal,914,Caicai,village,no,914-C
-Caiith,382,Caiith,capital,yes,382-A
-Caiith,382,Caiithcaiith,town,no,382-B
-Caiith,382,Caiithcaiithcaiith,village,no,382-C
+Scarlet Empire,382,Caiith,capital,yes,382-A
+Scarlet Empire,382,Caiithcaiith,town,no,382-B
+Scarlet Empire,382,Caiithcaiithcaiith,village,no,382-C
 Cailunga,1231,Cailunga,capital,yes,1231-A
 Cailunga,1231,Caiga,town,no,1231-B
 Cailunga,1231,Lun,village,no,1231-C
@@ -1486,16 +1486,16 @@ Halontel,1252,Lontelha,village,no,1252-C
 Halontel,1258,Halontel,capital,yes,1258-A
 Halontel,1258,Ha,town,no,1258-B
 Halontel,1258,Lontellon,village,no,1258-C
-Halryn,3052,Halrynhal,city,no,3052-A
-Halryn,3052,Ryn,town,no,3052-B
-Halryn,3052,Halhal,village,no,3052-C
-Halryn,3053,Rynhalryn,city,no,3053-A
-Halryn,3053,Rynhal,town,no,3053-B
-Halryn,3053,Rynryn,village,no,3053-C
-Halryn,3054,Halryn,capital,yes,3054-A
-Halryn,3054,Halrynhalryn,town,no,3054-B
-Halryn,3055,Rynhalrynhal,city,no,3055-A
-Halryn,3055,Hal,town,no,3055-B
+Valenia,3052,Halrynhal,city,no,3052-A
+Valenia,3052,Ryn,town,no,3052-B
+Valenia,3052,Halhal,village,no,3052-C
+Valenia,3053,Rynhalryn,city,no,3053-A
+Valenia,3053,Rynhal,town,no,3053-B
+Valenia,3053,Rynryn,village,no,3053-C
+Valenia,3054,Halryn,capital,yes,3054-A
+Valenia,3054,Halrynhalryn,town,no,3054-B
+Valenia,3055,Rynhalrynhal,city,no,3055-A
+Valenia,3055,Hal,town,no,3055-B
 Haltorzan,1348,Halzanhal,city,no,1348-A
 Haltorzan,1348,Tor,town,no,1348-B
 Haltorzan,1348,Haltor,village,no,1348-C
@@ -4082,51 +4082,51 @@ Verillian Empire,2090,Praruru,village,no,2090-C
 Verillian Empire,2091,Praruprarupra,city,no,2091-A
 Verillian Empire,2091,Ruru,town,no,2091-B
 Verillian Empire,2091,Prapraru,village,no,2091-C
-Ruquaost,372,Ruquaostru,city,no,372-A
-Ruquaost,372,Quaost,town,no,372-B
-Ruquaost,373,Quaostruquaost,city,no,373-A
-Ruquaost,373,Quaostru,town,no,373-B
-Ruquaost,373,Rururu,village,no,373-C
-Ruquaost,374,Ruquaostruquaost,city,no,374-A
-Ruquaost,374,Quaostruquaostru,town,no,374-B
-Ruquaost,374,Quaostruquaostru,village,no,374-C
-Ruquaost,376,Ruquaostruquaostru,city,no,376-A
-Ruquaost,376,Ru,town,no,376-C
-Ruquaost,376,Quaostru,village,no,376-B
-Ruquaost,378,Quaostquaost,city,no,378-A
-Ruquaost,378,Ruru,town,no,378-B
-Ruquaost,378,Ruru,village,no,378-C
-Ruquaost,379,Rururu,city,no,379-A
-Ruquaost,379,Ruruquaost,town,no,379-B
-Ruquaost,379,Ruruquaostru,village,no,379-C
-Ruquaost,380,Ruquaostquaost,city,no,380-A
-Ruquaost,380,Quaostruru,town,no,380-B
-Ruquaost,380,Ruquaostruquaost,village,no,380-C
-Ruquaost,381,Quaostquaostru,city,no,381-A
-Ruquaost,381,Quaostquaostquaost,town,no,381-B
-Ruquaost,383,Rurururu,city,no,383-A
-Ruquaost,383,Rururuquaost,town,no,383-B
-Ruquaost,383,Ruquaostruru,village,no,383-C
-Ruquaost,385,Ruruquaostru,city,no,385-A
-Ruquaost,385,Ruruquaostquaost,town,no,385-B
-Ruquaost,385,Quaostru,village,no,385-C
-Ruquaost,386,Ruquaostruru,city,no,386-A
-Ruquaost,386,Ruquaostquaostru,town,no,386-B
-Ruquaost,387,Quaostrururu,city,no,387-A
-Ruquaost,387,Quaostruruquaost,town,no,387-B
-Ruquaost,387,Quaostrururu,village,no,387-C
-Ruquaost,389,Ruquaost,capital,yes,389-A
-Ruquaost,389,Quaostquaostruru,town,no,389-B
-Ruquaost,389,Quaostruquaost,village,no,389-C
-Ruquaost,390,Quaostquaostruru,city,no,390-A
-Ruquaost,390,Quaostrururu,town,no,390-B
-Ruquaost,390,Quaostquaostru,village,no,390-C
-Ruquaost,392,Quaostruquaost,city,no,392-A
-Ruquaost,392,Quaostquaostruru,town,no,392-B
-Ruquaost,392,Rururu,village,no,392-C
-Ruquaost,394,Ruru,city,no,394-A
-Ruquaost,394,Ru,town,no,394-B
-Ruquaost,394,Rurururu,village,no,394-C
+Scarlet Empire,372,Ruquaostru,city,no,372-A
+Scarlet Empire,372,Quaost,town,no,372-B
+Scarlet Empire,373,Quaostruquaost,city,no,373-A
+Scarlet Empire,373,Quaostru,town,no,373-B
+Scarlet Empire,373,Rururu,village,no,373-C
+Scarlet Empire,374,Ruquaostruquaost,city,no,374-A
+Scarlet Empire,374,Quaostruquaostru,town,no,374-B
+Scarlet Empire,374,Quaostruquaostru,village,no,374-C
+Scarlet Empire,376,Ruquaostruquaostru,city,no,376-A
+Scarlet Empire,376,Ru,town,no,376-C
+Scarlet Empire,376,Quaostru,village,no,376-B
+Scarlet Empire,378,Quaostquaost,city,no,378-A
+Scarlet Empire,378,Ruru,town,no,378-B
+Scarlet Empire,378,Ruru,village,no,378-C
+Scarlet Empire,379,Rururu,city,no,379-A
+Scarlet Empire,379,Ruruquaost,town,no,379-B
+Scarlet Empire,379,Ruruquaostru,village,no,379-C
+Scarlet Empire,380,Ruquaostquaost,city,no,380-A
+Scarlet Empire,380,Quaostruru,town,no,380-B
+Scarlet Empire,380,Ruquaostruquaost,village,no,380-C
+Scarlet Empire,381,Quaostquaostru,city,no,381-A
+Scarlet Empire,381,Quaostquaostquaost,town,no,381-B
+Scarlet Empire,383,Rurururu,city,no,383-A
+Scarlet Empire,383,Rururuquaost,town,no,383-B
+Scarlet Empire,383,Ruquaostruru,village,no,383-C
+Scarlet Empire,385,Ruruquaostru,city,no,385-A
+Scarlet Empire,385,Ruruquaostquaost,town,no,385-B
+Scarlet Empire,385,Quaostru,village,no,385-C
+Scarlet Empire,386,Ruquaostruru,city,no,386-A
+Scarlet Empire,386,Ruquaostquaostru,town,no,386-B
+Scarlet Empire,387,Quaostrururu,city,no,387-A
+Scarlet Empire,387,Quaostruruquaost,town,no,387-B
+Scarlet Empire,387,Quaostrururu,village,no,387-C
+Scarlet Empire,389,Ruquaost,capital,yes,389-A
+Scarlet Empire,389,Quaostquaostruru,town,no,389-B
+Scarlet Empire,389,Quaostruquaost,village,no,389-C
+Scarlet Empire,390,Quaostquaostruru,city,no,390-A
+Scarlet Empire,390,Quaostrururu,town,no,390-B
+Scarlet Empire,390,Quaostquaostru,village,no,390-C
+Scarlet Empire,392,Quaostruquaost,city,no,392-A
+Scarlet Empire,392,Quaostquaostruru,town,no,392-B
+Scarlet Empire,392,Rururu,village,no,392-C
+Scarlet Empire,394,Ruru,city,no,394-A
+Scarlet Empire,394,Ru,town,no,394-B
+Scarlet Empire,394,Rurururu,village,no,394-C
 Rurukas,1318,Rurukas,capital,no,1318-A
 Rurukas,1318,Kasru,town,no,1318-B
 Rurukas,1323,Kasrukas,city,yes,1323-A
