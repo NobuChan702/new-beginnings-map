@@ -10741,6 +10741,13 @@
    "cycle": 7,
    "count": 1,
    "season": "Winter"
+  },
+  {
+   "province": 146,
+   "type": "Fort",
+   "cycle": 7,
+   "count": 1,
+   "season": "Winter"
   }
  ]
 }

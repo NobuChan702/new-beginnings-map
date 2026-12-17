@@ -8224,7 +8224,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -8239,14 +8239,14 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Mine"
    ],
    "built": [
     "Market",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -8256,7 +8256,8 @@
      "level": "town",
      "buildings": [
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
