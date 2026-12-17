@@ -4087,26 +4087,26 @@ Scarlet Empire,372,Quaost,town,no,372-B
 Scarlet Empire,373,Quaostruquaost,city,no,373-A
 Scarlet Empire,373,Quaostru,town,no,373-B
 Scarlet Empire,373,Rururu,village,no,373-C
-Scarlet Empire,374,Ruquaostruquaost,city,no,374-A
-Scarlet Empire,374,Quaostruquaostru,town,no,374-B
-Scarlet Empire,374,Quaostruquaostru,village,no,374-C
+Issru,374,Ruquaostruquaost,city,no,374-A
+Issru,374,Quaostruquaostru,town,no,374-B
+Issru,374,Quaostruquaostru,village,no,374-C
 Scarlet Empire,376,Ruquaostruquaostru,city,no,376-A
 Scarlet Empire,376,Ru,town,no,376-C
 Scarlet Empire,376,Quaostru,village,no,376-B
 Scarlet Empire,378,Quaostquaost,city,no,378-A
 Scarlet Empire,378,Ruru,town,no,378-B
 Scarlet Empire,378,Ruru,village,no,378-C
-Scarlet Empire,379,Rururu,city,no,379-A
-Scarlet Empire,379,Ruruquaost,town,no,379-B
-Scarlet Empire,379,Ruruquaostru,village,no,379-C
+Issru,379,Rururu,city,no,379-A
+Issru,379,Ruruquaost,town,no,379-B
+Issru,379,Ruruquaostru,village,no,379-C
 Scarlet Empire,380,Ruquaostquaost,city,no,380-A
 Scarlet Empire,380,Quaostruru,town,no,380-B
 Scarlet Empire,380,Ruquaostruquaost,village,no,380-C
 Scarlet Empire,381,Quaostquaostru,city,no,381-A
 Scarlet Empire,381,Quaostquaostquaost,town,no,381-B
-Scarlet Empire,383,Rurururu,city,no,383-A
-Scarlet Empire,383,Rururuquaost,town,no,383-B
-Scarlet Empire,383,Ruquaostruru,village,no,383-C
+Issru,383,Rurururu,city,no,383-A
+Issru,383,Rururuquaost,town,no,383-B
+Issru,383,Ruquaostruru,village,no,383-C
 Scarlet Empire,385,Ruruquaostru,city,no,385-A
 Scarlet Empire,385,Ruruquaostquaost,town,no,385-B
 Scarlet Empire,385,Quaostru,village,no,385-C
@@ -4121,9 +4121,9 @@ Scarlet Empire,389,Quaostruquaost,village,no,389-C
 Scarlet Empire,390,Quaostquaostruru,city,no,390-A
 Scarlet Empire,390,Quaostrururu,town,no,390-B
 Scarlet Empire,390,Quaostquaostru,village,no,390-C
-Scarlet Empire,392,Quaostruquaost,city,no,392-A
-Scarlet Empire,392,Quaostquaostruru,town,no,392-B
-Scarlet Empire,392,Rururu,village,no,392-C
+Issru,392,Quaostruquaost,city,no,392-A
+Issru,392,Quaostquaostruru,town,no,392-B
+Issru,392,Rururu,village,no,392-C
 Scarlet Empire,394,Ruru,city,no,394-A
 Scarlet Empire,394,Ru,town,no,394-B
 Scarlet Empire,394,Rurururu,village,no,394-C

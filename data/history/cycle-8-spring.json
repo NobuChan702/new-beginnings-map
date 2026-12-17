@@ -3,7 +3,24 @@
  "cycle": 8,
  "season": "Spring",
  "label": "Cycle 8, Spring",
- "transfers": [],
+ "transfers": [
+  {
+   "province": 374,
+   "owner": 146
+  },
+  {
+   "province": 379,
+   "owner": 146
+  },
+  {
+   "province": 383,
+   "owner": 146
+  },
+  {
+   "province": 392,
+   "owner": 146
+  }
+ ],
  "alliances": [
   {
    "bloc": "Atlantis",
