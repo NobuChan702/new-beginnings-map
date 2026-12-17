@@ -66,9 +66,9 @@ test("folding a turn twice reuses that turn's computed view", function () {
 });
 
 test("the slider has one start step and four seasons in every later cycle", function () {
-  assert.equal(snaps.length, 29);
+  assert.equal(snaps.length, 30);
   assert.equal(snaps[0].label, "Start (Cycle 0)");
-  assert.equal(snaps[snaps.length - 1].label, "Cycle 7, Winter");
+  assert.equal(snaps[snaps.length - 1].label, "Cycle 8, Spring");
   for (let cycle = 1; cycle <= 7; cycle += 1) {
     ["Spring", "Summer", "Autumn", "Winter"].forEach(function (season, offset) {
       const snap = snaps[1 + (cycle - 1) * 4 + offset];
