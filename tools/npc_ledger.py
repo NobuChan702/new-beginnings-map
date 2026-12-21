@@ -7,6 +7,7 @@ resolves inside the working tree. Fixtures in tests/ are not a campaign.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import re
 from datetime import datetime
@@ -67,6 +68,9 @@ BUILDING_CANON = {
     "scriptorium": "Scriptorium",
 }
 XP_TIERS = {"green": "Green", "seasoned": "Seasoned", "veteran": "Veteran", "elite": "Elite"}
+# Used only when cycles.csv cannot be read. High enough that a later cycle
+# does not go stale every week while the campaign is still in single digits.
+CYCLE_BUILT_FALLBACK_MAX = 99
 XP_FORCES = {"standing army": "Standing Army", "home fleet": "Home Fleet"}
 XP_NOTE = (
     "Checks that entries exist. Does not compute XP amounts. "
@@ -428,6 +432,43 @@ def building_source_key(nation: str, province: str, sector: str, building: str, 
     return f"buildings:{digest}"
 
 
+def max_cycle_built(buildings_path: Path) -> int:
+    """Highest cycle_built the buildings sheet may carry.
+
+    Prefer the latest cycle recorded in cycles.csv so the cap advances with
+    the campaign. When that file is missing or unreadable, use a high bound.
+    """
+    path = Path(buildings_path).expanduser()
+    try:
+        path = path.resolve()
+    except OSError:
+        path = path.absolute()
+    seen: set[Path] = set()
+    for folder in (path.parent, *path.parents):
+        for candidate in (
+            folder / "cycles.csv",
+            folder / "state" / "cycles.csv",
+            folder / "reconciliation" / "state" / "cycles.csv",
+        ):
+            if candidate in seen or not candidate.is_file():
+                continue
+            seen.add(candidate)
+            cycles: list[int] = []
+            try:
+                with candidate.open(encoding="utf-8-sig", newline="") as handle:
+                    for row in csv.DictReader(handle):
+                        raw = str(row.get("cycle") or "").strip()
+                        try:
+                            cycles.append(int(raw))
+                        except ValueError:
+                            continue
+            except OSError:
+                continue
+            if cycles:
+                return max(cycles)
+    return CYCLE_BUILT_FALLBACK_MAX
+
+
 def parse_buildings(path: Path, clock: dict) -> list[dict]:
     """buildings-current.csv. Extra unquoted commas in status are joined back."""
     rows = name_key.read_table(path)
@@ -435,6 +476,7 @@ def parse_buildings(path: Path, clock: dict) -> list[dict]:
     expected = ["nation", "province", "sector_id", "building", "cycle_built", "status"]
     if header[:6] != expected:
         raise ValueError(f"{path.name} header must be {','.join(expected)}")
+    cycle_max = max_cycle_built(path)
     found = []
     for number, row in enumerate(rows[1:], start=2):
         if len(row) < 6:
@@ -453,8 +495,10 @@ def parse_buildings(path: Path, clock: dict) -> list[dict]:
             known = ", ".join(BUILDING_CANON.values())
             raise ValueError(f"{path.name}:{number} building {raw_building!r} is not one of {known}")
         cycle_built = parse_int(row[4], f"{path.name}:{number} cycle_built")
-        if cycle_built < 0 or cycle_built > 6:
-            raise ValueError(f"{path.name}:{number} cycle_built {cycle_built} is outside 0 to 6")
+        if cycle_built < 0 or cycle_built > cycle_max:
+            raise ValueError(
+                f"{path.name}:{number} cycle_built {cycle_built} is outside 0 to {cycle_max}"
+            )
         kind = status_kind(status)
         timing = parse_status_timing(status, clock, f"{path.name}:{number}")
         found.append(
