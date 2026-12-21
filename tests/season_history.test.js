@@ -42,14 +42,14 @@ function ownerHash(owners) {
 }
 
 const END_HASH = {
-  0: "27b9734cb9af0c3e",
-  1: "70f55d8f8356b3c3",
-  2: "ba23477c682c226a",
-  3: "7d08f25634c930dc",
-  4: "d5930ef7833c6cc6",
-  5: "89256e0827127643",
-  6: "2921ac9b24d50c81",
-  7: "2921ac9b24d50c81",
+  0: "6c9665a3bcd0d70c",
+  1: "6d0df5e7fee3834f",
+  2: "e7fa4d64da17a6f6",
+  3: "0db44d21c36f2d45",
+  4: "992cc1959fbcf06f",
+  5: "fc4e1a6c3882118e",
+  6: "c615193692128e50",
+  7: "0731520f1d6ff013",
 };
 
 test("folding a turn twice reuses that turn's computed view", function () {
@@ -66,9 +66,9 @@ test("folding a turn twice reuses that turn's computed view", function () {
 });
 
 test("the slider has one start step and four seasons in every later cycle", function () {
-  assert.equal(snaps.length, 30);
+  assert.equal(snaps.length, 32);
   assert.equal(snaps[0].label, "Start (Cycle 0)");
-  assert.equal(snaps[snaps.length - 1].label, "Cycle 8, Spring");
+  assert.equal(snaps[snaps.length - 1].label, "Cycle 8, Autumn");
   for (let cycle = 1; cycle <= 7; cycle += 1) {
     ["Spring", "Summer", "Autumn", "Winter"].forEach(function (season, offset) {
       const snap = snaps[1 + (cycle - 1) * 4 + offset];
@@ -108,7 +108,7 @@ test("cycle 1 conquests land in winter, and cycle 6 splits spring from winter", 
   });
 });
 
-test("published building counts start at 212 and reach 1536 by cycle 7 winter", function () {
+test("published building counts start at 212 and reach 1581 by cycle 7 winter", function () {
   const finalRank = history.rankOf(7, "Winter");
   const startRank = history.rankOf(0, null);
   const byProvince = new Map();
@@ -123,8 +123,8 @@ test("published building counts start at 212 and reach 1536 by cycle 7 winter", 
     if (rowRank <= startRank) atStart += row.count;
     if (rowRank <= finalRank) atEnd += row.count;
   });
-  assert.equal(total, 1536);
-  assert.equal(atEnd, 1536);
+  assert.equal(total, 1581);
+  assert.equal(atEnd, 1581);
   assert.equal(atStart, 212);
   assert.ok(atStart < atEnd);
   let slotsTotal = 0;
@@ -138,5 +138,5 @@ test("published building counts start at 212 and reach 1536 by cycle 7 winter", 
       assert.equal(byProvince.get(pid + "\0" + type) || 0, counts[type], pid + " " + type);
     });
   });
-  assert.equal(slotsTotal, 1536);
+  assert.equal(slotsTotal, 1581);
 });

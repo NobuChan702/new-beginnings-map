@@ -69,11 +69,6 @@
   },
   {
    "bloc": "Basileia Rhomania",
-   "nation": "Morelacai",
-   "role": "vassal"
-  },
-  {
-   "bloc": "Basileia Rhomania",
    "nation": "Onkaspra",
    "role": "vassal"
   },
@@ -126,6 +121,11 @@
    "bloc": "Halarmira Forest Clans",
    "nation": "Halarmira Forest Clans",
    "role": "leader"
+  },
+  {
+   "bloc": "Halarmira Forest Clans",
+   "nation": "Kason",
+   "role": "protectorate"
   },
   {
    "bloc": "Halarmira Forest Clans",
@@ -201,11 +201,6 @@
    "bloc": "The Sevarian League",
    "nation": "The Sevarian League",
    "role": "leader"
-  },
-  {
-   "bloc": "The Sevarian League",
-   "nation": "Halvenbre",
-   "role": "vassal"
   },
   {
    "bloc": "The Sevarian League",
