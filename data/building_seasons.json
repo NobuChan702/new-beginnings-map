@@ -10804,6 +10804,13 @@
    "cycle": 8,
    "count": 1,
    "season": "Summer"
+  },
+  {
+   "province": 2121,
+   "type": "Guildhall",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
   }
  ]
 }

@@ -88849,7 +88849,7 @@
      "max": 3
     },
     "Guildhall": {
-     "built": 1,
+     "built": 2,
      "max": 3
     }
    },
@@ -88866,6 +88866,7 @@
     "Mine",
     "Mine",
     "Market",
+    "Guildhall",
     "Guildhall"
    ],
    "sectors": [
@@ -88880,6 +88881,7 @@
       "Mine",
       "Mine",
       "Market",
+      "Guildhall",
       "Guildhall"
      ]
     },
