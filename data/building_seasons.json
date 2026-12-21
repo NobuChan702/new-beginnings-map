@@ -10748,6 +10748,62 @@
    "cycle": 7,
    "count": 1,
    "season": "Winter"
+  },
+  {
+   "province": 42,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 86,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 88,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 353,
+   "type": "Market",
+   "cycle": 8,
+   "count": 2,
+   "season": "Summer"
+  },
+  {
+   "province": 477,
+   "type": "Mine",
+   "cycle": 8,
+   "count": 2,
+   "season": "Summer"
+  },
+  {
+   "province": 1063,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 1070,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
+  },
+  {
+   "province": 1193,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Summer"
   }
  ]
 }
