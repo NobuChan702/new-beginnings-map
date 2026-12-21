@@ -162,7 +162,7 @@ class ParserTests(unittest.TestCase):
         self.assertIsNone(row["order"])
         self.assertEqual(row["makeup_cycle"], 5)
 
-    def test_cycle_built_outside_0_to_6_is_refused(self) -> None:
+    def test_cycle_built_outside_the_recorded_range_is_refused(self) -> None:
         folder = Path(tempfile.mkdtemp())
         path = folder / "buildings.csv"
         path.write_text(
@@ -171,11 +171,50 @@ class ParserTests(unittest.TestCase):
             encoding="utf-8",
         )
         try:
+            row = npc_ledger.parse_buildings(path, CLOCK)[0]
+            self.assertEqual(row["cycle_built"], 7)
+            path.write_text(
+                "nation,province,sector_id,building,cycle_built,status\n"
+                "Pelmora,1,1-A,Farm,100,active\n",
+                encoding="utf-8",
+            )
             with self.assertRaises(ValueError) as ctx:
                 npc_ledger.parse_buildings(path, CLOCK)
         finally:
             shutil.rmtree(folder)
-        self.assertIn("outside 0 to 6", str(ctx.exception))
+        self.assertIn("outside 0 to 99", str(ctx.exception))
+
+    def test_cycle_built_follows_cycles_csv(self) -> None:
+        folder = Path(tempfile.mkdtemp())
+        books = folder / "private-ledger"
+        books.mkdir()
+        state = folder / "reconciliation" / "state"
+        state.mkdir(parents=True)
+        (state / "cycles.csv").write_text(
+            "cycle,in_game_year,real_start,real_end\n"
+            "1,1100,2026-10-28,2026-11-04\n"
+            "8,1107,2026-12-16,2026-12-23\n",
+            encoding="utf-8",
+        )
+        path = books / "buildings-current.csv"
+        path.write_text(
+            "nation,province,sector_id,building,cycle_built,status\n"
+            "Pelmora,1,1-A,Farm,8,active\n",
+            encoding="utf-8",
+        )
+        try:
+            row = npc_ledger.parse_buildings(path, CLOCK)[0]
+            self.assertEqual(row["cycle_built"], 8)
+            path.write_text(
+                "nation,province,sector_id,building,cycle_built,status\n"
+                "Pelmora,1,1-A,Farm,9,active\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError) as ctx:
+                npc_ledger.parse_buildings(path, CLOCK)
+        finally:
+            shutil.rmtree(folder)
+        self.assertIn("outside 0 to 8", str(ctx.exception))
 
     def test_wars_split_parties_and_experience_skips_the_banner(self) -> None:
         wars, warnings = npc_ledger.parse_wars(FIXTURES / "wars.csv", CLOCK)
