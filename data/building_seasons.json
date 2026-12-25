@@ -10811,6 +10811,153 @@
    "cycle": 8,
    "count": 1,
    "season": "Summer"
+  },
+  {
+   "province": 57,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 88,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1319,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1443,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1543,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1564,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1611,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 1612,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2022,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2068,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2082,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2083,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2084,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2085,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2086,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2152,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2183,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2398,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2715,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2902,
+   "type": "Farm",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2926,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
   }
  ]
 }

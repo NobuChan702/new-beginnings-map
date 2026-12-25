@@ -2725,7 +2725,7 @@
    "largest_settlement": "town",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 3
     },
     "Market": {
@@ -2753,7 +2753,8 @@
    ],
    "built": [
     "Road",
-    "Market"
+    "Market",
+    "Farm"
    ],
    "sectors": [
     {
@@ -2763,7 +2764,8 @@
      "level": "town",
      "buildings": [
       "Road",
-      "Market"
+      "Market",
+      "Farm"
      ]
     },
     {
@@ -4649,7 +4651,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 1,
+     "built": 2,
      "max": 2
     },
     "Mine": {
@@ -4662,12 +4664,12 @@
     "Market",
     "Fort",
     "Road",
-    "Lumber Camp",
     "Mine"
    ],
    "built": [
     "Lumber Camp",
-    "Market"
+    "Market",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -4677,7 +4679,8 @@
      "level": "village",
      "buildings": [
       "Lumber Camp",
-      "Market"
+      "Market",
+      "Lumber Camp"
      ]
     },
     {
@@ -21872,8 +21875,8 @@
    ]
   },
   "512": {
-   "nation_id": 25,
-   "nation": "Basileia Rhomania",
+   "nation_id": 111,
+   "nation": "Morelacai",
    "capital": false,
    "largest_settlement": "village",
    "limits": {
@@ -48747,7 +48750,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -48766,7 +48769,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -48774,7 +48776,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -48786,7 +48789,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -56526,7 +56530,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -56545,7 +56549,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -56553,7 +56556,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -56565,7 +56569,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -62726,7 +62731,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Mine": {
@@ -62745,7 +62750,8 @@
    "built": [
     "Mine",
     "Farm",
-    "Market"
+    "Market",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -62756,7 +62762,8 @@
      "buildings": [
       "Mine",
       "Farm",
-      "Market"
+      "Market",
+      "Lumber Camp"
      ]
     },
     {
@@ -63310,7 +63317,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Mine": {
@@ -63328,7 +63335,8 @@
    ],
    "built": [
     "Farm",
-    "Mine"
+    "Mine",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -63337,7 +63345,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Farm"
+      "Farm",
+      "Lumber Camp"
      ]
     },
     {
@@ -65365,7 +65374,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Mine": {
@@ -65383,7 +65392,8 @@
    "built": [
     "Farm",
     "Road",
-    "Market"
+    "Market",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -65394,7 +65404,8 @@
      "buildings": [
       "Road",
       "Farm",
-      "Market"
+      "Market",
+      "Lumber Camp"
      ]
     },
     {
@@ -65420,7 +65431,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -65453,7 +65464,8 @@
    ],
    "built": [
     "Road",
-    "Market"
+    "Market",
+    "Farm"
    ],
    "sectors": [
     {
@@ -65463,7 +65475,8 @@
      "level": "village",
      "buildings": [
       "Road",
-      "Market"
+      "Market",
+      "Farm"
      ]
     },
     {
@@ -83431,7 +83444,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -83450,14 +83463,14 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
    "built": [
     "Mine",
     "Mine",
-    "Mine"
+    "Mine",
+    "Fort"
    ],
    "sectors": [
     {
@@ -83468,7 +83481,8 @@
      "buildings": [
       "Mine",
       "Mine",
-      "Mine"
+      "Mine",
+      "Fort"
      ]
     },
     {
@@ -85759,7 +85773,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -85778,7 +85792,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -85786,7 +85799,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -85798,7 +85812,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -86686,7 +86701,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86714,7 +86729,8 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -86723,7 +86739,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -86749,7 +86766,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86777,7 +86794,8 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -86786,7 +86804,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -86812,7 +86831,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86840,7 +86859,8 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -86849,7 +86869,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -86875,7 +86896,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86908,7 +86929,8 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -86917,7 +86939,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -86943,7 +86966,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -86970,14 +86993,18 @@
     "Road",
     "Mine"
    ],
-   "built": [],
+   "built": [
+    "Farm"
+   ],
    "sectors": [
     {
      "sector": "2086-A",
      "name": "Ononononkasonon",
      "map_label": "city",
      "level": "village",
-     "buildings": []
+     "buildings": [
+      "Farm"
+     ]
     },
     {
      "sector": "2086-B",
@@ -90584,7 +90611,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -90599,14 +90626,14 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road"
    ],
    "built": [
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -90618,7 +90645,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -92456,7 +92484,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -92471,7 +92499,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road"
    ],
    "built": [
@@ -92479,7 +92506,8 @@
     "Mine",
     "Mine",
     "Farm",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -92492,7 +92520,8 @@
       "Mine",
       "Mine",
       "Farm",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {
@@ -105759,8 +105788,8 @@
      "max": 3
     },
     "Fort": {
-     "built": 1,
-     "max": 1
+     "built": 2,
+     "max": 2
     },
     "Road": {
      "built": 0,
@@ -105788,6 +105817,7 @@
     "Mine",
     "Market",
     "Lumber Camp",
+    "Fort",
     "Fort"
    ],
    "sectors": [
@@ -105802,6 +105832,7 @@
       "Mine",
       "Market",
       "Lumber Camp",
+      "Fort",
       "Fort"
      ]
     },
@@ -112847,7 +112878,7 @@
      "max": 1
     },
     "Lumber Camp": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Mine": {
@@ -112864,7 +112895,8 @@
     "Mine"
    ],
    "built": [
-    "Mine"
+    "Mine",
+    "Lumber Camp"
    ],
    "sectors": [
     {
@@ -112873,7 +112905,8 @@
      "map_label": "city",
      "level": "village",
      "buildings": [
-      "Mine"
+      "Mine",
+      "Lumber Camp"
      ]
     },
     {
@@ -120116,7 +120149,7 @@
    "largest_settlement": "village",
    "limits": {
     "Farm": {
-     "built": 0,
+     "built": 1,
      "max": 2
     },
     "Market": {
@@ -120144,7 +120177,8 @@
    ],
    "built": [
     "Mine",
-    "Mine"
+    "Mine",
+    "Farm"
    ],
    "sectors": [
     {
@@ -120154,7 +120188,8 @@
      "level": "village",
      "buildings": [
       "Mine",
-      "Mine"
+      "Mine",
+      "Farm"
      ]
     },
     {
@@ -121389,7 +121424,7 @@
      "max": 3
     },
     "Fort": {
-     "built": 0,
+     "built": 1,
      "max": 1
     },
     "Road": {
@@ -121408,7 +121443,6 @@
    "can_build": [
     "Farm",
     "Market",
-    "Fort",
     "Road",
     "Lumber Camp"
    ],
@@ -121416,7 +121450,8 @@
     "Mine",
     "Mine",
     "Mine",
-    "Market"
+    "Market",
+    "Fort"
    ],
    "sectors": [
     {
@@ -121428,7 +121463,8 @@
       "Mine",
       "Mine",
       "Mine",
-      "Market"
+      "Market",
+      "Fort"
      ]
     },
     {

@@ -46,6 +46,8 @@ Verillian Empire,Verillian Empire,leader
 Verillian Empire,Onvara,vassal
 Verillian Empire,Terrillia,vassal
 Verillian Empire,Valenia,vassal
+Dormor Compact,Dormor,leader
+Dormor Compact,Velden,ally
 Kavodor Compact,Kavodor,leader
 Kavodor Compact,Selcairu,ally
 Luniss Compact,Luniss,leader
@@ -65,8 +67,16 @@ Veleth Compact,Denam,ally
 Veleth Compact,Mirabresha,ally
 Veleth Compact,Morelacai,ally
 Veleth Compact,Velior,ally
+Ammar + Shakas,Ammar,leader
+Ammar + Shakas,Shakas,ally
+Bresha + Kascaisha,Bresha,leader
+Bresha + Kascaisha,Kascaisha,ally
+Bresha + Velden,Bresha,leader
+Bresha + Velden,Velden,ally
 Cold Iron Alliance + Ethzanlun,Cold Iron Alliance,leader
 Cold Iron Alliance + Ethzanlun,Ethzanlun,ally
+Denryn + Veleth,Denryn,leader
+Denryn + Veleth,Veleth,ally
 Ethon + Onmorlun,Ethon,leader
 Ethon + Onmorlun,Onmorlun,ally
 Galrynul + Ithlun,Galrynul,leader
@@ -75,15 +85,23 @@ Holy Order of Eternea + Kali,Holy Order of Eternea,leader
 Holy Order of Eternea + Kali,Kali,ally
 Itheth + Surar,Itheth,leader
 Itheth + Surar,Surar,ally
+Kasam + Rynpraka,Kasam,leader
+Kasam + Rynpraka,Rynpraka,ally
 Kasventel + Surtelcai,Kasventel,leader
 Kasventel + Surtelcai,Surtelcai,ally
 Mariorlun + Issselkas,Mariorlun,leader
 Mariorlun + Issselkas,Issselkas,ally
+Marmorbre + Praryn,Marmorbre,leader
+Marmorbre + Praryn,Praryn,ally
 Morelacai + Torshaqua,Morelacai,leader
 Morelacai + Torshaqua,Torshaqua,ally
 Scarlet Empire + Issselkas,Scarlet Empire,leader
 Scarlet Empire + Issselkas,Issselkas,ally
 Scarlet Empire + The Sevarian League,Scarlet Empire,leader
 Scarlet Empire + The Sevarian League,The Sevarian League,ally
+Terostmira + Shaon,Terostmira,leader
+Terostmira + Shaon,Shaon,ally
 The Iron North + Zanter,The Iron North,leader
 The Iron North + Zanter,Zanter,ally
+Vophe + Velden,Vophe,leader
+Vophe + Velden,Velden,ally
