@@ -66,9 +66,9 @@ test("folding a turn twice reuses that turn's computed view", function () {
 });
 
 test("the slider has one start step and four seasons in every later cycle", function () {
-  assert.equal(snaps.length, 32);
+  assert.equal(snaps.length, 33);
   assert.equal(snaps[0].label, "Start (Cycle 0)");
-  assert.equal(snaps[snaps.length - 1].label, "Cycle 8, Autumn");
+  assert.equal(snaps[snaps.length - 1].label, "Cycle 8, Winter");
   for (let cycle = 1; cycle <= 7; cycle += 1) {
     ["Spring", "Summer", "Autumn", "Winter"].forEach(function (season, offset) {
       const snap = snaps[1 + (cycle - 1) * 4 + offset];
@@ -123,7 +123,7 @@ test("published building counts start at 212 and reach 1581 by cycle 7 winter", 
     if (rowRank <= startRank) atStart += row.count;
     if (rowRank <= finalRank) atEnd += row.count;
   });
-  assert.equal(total, 1581);
+  assert.equal(total, 1592);
   assert.equal(atEnd, 1581);
   assert.equal(atStart, 212);
   assert.ok(atStart < atEnd);
@@ -138,5 +138,5 @@ test("published building counts start at 212 and reach 1581 by cycle 7 winter", 
       assert.equal(byProvince.get(pid + "\0" + type) || 0, counts[type], pid + " " + type);
     });
   });
-  assert.equal(slotsTotal, 1581);
+  assert.equal(slotsTotal, 1592);
 });
