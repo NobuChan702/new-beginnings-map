@@ -10958,6 +10958,27 @@
    "cycle": 8,
    "count": 1,
    "season": "Winter"
+  },
+  {
+   "province": 2684,
+   "type": "Market",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2691,
+   "type": "Fort",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
+  },
+  {
+   "province": 2804,
+   "type": "Lumber Camp",
+   "cycle": 8,
+   "count": 1,
+   "season": "Winter"
   }
  ]
 }
